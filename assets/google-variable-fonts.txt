@@ -1,0 +1,696 @@
+# Google Fonts families shipped as variable fonts: name|i (italic) or empty|file address|axes (tag:min:max, comma separated).
+# The file is used whole, with its other axes at their own defaults; only wght is set.
+AR One Sans||https://fonts.gstatic.com/s/aronesans/v6/TUZ0zwhrmbFp0Srr_tH6fuSaU5EP1H3r.ttf|ARRR:10:60,wght:400:700
+Advent Pro||https://fonts.gstatic.com/s/adventpro/v33/V8mAoQfxVT4Dvddr_yOwtT2nKb5ZFtI.ttf|wdth:100:200,wght:100:900
+Advent Pro|i|https://fonts.gstatic.com/s/adventpro/v33/V8mCoQfxVT4Dvddr_yOwhT-tLZxcBtItFw.ttf|wdth:100:200,wght:100:900
+Afacad||https://fonts.gstatic.com/s/afacad/v3/6NUX8FKMIQOGaw6qhqYLvO0cyA.ttf|wght:400:700
+Afacad|i|https://fonts.gstatic.com/s/afacad/v3/6NUV8FKMIQOGaw6ahKwPnugMyM1A.ttf|wght:400:700
+Afacad Flux||https://fonts.gstatic.com/s/afacadflux/v4/9oRKNYYQryMlneUPykRmTvvzM83LHq0O.ttf|slnt:-14:14,wght:100:1000
+Agu Display||https://fonts.gstatic.com/s/agudisplay/v3/iJWABXKbbi6BeMC1_RX7qEXexox2ztOU.ttf|MORF:0:60
+Akshar||https://fonts.gstatic.com/s/akshar/v17/Yq6V-LyHWTfz9rGyoxRktOdClg.ttf|wght:300:700
+Alan Sans||https://fonts.gstatic.com/s/alansans/v1/zOL-4pbDmq5Eu6ebjMSr6e5As-FeiQ.ttf|wght:300:900
+Albert Sans||https://fonts.gstatic.com/s/albertsans/v4/i7dOIFdwYjGaAMFtZd_QA2ZcalayGhyV.ttf|wght:100:900
+Albert Sans|i|https://fonts.gstatic.com/s/albertsans/v4/i7dMIFdwYjGaAMFtZd_QA1ZeYFKQHwyVd3U.ttf|wght:100:900
+Alegreya||https://fonts.gstatic.com/s/alegreya/v39/4UaBrEBBsBhlBjvfkRLmzanB44N1.ttf|wght:400:900
+Alegreya|i|https://fonts.gstatic.com/s/alegreya/v39/4UaHrEBBsBhlBjvfkSLkx63j5pN1MwI.ttf|wght:400:900
+Aleo||https://fonts.gstatic.com/s/aleo/v16/c4mv1nF8G8_s8ArD0D1ogoY.ttf|wght:100:900
+Aleo|i|https://fonts.gstatic.com/s/aleo/v16/c4mh1nF8G8_swAjJ1B9tkoZl_Q.ttf|wght:100:900
+Alexandria||https://fonts.gstatic.com/s/alexandria/v6/UMBXrPdDqW66y0Y2usFeWirXArM58BY.ttf|wght:100:900
+Alkatra||https://fonts.gstatic.com/s/alkatra/v5/r05bGLZA5qhCYsyJdOuD5jokU8E.ttf|wght:400:700
+Alumni Sans||https://fonts.gstatic.com/s/alumnisans/v20/nwpQtKqkOwdO2aOIwhWudF-i5QwyYdrc.ttf|wght:100:900
+Alumni Sans|i|https://fonts.gstatic.com/s/alumnisans/v20/nwpStKqkOwdO2aOIwhWudG-g7wgQZMrc9HY.ttf|wght:100:900
+Alumni Sans SC||https://fonts.gstatic.com/s/alumnisanssc/v3/Y4GSYaxzVjArrOeNFYbCvkZ8C3UD6pzxRwYB.ttf|wght:100:900
+Alumni Sans SC|i|https://fonts.gstatic.com/s/alumnisanssc/v3/Y4GQYaxzVjArrOeNFYbCvkZ8C0UB4JjTQhYBeYo.ttf|wght:100:900
+Anaheim||https://fonts.gstatic.com/s/anaheim/v17/8vII7w042Wp87g4G0UTUEE5eK_w.ttf|wght:400:800
+Ancizar Sans||https://fonts.gstatic.com/s/ancizarsans/v8/fC1mPYtHY2vX3wj8IbE7PxeMVwLBplm9aw.ttf|wght:100:1000
+Ancizar Sans|i|https://fonts.gstatic.com/s/ancizarsans/v8/fC14PYtHY2vX3wj8IbE7Pxe8VQjFhFyta3xN.ttf|wght:100:1000
+Ancizar Serif||https://fonts.gstatic.com/s/ancizarserif/v8/PN_2RfmxrmD9dEi_Qbtf91W13vjxynMix4Y.ttf|wght:300:900
+Ancizar Serif|i|https://fonts.gstatic.com/s/ancizarserif/v8/PN_oRfmxrmD9dEi_Qbtf91W17vr7zlEn14YEUQ.ttf|wght:300:900
+Andada Pro||https://fonts.gstatic.com/s/andadapro/v24/HhyRU5Qi9-SuOEhPe4LtMI5gSbkI5_E.ttf|wght:400:840
+Andada Pro|i|https://fonts.gstatic.com/s/andadapro/v24/HhyTU5Qi9-SuOEhPe4LtAIxqTZsN9_Et3Q.ttf|wght:400:840
+Anek Bangla||https://fonts.gstatic.com/s/anekbangla/v16/_gP81R38qTExHg-17BhM6mSxYPp7oSNy.ttf|wdth:75:125,wght:100:800
+Anek Devanagari||https://fonts.gstatic.com/s/anekdevanagari/v17/jVyS7nP0CGrUsxB-QiRgw0NlLaV39ifscRzoQA.ttf|wdth:75:125,wght:100:800
+Anek Gujarati||https://fonts.gstatic.com/s/anekgujarati/v17/l7gZbj5oysqknvkCo2T_8FuiOxtiArlM4k8.ttf|wdth:75:125,wght:100:800
+Anek Gurmukhi||https://fonts.gstatic.com/s/anekgurmukhi/v13/0QImMXRO_YSkA0quVLY79JnH07z8_ApHqqk.ttf|wdth:75:125,wght:100:800
+Anek Kannada||https://fonts.gstatic.com/s/anekkannada/v15/rax6HiCNvNMKe1CKFsINYFl6m2Dc-T-EKQ.ttf|wdth:75:125,wght:100:800
+Anek Latin||https://fonts.gstatic.com/s/aneklatin/v11/co3DmWZulTRoU4a8dqrWk6Pjp3Di8U0.ttf|wdth:75:125,wght:100:800
+Anek Malayalam||https://fonts.gstatic.com/s/anekmalayalam/v18/6qLZKZActRTs_mZAJUZWWkhke1PTSRciY1M1.ttf|wdth:75:125,wght:100:800
+Anek Odia||https://fonts.gstatic.com/s/anekodia/v17/TK3hWkoJARApz5UCd34jvcVDI5S01g.ttf|wdth:75:125,wght:100:800
+Anek Tamil||https://fonts.gstatic.com/s/anektamil/v18/XLYjIZH2bYJHGYtPGSbUHcloon8vVXg.ttf|wdth:75:125,wght:100:800
+Anek Telugu||https://fonts.gstatic.com/s/anektelugu/v13/LhWhMVrUNvsddMtYGCx4Fd9dGNWQg_am.ttf|wdth:75:125,wght:100:800
+Antonio||https://fonts.gstatic.com/s/antonio/v22/gNMEW3NwSYq_9WD3-HMoFIez5MI.ttf|wght:100:700
+Anuphan||https://fonts.gstatic.com/s/anuphan/v6/2sDeZGxYgY7LkLT0qW0Ja029G7w.ttf|wght:100:700
+Anybody||https://fonts.gstatic.com/s/anybody/v13/VuJxdNvK2Ib2ppdWeKbXOIFneRo.ttf|wdth:50:150,wght:100:900
+Anybody|i|https://fonts.gstatic.com/s/anybody/v13/VuJzdNvK2Ib2ppdWSKTdPKNiaRpFvg.ttf|wdth:50:150,wght:100:900
+Archivo||https://fonts.gstatic.com/s/archivo/v25/k3kQo8UDI-1M0wlSTd7iL0nAMaM.ttf|wdth:62:125,wght:100:900
+Archivo|i|https://fonts.gstatic.com/s/archivo/v25/k3kSo8UDI-1M0wlSfdzoK2vFIaOV8A.ttf|wdth:62:125,wght:100:900
+Archivo Narrow||https://fonts.gstatic.com/s/archivonarrow/v35/tss0ApVBdCYD5Q7hcxTE1ArZ0Yb3g31S2s8p.ttf|wght:400:700
+Archivo Narrow|i|https://fonts.gstatic.com/s/archivonarrow/v35/tss2ApVBdCYD5Q7hcxTE1ArZ0bb1iXlw398pJxk.ttf|wght:400:700
+Arima||https://fonts.gstatic.com/s/arima/v7/neIFzCqmt4Aup-CP9IGON7Ez.ttf|wght:100:700
+Arimo||https://fonts.gstatic.com/s/arimo/v35/P5sMzZCDf9_T_20eziBMjI-u.ttf|wght:400:700
+Arimo|i|https://fonts.gstatic.com/s/arimo/v35/P5sCzZCDf9_T_10cxCRuiZ-uydg.ttf|wght:400:700
+Asap||https://fonts.gstatic.com/s/asap/v34/KFOoCniXp96a-zwU4UROGzY.ttf|wdth:75:125,wght:100:900
+Asap|i|https://fonts.gstatic.com/s/asap/v34/KFOmCniXp96ayz4e5WZLCzYlKw.ttf|wdth:75:125,wght:100:900
+Assistant||https://fonts.gstatic.com/s/assistant/v24/2sDcZGJYnIjSi6H75xkDb2-4C7wFZQ.ttf|wght:200:800
+Asta Sans||https://fonts.gstatic.com/s/astasans/v3/XoHk2Y74XaWovvhMb0ctv_0tnjvw8Q.ttf|wght:300:800
+Atkinson Hyperlegible Mono||https://fonts.gstatic.com/s/atkinsonhyperlegiblemono/v8/tss4AoFBci4C4gvhPXrt3wjT1MqSzhA4t7IIcncBizKqjl2hHT0i.ttf|wght:200:800
+Atkinson Hyperlegible Mono|i|https://fonts.gstatic.com/s/atkinsonhyperlegiblemono/v8/tss6AoFBci4C4gvhPXrt3wjT1MqSzhA4t7IIcncBiwKohFmDGC0i8Cc.ttf|wght:200:800
+Atkinson Hyperlegible Next||https://fonts.gstatic.com/s/atkinsonhyperlegiblenext/v7/NaPNcYPdHfdVxJw0IfIP0lvYFqijb-UxCtm5_wdGsdiOlXuWpVZ-.ttf|wght:200:800
+Atkinson Hyperlegible Next|i|https://fonts.gstatic.com/s/atkinsonhyperlegiblenext/v7/NaPPcYPdHfdVxJw0IfIP0lvYFqijb-UxCtm5_wdGseiMn3-0oEZ-a2Q.ttf|wght:200:800
+Azeret Mono||https://fonts.gstatic.com/s/azeretmono/v21/3XFuErsiyJsY9O_Gepph-EHmb_jU3eRL.ttf|wght:100:900
+Azeret Mono|i|https://fonts.gstatic.com/s/azeretmono/v21/3XFsErsiyJsY9O_Gepph-HHkZfz22PRLd0U.ttf|wght:100:900
+Ballet||https://fonts.gstatic.com/s/ballet/v30/QGYvz_MYZA-HM4N5s0Frc4H0ng.ttf|opsz:16:72
+Baloo 2||https://fonts.gstatic.com/s/baloo2/v23/wXKrE3kTposypRyd11_WAewrhXY.ttf|wght:400:800
+Baloo Bhai 2||https://fonts.gstatic.com/s/baloobhai2/v30/sZlDdRSL-z1VEWZ4YNA7Y5I3cdTmiH1gFQ.ttf|wght:400:800
+Baloo Bhaijaan 2||https://fonts.gstatic.com/s/baloobhaijaan2/v21/zYX9KUwuEqdVGqM8tPDdAA_Y-_bMMIZmdd_qFmo.ttf|wght:400:800
+Baloo Bhaina 2||https://fonts.gstatic.com/s/baloobhaina2/v29/qWczB6yyq4P9Adr3RtoX1q6yShz7mDUoupoI.ttf|wght:400:800
+Baloo Chettan 2||https://fonts.gstatic.com/s/baloochettan2/v23/vm8udRbmXEva26PK-NtuX4ynWEzf4P17OpYDlg.ttf|wght:400:800
+Baloo Da 2||https://fonts.gstatic.com/s/balooda2/v26/2-ci9J9j0IaUMQZwAJyJcu7XoZFDf2Q.ttf|wght:400:800
+Baloo Paaji 2||https://fonts.gstatic.com/s/baloopaaji2/v29/i7dMIFFzbz-QHZUdV9_UGWZuYFKQHwyVd3U.ttf|wght:400:800
+Baloo Tamma 2||https://fonts.gstatic.com/s/balootamma2/v20/vEFX2_hCAgcR46PaajtrYlBbT0g21tqeR7c.ttf|wght:400:800
+Baloo Tammudu 2||https://fonts.gstatic.com/s/balootammudu2/v27/1Pt2g8TIS_SAmkLguUdFP8UaJcK-xXEW6aGXHw.ttf|wght:400:800
+Baloo Thambi 2||https://fonts.gstatic.com/s/baloothambi2/v22/cY9cfjeOW0NHpmOQXranrbDyu4hHBJOxZQPp.ttf|wght:400:800
+Baskervville||https://fonts.gstatic.com/s/baskervville/v20/YA9Ur0yU4l_XOrogbkun3kQgt5OohvbJ9A.ttf|wght:400:700
+Baskervville|i|https://fonts.gstatic.com/s/baskervville/v20/YA9Kr0yU4l_XOrogbkun3kQQtZmspPPZ9Mlt.ttf|wght:400:700
+Baskervville SC||https://fonts.gstatic.com/s/baskervvillesc/v4/X7n94bc_DeKlh6bBbk_WiKnBSUvR71R3tiSx0g.ttf|wght:400:700
+Beiruti||https://fonts.gstatic.com/s/beiruti/v5/JTUXjIU69Cmr9FGceA9n4WZA1g8.ttf|wght:200:900
+Besley||https://fonts.gstatic.com/s/besley/v22/PlI8FlO1MaNwaNGMWw2G-H1cnA.ttf|wght:400:900
+Besley|i|https://fonts.gstatic.com/s/besley/v22/PlI-FlO1MaNwaNG8WQeC2nhMnNy5.ttf|wght:400:900
+Big Shoulders||https://fonts.gstatic.com/s/bigshoulders/v4/qFdC35CPh40oITJ69S3GFqy54h8ij1I7LLE.ttf|opsz:10:72,wght:100:900
+Big Shoulders Inline||https://fonts.gstatic.com/s/bigshouldersinline/v4/bx6aNwSCkev-8u0YNXAF6gArLyznvspgMYrXvDo3SQY1.ttf|opsz:10:72,wght:100:900
+Big Shoulders Stencil||https://fonts.gstatic.com/s/bigshouldersstencil/v4/TwMQ-JIEQ1Je5sI6Bx1TKHD83rT3u3NSCfbfzYRDT8Yy-w.ttf|opsz:10:72,wght:100:900
+BioRhyme||https://fonts.gstatic.com/s/biorhyme/v21/1cXwaULHBpDMsHYW_HxGpVWIgNit.ttf|wdth:100:125,wght:200:800
+Bitcount||https://fonts.gstatic.com/s/bitcount/v3/ijwWs53kQsE1Y5J-lJd7m2dJXYP7.ttf|CRSV:0:1,ELSH:0:100,ELXP:0:100,slnt:-8:0,wght:100:900
+Bitcount Grid Double||https://fonts.gstatic.com/s/bitcountgriddouble/v3/WBL6rFjbakJVFOargiWSKQysDITG_S0VtHc6_qJY3QPQ.ttf|CRSV:0:1,ELSH:0:100,ELXP:0:100,slnt:-8:0,wght:100:900
+Bitcount Grid Double Ink||https://fonts.gstatic.com/s/bitcountgriddoubleink/v2/55x_ez5tP8L0NH7JfsNC0tQY0fynXgYg-YY2JqgqdEYE1Ubx_A.ttf|CRSV:0:1,ELSH:0:100,ELXP:0:100,SZP1:0:100,SZP2:0:100,XPN1:-100:100,XPN2:-100:100,YPN1:-100:100,YPN2:-100:100,slnt:-8:0,wght:100:900
+Bitcount Grid Single||https://fonts.gstatic.com/s/bitcountgridsingle/v3/cY9afi2OU1tLpjaqQveNvbC2qfsuQPDVATvobxLCBJkS.ttf|CRSV:0:1,ELSH:0:100,ELXP:0:100,slnt:-8:0,wght:100:900
+Bitcount Grid Single Ink||https://fonts.gstatic.com/s/bitcountgridsingleink/v2/NaPLcYHeAOhfxZo1O_IA2ULZRJevZus_A5zQ3wkexdKKt36GpQ.ttf|CRSV:0:1,ELSH:0:100,ELXP:0:100,SZP1:0:100,SZP2:0:100,XPN1:-100:100,XPN2:-100:100,YPN1:-100:100,YPN2:-100:100,slnt:-8:0,wght:100:900
+Bitcount Ink||https://fonts.gstatic.com/s/bitcountink/v2/CHykV-zVFUj9azIqslTrFzEuNlAghmBIYQ.ttf|CRSV:0:1,ELSH:0:100,ELXP:0:100,SZP1:0:100,SZP2:0:100,XPN1:-100:100,XPN2:-100:100,YPN1:-100:100,YPN2:-100:100,slnt:-8:0,wght:100:900
+Bitcount Prop Double||https://fonts.gstatic.com/s/bitcountpropdouble/v3/K2FufY5Wn-tBSVxaDL6DUOXQJ26dEAnh68U4EoporSHH.ttf|CRSV:0:1,ELSH:0:100,ELXP:0:100,slnt:-8:0,wght:100:900
+Bitcount Prop Double Ink||https://fonts.gstatic.com/s/bitcountpropdoubleink/v2/Y4GYYbpwUzElrfvDMsf8vwlfaBFstfqVIz5JD-B-oNRyiOmDZQ.ttf|CRSV:0:1,ELSH:0:100,ELXP:0:100,SZP1:0:100,SZP2:0:100,XPN1:-100:100,XPN2:-100:100,YPN1:-100:100,YPN2:-100:100,slnt:-8:0,wght:100:900
+Bitcount Prop Single||https://fonts.gstatic.com/s/bitcountpropsingle/v3/-W_hXIv9SyXT0xz0E9pIHCxbW8ZMGEVdhyQegDsC0Np2.ttf|CRSV:0:1,ELSH:0:100,ELXP:0:100,slnt:-8:0,wght:100:900
+Bitcount Prop Single Ink||https://fonts.gstatic.com/s/bitcountpropsingleink/v4/wXK4E2YTrpM-pUnBg3-sd4tavSRa27--66omsDmF7FUIszQijA.ttf|CRSV:0:1,ELSH:0:100,ELXP:0:100,SZP1:0:100,SZP2:0:100,XPN1:-100:100,XPN2:-100:100,YPN1:-100:100,YPN2:-100:100,slnt:-8:0,wght:100:900
+Bitcount Single||https://fonts.gstatic.com/s/bitcountsingle/v3/or36Q6T72-iP2RY6OLSkb95a817GhmARZeDtag.ttf|CRSV:0:1,ELSH:0:100,ELXP:0:100,slnt:-8:0,wght:100:900
+Bitcount Single Ink||https://fonts.gstatic.com/s/bitcountsingleink/v4/FwZH7_80w0kk_0u-PN7ToaLMySaevcGosWKGP6kvdPA.ttf|CRSV:0:1,ELSH:0:100,ELXP:0:100,SZP1:0:100,SZP2:0:100,XPN1:-100:100,XPN2:-100:100,YPN1:-100:100,YPN2:-100:100,slnt:-8:0,wght:100:900
+Bitter||https://fonts.gstatic.com/s/bitter/v40/rax8HiqOu8IVPmnLeIZoDDlCmg.ttf|wght:100:900
+Bitter|i|https://fonts.gstatic.com/s/bitter/v40/rax-HiqOu8IVPmn7eoxsLjxSmlLZ.ttf|wght:100:900
+Bodoni Moda||https://fonts.gstatic.com/s/bodonimoda/v28/aFTQ7PxzY382XsXX63LUYKSNQqn0X0BO.ttf|opsz:6:96,wght:400:900
+Bodoni Moda|i|https://fonts.gstatic.com/s/bodonimoda/v28/aFTS7PxzY382XsXX63LUYJSPSK3WWlBOoas.ttf|opsz:6:96,wght:400:900
+Bodoni Moda SC||https://fonts.gstatic.com/s/bodonimodasc/v3/LYjbdGTykkIgA8197UwkzHp8F__fcpC69i6N.ttf|opsz:6:96,wght:400:900
+Bodoni Moda SC|i|https://fonts.gstatic.com/s/bodonimodasc/v3/LYjZdGTykkIgA8197UwkzHp8F8_deJSY8z6Np1k.ttf|opsz:6:96,wght:400:900
+Bricolage Grotesque||https://fonts.gstatic.com/s/bricolagegrotesque/v9/3y996as8bTXq_nANBjzKo3IeZx8z6up5H--HGN6NLPo.ttf|opsz:12:96,wdth:75:100,wght:200:800
+Brygada 1918||https://fonts.gstatic.com/s/brygada1918/v27/pe0pMI6eKpdGqlF5LANrM--aA_Rue1UwVg.ttf|wght:400:700
+Brygada 1918|i|https://fonts.gstatic.com/s/brygada1918/v27/pe03MI6eKpdGqlF5LANrM--qAf5qWVAgVol-.ttf|wght:400:700
+Buenard||https://fonts.gstatic.com/s/buenard/v22/OD5DuM6Cyma8FnnsPzf9qGi9HL4.ttf|wght:400:700
+Cabin||https://fonts.gstatic.com/s/cabin/v35/u-4x0qWljRw-Pe839fxqmjRv.ttf|wdth:75:100,wght:400:700
+Cabin|i|https://fonts.gstatic.com/s/cabin/v35/u-4_0qWljRw-Pd81__hInyRvYwc.ttf|wdth:75:100,wght:400:700
+Cairo||https://fonts.gstatic.com/s/cairo/v31/SLXGc1nY6HkvamImRJqExst1.ttf|slnt:-11:11,wght:200:1000
+Cairo Play||https://fonts.gstatic.com/s/cairoplay/v13/wXKuE3QSpo4vpRz_mz6FJeQAmX8yrdk.ttf|slnt:-11:11,wght:200:1000
+Cascadia Code||https://fonts.gstatic.com/s/cascadiacode/v5/qWcsB6-zq5zxD57cT5s916v3WDzRtjkho4M.ttf|wght:200:700
+Cascadia Code|i|https://fonts.gstatic.com/s/cascadiacode/v5/qWcyB6-zq5zxD57cT5s916v3aD7bshsks4MRXw.ttf|wght:200:700
+Cascadia Mono||https://fonts.gstatic.com/s/cascadiamono/v5/TUZ2zw5pquJF3iuizJDZYqr1WZUt0W3r4WA.ttf|wght:200:700
+Cascadia Mono|i|https://fonts.gstatic.com/s/cascadiamono/v5/TUZozw5pquJF3iuizJDZYqr1aZcn1U_u8WBhSA.ttf|wght:200:700
+Catamaran||https://fonts.gstatic.com/s/catamaran/v28/o-0IIpQoyXQa2RxT7-5b4j5Ba_2c7A.ttf|wght:100:900
+Caveat||https://fonts.gstatic.com/s/caveat/v23/Wnz6HAc5bAfYB2QLYTwZqg_MPQ.ttf|wght:400:700
+Changa||https://fonts.gstatic.com/s/changa/v29/2-cm9JNi2YuVOUcUYZa_Wu_lpA.ttf|wght:200:800
+Chiron GoRound TC||https://fonts.gstatic.com/s/chirongoroundtc/v2/tss3AopDbiwZ4xauFDX3yQ3Ywoaj6lla8dMgPgBu.ttf|wght:200:900
+Chiron Hei HK||https://fonts.gstatic.com/s/chironheihk/v3/wXKtE3MSr44vpVKPvzqVJaxhvXcZsdDTlos.ttf|wght:200:900
+Chiron Hei HK|i|https://fonts.gstatic.com/s/chironheihk/v3/wXKzE3MSr44vpVKPvzqVJaxhjXUTtfLWhot33w.ttf|wght:200:900
+Chiron Sung HK||https://fonts.gstatic.com/s/chironsunghk/v1/nuFgD_XLTZPpXIpS3-3dhGzHTTKuNz_whHE_.ttf|wght:200:900
+Chiron Sung HK|i|https://fonts.gstatic.com/s/chironsunghk/v1/nuFiD_XLTZPpXIpS3-3dhGzHTQKsPTvSgWE_-xU.ttf|wght:200:900
+Chivo||https://fonts.gstatic.com/s/chivo/v21/va9I4kzIxd1KFoBvS-J3kbDP.ttf|wght:100:900
+Chivo|i|https://fonts.gstatic.com/s/chivo/v21/va9G4kzIxd1KFrBtQeZVlKDPWTY.ttf|wght:100:900
+Chivo Mono||https://fonts.gstatic.com/s/chivomono/v11/mFT0WbgRxKvF_Z5eQMO9sxgJ1EJ7i90.ttf|wght:100:900
+Chivo Mono|i|https://fonts.gstatic.com/s/chivomono/v11/mFT2WbgRxKvF_Z5eQMO9gxoD0GB-m91P3Q.ttf|wght:100:900
+Cinzel||https://fonts.gstatic.com/s/cinzel/v26/8vIJ7ww63mVu7gtL8W76HEdHMg.ttf|wght:400:900
+Climate Crisis||https://fonts.gstatic.com/s/climatecrisis/v14/wEOkEB3AntNeKCPBVW9XOKlmp2ofo7fHQOnM.ttf|YEAR:1979:2050
+Comfortaa||https://fonts.gstatic.com/s/comfortaa/v47/1Ptsg8LJRfWJmhDAuUsISotrDfGGxA.ttf|wght:300:700
+Comme||https://fonts.gstatic.com/s/comme/v4/8QIHdirKhMbn-vu-sowsrqjk.ttf|wght:100:900
+Commissioner||https://fonts.gstatic.com/s/commissioner/v24/tDbL2o2WnlgI0FNDgduEk4jajCr4EwWfTA.ttf|FLAR:0:100,VOLM:0:100,slnt:-12:0,wght:100:900
+Cormorant||https://fonts.gstatic.com/s/cormorant/v24/H4clBXOCl9bbnla_nHIa6JG8iqeuag.ttf|wght:300:700
+Cormorant|i|https://fonts.gstatic.com/s/cormorant/v24/H4cjBXOCl9bbnla_nHIq6pu4qKK-aihq.ttf|wght:300:700
+Cormorant Garamond||https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjornFLsS6V7w.ttf|wght:300:700
+Cormorant Garamond|i|https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrHtPkyuF7w6C.ttf|wght:300:700
+Cormorant Infant||https://fonts.gstatic.com/s/cormorantinfant/v22/HhyPU44g9vKiM1sORYSiWeAsLN993_Af2DsAXq4.ttf|wght:300:700
+Cormorant Infant|i|https://fonts.gstatic.com/s/cormorantinfant/v22/HhyJU44g9vKiM1sORYSiWeAsLN997_IV3BkFTq4EPw.ttf|wght:300:700
+Crimson Pro||https://fonts.gstatic.com/s/crimsonpro/v28/q5uDsoa5M_tv7IihmnkabDRcq4BYCdKi.ttf|wght:200:900
+Crimson Pro|i|https://fonts.gstatic.com/s/crimsonpro/v28/q5uBsoa5M_tv7IihmnkabAReoYR6DMKivlQ.ttf|wght:200:900
+Cuprum||https://fonts.gstatic.com/s/cuprum/v29/dg4k_pLmvrkcOkB9IeFDh701Sg.ttf|wght:400:700
+Cuprum|i|https://fonts.gstatic.com/s/cuprum/v29/dg4m_pLmvrkcOkBNI-tHpbglShon.ttf|wght:400:700
+DM Sans||https://fonts.gstatic.com/s/dmsans/v17/rP2Hp2ywxg089UriOZSCHBeHFl0.ttf|opsz:9:40,wght:100:1000
+DM Sans|i|https://fonts.gstatic.com/s/dmsans/v17/rP2Fp2ywxg089UriCZaIGDWCBl0O8Q.ttf|opsz:9:40,wght:100:1000
+Dancing Script||https://fonts.gstatic.com/s/dancingscript/v29/If2RXTr6YS-zF4S-kcSWSVi_swLngOAliz4X.ttf|wght:400:700
+Danfo||https://fonts.gstatic.com/s/danfo/v5/snfks0u_98t16SvUCZwCP8F9.ttf|ELSH:0:100
+Darker Grotesque||https://fonts.gstatic.com/s/darkergrotesque/v10/U9MH6cuh-mLQlC4BKCtayOfARkSVm7beJWcKUOI.ttf|wght:300:900
+Domine||https://fonts.gstatic.com/s/domine/v25/L0x8DFMnlVwD4h3RvPCmRSlUig.ttf|wght:400:700
+Dosis||https://fonts.gstatic.com/s/dosis/v34/HhyaU5sn9vOmLwlvAfSKEZZL.ttf|wght:200:800
+Doto||https://fonts.gstatic.com/s/doto/v3/t5tvIRMbNJ6TWmXqV2W2tKc.ttf|ROND:0:100,wght:100:900
+DynaPuff||https://fonts.gstatic.com/s/dynapuff/v9/z7NXdRvsZDIVHbYPMgxC_pjcTeWU.ttf|wdth:75:100,wght:400:700
+EB Garamond||https://fonts.gstatic.com/s/ebgaramond/v32/SlGUmQSNjdsmc35JDF1K5FRyQjgdYxPJ.ttf|wght:400:800
+EB Garamond|i|https://fonts.gstatic.com/s/ebgaramond/v32/SlGWmQSNjdsmc35JDF1K5GRwSDw_ZgPJtWk.ttf|wght:400:800
+Eczar||https://fonts.gstatic.com/s/eczar/v27/BXRlvF3Pi-DLmw0iBu9y8Hf0.ttf|wght:400:800
+Edu AU VIC WA NT Arrows||https://fonts.gstatic.com/s/eduauvicwantarrows/v4/z7NEdQTteSlUDJZJAmUB9MuVbLPBjsrTFZLUbcLsaJmY0RIQ.ttf|wght:400:700
+Edu AU VIC WA NT Dots||https://fonts.gstatic.com/s/eduauvicwantdots/v4/S6ujw5FFVDKI3kwwDUbsPHCpzZNhzrA3or3lDKWpMFUwWQ.ttf|wght:400:700
+Edu AU VIC WA NT Guides||https://fonts.gstatic.com/s/eduauvicwantguides/v3/TuGBUUJ4V48KZ9Nr3ZV46JQkJxtkFIKnvy00LDxlIzIU5RwD.ttf|wght:400:700
+Edu AU VIC WA NT Hand||https://fonts.gstatic.com/s/eduauvicwanthand/v3/C8c94dY1tX2x0uuiUHFS4y7ERV-jfqJ6x06tFtksa4Q7LA.ttf|wght:400:700
+Edu AU VIC WA NT Pre||https://fonts.gstatic.com/s/eduauvicwantpre/v3/f0Xp0fWk-t0rbG8Ycr-t55aG0elTWbFeXbwD1TB_JHHY.ttf|wght:400:700
+Edu NSW ACT Cursive||https://fonts.gstatic.com/s/edunswactcursive/v3/xn78YGUw02PnIPEjskHSG_2fCaz9DzhQd8_v3bT4Ycc.ttf|wght:400:700
+Edu NSW ACT Foundation||https://fonts.gstatic.com/s/edunswactfoundation/v5/raxsHjqJtsNBFUi8WO0vUBgc9D-2lV_oQdCAeFBdseyoHko.ttf|wght:400:700
+Edu NSW ACT Hand Pre||https://fonts.gstatic.com/s/edunswacthandpre/v3/kmKiZrI-ExGJWUmupHwGgw6Qw4svl-MsLjYwI8Gcw6Oi.ttf|wght:400:700
+Edu QLD Beginner||https://fonts.gstatic.com/s/eduqldbeginner/v5/AMOKz5iUuHLEMNXyohhc_Y56PR3A69hp5ySriqg.ttf|wght:400:700
+Edu QLD Hand||https://fonts.gstatic.com/s/eduqldhand/v3/d6lPkaOkTtjy2QhuzWtup1rM1_JgjmRpOA.ttf|wght:400:700
+Edu SA Beginner||https://fonts.gstatic.com/s/edusabeginner/v5/rnCw-xRb1x-1lHXnLaZZ2xOoLIGFWFAMArZKqQ.ttf|wght:400:700
+Edu SA Hand||https://fonts.gstatic.com/s/edusahand/v3/mem6YaOmw37C-ogAJfd7Np0ef8xkA76a.ttf|wght:400:700
+Edu TAS Beginner||https://fonts.gstatic.com/s/edutasbeginner/v5/ZXu9e04WubHfGVY-1TcNg7AFUmshmcPqoeRWfbs.ttf|wght:400:700
+Edu VIC WA NT Beginner||https://fonts.gstatic.com/s/eduvicwantbeginner/v6/jizLRF1BuW9OwcnNPxLl4KfZCHd9nFtd5Tu7qNuL4o61H_E.ttf|wght:400:700
+Edu VIC WA NT Hand||https://fonts.gstatic.com/s/eduvicwanthand/v3/UcC73EsnIXnOaZKmY1Ry0wZjP9YVRBcq0pj6eUcpng.ttf|wght:400:700
+Edu VIC WA NT Hand Pre||https://fonts.gstatic.com/s/eduvicwanthandpre/v3/neIazDmioZxjkInM_tLHFudmcN2Uxxc-9Vnv4Y0Eeru2dGg.ttf|wght:400:700
+El Messiri||https://fonts.gstatic.com/s/elmessiri/v25/K2F0fZBRmr9vQ1pHEey6AoqKAyLzfWo.ttf|wght:400:700
+Encode Sans||https://fonts.gstatic.com/s/encodesans/v23/LDI2apOFNxEwR-Bd1O9uYMOsc-bGkqIw.ttf|wdth:75:125,wght:100:900
+Encode Sans SC||https://fonts.gstatic.com/s/encodesanssc/v14/jVyT7nLwCGzQ9zE7ZyRg0QRXHOxX3AngeAXx.ttf|wdth:75:125,wght:100:900
+Epilogue||https://fonts.gstatic.com/s/epilogue/v20/O4ZRFGj5hxF0EhjimmIjuAkalnmd.ttf|wght:100:900
+Epilogue|i|https://fonts.gstatic.com/s/epilogue/v20/O4ZXFGj5hxF0EhjimlIhsg04k2md0kI.ttf|wght:100:900
+Epunda Sans||https://fonts.gstatic.com/s/epundasans/v5/ea8dads_Rv3-GJfWRrHjgE5Fq16dCmit.ttf|wght:300:900
+Epunda Sans|i|https://fonts.gstatic.com/s/epundasans/v5/ea8fads_Rv3-GJfWRrHjgH5HoVq_D3itBvg.ttf|wght:300:900
+Epunda Slab||https://fonts.gstatic.com/s/epundaslab/v2/46krlbHxTynXpZplPiOFHWVA_VVRGIpI.ttf|wght:300:900
+Epunda Slab|i|https://fonts.gstatic.com/s/epundaslab/v2/46kplbHxTynXpZplPiOFHVVC91FzHZpIvJo.ttf|wght:300:900
+Exo||https://fonts.gstatic.com/s/exo/v25/4UaOrEtFpBIidHSi-DP-5g.ttf|wght:100:900
+Exo|i|https://fonts.gstatic.com/s/exo/v25/4UaMrEtFpBISdn6m2jbu5rXI.ttf|wght:100:900
+Exo 2||https://fonts.gstatic.com/s/exo2/v26/7cHmv4okm5zmbuYvIe804WIo.ttf|wght:100:900
+Exo 2|i|https://fonts.gstatic.com/s/exo2/v26/7cHov4okm5zmbtYtK-sW5HIohT4.ttf|wght:100:900
+Expletus Sans||https://fonts.gstatic.com/s/expletussans/v31/RLp5K5v5_bqufTYdnhFzDj2dRfkSu6EuTHo.ttf|wght:400:700
+Expletus Sans|i|https://fonts.gstatic.com/s/expletussans/v31/RLpnK5v5_bqufTYdnhFzDj2ddfsYv4MrXHrRDA.ttf|wght:400:700
+Familjen Grotesk||https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3GZR9ZHiDnImG6-NEMQ41wby8WXH0OjpM75PE.ttf|wght:400:700
+Familjen Grotesk|i|https://fonts.gstatic.com/s/familjengrotesk/v11/Qw3AZR9ZHiDnImG6-NEMQ41wby8WbH8EirE-9PGLfQ.ttf|wght:400:700
+Faustina||https://fonts.gstatic.com/s/faustina/v23/XLYlIZPxYpJfTbZAFW-4F81Kp28v.ttf|wght:300:800
+Faustina|i|https://fonts.gstatic.com/s/faustina/v23/XLYjIZPxYpJfTbZAFV-6Hcloon8vVXg.ttf|wght:300:800
+Figtree||https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMq4O3DIZs3ik.ttf|wght:300:900
+Figtree|i|https://fonts.gstatic.com/s/figtree/v9/_Xmu-HUzqDCFdgfMm4G9CKRpzimMsg.ttf|wght:300:900
+Finlandica||https://fonts.gstatic.com/s/finlandica/v10/-nF5OGk-8vAc7lEtg0aS05uPOwkOE_Y.ttf|wght:400:700
+Finlandica|i|https://fonts.gstatic.com/s/finlandica/v10/-nF7OGk-8vAc7lEtg0aS45mFPysLA_ZJ1g.ttf|wght:400:700
+Fira Code||https://fonts.gstatic.com/s/firacode/v27/uU9NCBsR6Z2vfE9aq3bR2t6CilKOdQ.ttf|wght:300:700
+Foldit||https://fonts.gstatic.com/s/foldit/v8/aFTV7PF3Y3c9WdjXpje0CYWVaQ.ttf|wght:100:900
+Frank Ruhl Libre||https://fonts.gstatic.com/s/frankruhllibre/v23/j8_w6_fAw7jrcalD7oKYNX0QfAnPa7fv4JjnmY4.ttf|wght:300:900
+Fraunces||https://fonts.gstatic.com/s/fraunces/v38/6NUV8FyLNQOQZAnv9awPnugMyM1A.ttf|SOFT:0:100,WONK:0:1,opsz:9:144,wght:100:900
+Fraunces|i|https://fonts.gstatic.com/s/fraunces/v38/6NUT8FyLNQOQZAnv9ZwNlOwuzd1AZtw.ttf|SOFT:0:100,WONK:0:1,opsz:9:144,wght:100:900
+Fredoka||https://fonts.gstatic.com/s/fredoka/v17/X7nl4b87HvSqjb_WOCaQ4MTgAgk.ttf|wdth:75:125,wght:300:700
+Funnel Display||https://fonts.gstatic.com/s/funneldisplay/v3/B50WF7FGv37QNVWgE0ga--4PbY6aB4oWgWHB.ttf|wght:300:800
+Funnel Sans||https://fonts.gstatic.com/s/funnelsans/v3/OpNIno8Dg9bX6Bsp3Wq69Qp1dBnKyl7c.ttf|wght:300:800
+Funnel Sans|i|https://fonts.gstatic.com/s/funnelsans/v3/OpNKno8Dg9bX6Bsp3Wq69Tp3fh3oz07cLCA.ttf|wght:300:800
+Fustat||https://fonts.gstatic.com/s/fustat/v4/NaPZcZ_aHO9Iy5t7T_hDoyqlZQ.ttf|wght:200:800
+Gabarito||https://fonts.gstatic.com/s/gabarito/v9/QGYtz_0dZAGKJJ4t3EtvUYTknuBJ.ttf|wght:400:900
+Gantari||https://fonts.gstatic.com/s/gantari/v4/jVyK7nvyB2HL8iZyFEUkpiwFR80.ttf|wght:100:900
+Gantari|i|https://fonts.gstatic.com/s/gantari/v4/jVyI7nvyB2HL8iZyJEcuog4AV81P9w.ttf|wght:100:900
+Geist||https://fonts.gstatic.com/s/geist/v4/gyByhwUxId8gMHwbElSvO5Tc.ttf|wght:100:900
+Geist Mono||https://fonts.gstatic.com/s/geistmono/v4/or3nQ6H-1_WfwkMZI_qYJrAXmzPnnks.ttf|wght:100:900
+Gelasio||https://fonts.gstatic.com/s/gelasio/v14/cIf9MaFfvUQxTTqSxCmrYGkHgIs.ttf|wght:400:700
+Gelasio|i|https://fonts.gstatic.com/s/gelasio/v14/cIf_MaFfvUQxTTqS9CuhZEsCkIt9QQ.ttf|wght:400:700
+Gemunu Libre||https://fonts.gstatic.com/s/gemunulibre/v18/X7ni4bQ6Cfy7jKGXVE_YlqnBGiL1539rvw.ttf|wght:200:800
+Genos||https://fonts.gstatic.com/s/genos/v16/SlGemQqPqpUOYSwoSzYsgWxz.ttf|wght:100:900
+Genos|i|https://fonts.gstatic.com/s/genos/v16/SlGQmQqPqpUOYRwqQTIOhHxzcD0.ttf|wght:100:900
+Geologica||https://fonts.gstatic.com/s/geologica/v5/oY1c8evIr7j9P3TN9YwXCv5xY4QBLw.ttf|CRSV:0:1,SHRP:0:100,slnt:-12:0,wght:100:900
+Georama||https://fonts.gstatic.com/s/georama/v15/MCoTzAn438bIEyxFZaAS3pP5H_E.ttf|wdth:62.5:150,wght:100:900
+Georama|i|https://fonts.gstatic.com/s/georama/v15/MCoRzAn438bIEyxFVaIY2rH8D_EZwA.ttf|wdth:62.5:150,wght:100:900
+Glory||https://fonts.gstatic.com/s/glory/v18/q5uJsoi9Lf1w5sfPkC1gAgxd.ttf|wght:100:800
+Glory|i|https://fonts.gstatic.com/s/glory/v18/q5uHsoi9Lf1w5vfNmilCBxxdmYU.ttf|wght:100:800
+Gluten||https://fonts.gstatic.com/s/gluten/v18/HhyVU5gk9fW7OUdPK9qGGI9STA.ttf|slnt:-13:13,wght:100:900
+Golos Text||https://fonts.gstatic.com/s/golostext/v7/q5uCsoe9Lv5t7Meb31EcIxR2hYxREMs.ttf|wght:400:900
+Google Sans Code||https://fonts.gstatic.com/s/googlesanscode/v14/pxifyogzv91QhV44Z_GQBHsGf5PuaElurmapvvM.ttf|wght:300:800
+Google Sans Code|i|https://fonts.gstatic.com/s/googlesanscode/v14/pxiZyogzv91QhV44Z_GQBHsGf5PuWEtkqkSsrvNXiA.ttf|wght:300:800
+Grandstander||https://fonts.gstatic.com/s/grandstander/v20/ga6KawtA-GpSsTWrnNHPCSIWbTq6fMRRMw.ttf|wght:100:900
+Grandstander|i|https://fonts.gstatic.com/s/grandstander/v20/ga6UawtA-GpSsTWrnNHPCSImbzC-XsFBM58R.ttf|wght:100:900
+Grenze Gotisch||https://fonts.gstatic.com/s/grenzegotisch/v20/Fh4sPjjqNDz1osh_jX9YfjudpAhKF66qe6T5.ttf|wght:100:900
+Hahmlet||https://fonts.gstatic.com/s/hahmlet/v21/BngIUXpCQ3nKpIo0V_jQjP_L3qE.ttf|wght:100:900
+Handjet||https://fonts.gstatic.com/s/handjet/v22/oY1e8eXHq7n1OnbQtu0dDtx0c4Q.ttf|ELGR:1:2,ELSH:0:16,wght:100:900
+Hanken Grotesk||https://fonts.gstatic.com/s/hankengrotesk/v12/ieVn2YZDLWuGJpnzaiwFXS9tYupa7dGTCTs5.ttf|wght:100:900
+Hanken Grotesk|i|https://fonts.gstatic.com/s/hankengrotesk/v12/ieVl2YZDLWuGJpnzaiwFXS9tYtpY59WxDCs5cvI.ttf|wght:100:900
+Hanuman||https://fonts.gstatic.com/s/hanuman/v24/VuJxdNvD15HhpJJBeKbXOIFneRo.ttf|wght:100:900
+Hedvig Letters Serif||https://fonts.gstatic.com/s/hedviglettersserif/v4/OD5cuN2I2mekHmyoU1Kj2AXOd5_7v7gIDk_3iBYVfsc4.ttf|opsz:12:24
+Heebo||https://fonts.gstatic.com/s/heebo/v28/NGS6v5_NC0k9P-HxR7BDsbMB.ttf|wght:100:900
+Hepta Slab||https://fonts.gstatic.com/s/heptaslab/v25/ea8cadoyU_jkHdalebHv025vhVKUE3E.ttf|wght:1:900
+Honk||https://fonts.gstatic.com/s/honk/v6/m8JdjftUea-X2z28WoXSaLU.ttf|MORF:0:45,SHLN:0:100
+Host Grotesk||https://fonts.gstatic.com/s/hostgrotesk/v5/co3BmWBnlCJ3U42vbbfdwMjpo1Ln4U3Qrw.ttf|wght:300:800
+Host Grotesk|i|https://fonts.gstatic.com/s/hostgrotesk/v5/co3fmWBnlCJ3U42vbbfdwMjZoVjjw0jAr0NO.ttf|wght:300:800
+Hubot Sans||https://fonts.gstatic.com/s/hubotsans/v5/pe0rMIiULYxOvxVLbVwhIteQB9Zra1U.ttf|wdth:75:125,wght:200:900
+Hubot Sans|i|https://fonts.gstatic.com/s/hubotsans/v5/pe0pMIiULYxOvxVLbVwhEtWaA_Rue1UwVg.ttf|wdth:75:125,wght:200:900
+IBM Plex Sans||https://fonts.gstatic.com/s/ibmplexsans/v23/zYXgKVElMYYaJe8bpLHnCwDKtdbUFI5NadY.ttf|wdth:75:100,wght:100:700
+IBM Plex Sans|i|https://fonts.gstatic.com/s/ibmplexsans/v23/zYX-KVElMYYaJe8bpLHnCwDKhdTeEKxIedbzDw.ttf|wdth:75:100,wght:100:700
+Ibarra Real Nova||https://fonts.gstatic.com/s/ibarrarealnova/v30/sZlfdQiA-DBIDCcaWtQzL4BZHoiDoHxSENxuLuE.ttf|wght:400:700
+Ibarra Real Nova|i|https://fonts.gstatic.com/s/ibarrarealnova/v30/sZlZdQiA-DBIDCcaWtQzL4BZHoiDkH5YFP5rPuF6EA.ttf|wght:400:700
+Imbue||https://fonts.gstatic.com/s/imbue/v29/RLpxK5P16Ki3fWJoxzUobkvv.ttf|opsz:10:100,wght:100:900
+Inclusive Sans||https://fonts.gstatic.com/s/inclusivesans/v4/0nkxC9biPuwflXcJ46P4PGWE0971owa2LB4i.ttf|wght:300:700
+Inclusive Sans|i|https://fonts.gstatic.com/s/inclusivesans/v4/0nkzC9biPuwflXcJ46P4PGWE0-73qQKUKQ4iT6o.ttf|wght:300:700
+Inconsolata||https://fonts.gstatic.com/s/inconsolata/v37/QldKNThLqRwH-OJ1UHjlKFle7KlmxuHx.ttf|wdth:50:200,wght:200:900
+Instrument Sans||https://fonts.gstatic.com/s/instrumentsans/v4/pxicypc9vsFDm051Uf6KVwgkfoSrSGNAom-wpw.ttf|wdth:75:100,wght:400:700
+Instrument Sans|i|https://fonts.gstatic.com/s/instrumentsans/v4/pxieypc9vsFDm051Uf6KVwgkfoSbSmlEgGqgp-pO.ttf|wdth:75:100,wght:400:700
+Intel One Mono||https://fonts.gstatic.com/s/intelonemono/v2/P5sbzZuLY8Lb_G1RikFkwPjBvvk3D4tEBiLF.ttf|wght:300:700
+Intel One Mono|i|https://fonts.gstatic.com/s/intelonemono/v2/P5sZzZuLY8Lb_G1RikFkwPjBvsk1BY9mAzLFRQI.ttf|wght:300:700
+Inter||https://fonts.gstatic.com/s/inter/v20/UcCo3FwrK3iLTfvlaQc78lA2.ttf|opsz:14:32,wght:100:900
+Inter|i|https://fonts.gstatic.com/s/inter/v20/UcCm3FwrK3iLTcvnYwMZ90A2B58.ttf|opsz:14:32,wght:100:900
+Inter Tight||https://fonts.gstatic.com/s/intertight/v9/NGSwv5HMAFg6IuGlBNMjxIsA-6lMQHe9.ttf|wght:100:900
+Inter Tight|i|https://fonts.gstatic.com/s/intertight/v9/NGSyv5HMAFg6IuGlBNMjxLsC8a1uRWe9amg.ttf|wght:100:900
+Jaro||https://fonts.gstatic.com/s/jaro/v8/ea8WadQwV_r_XPbcEdiM628.ttf|opsz:6:72
+JetBrains Mono||https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbV2o-flEEny0FZhsfKu5WU4yD8MQCPTFrV.ttf|wght:100:800
+JetBrains Mono|i|https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbX2o-flEEny0FZhsfKu5WU4xD-OwStSUrV_BE.ttf|wght:100:800
+Josefin Sans||https://fonts.gstatic.com/s/josefinsans/v34/Qw3aZQNVED7rKGKxtqIqX5EkCnZ5dHw8iw.ttf|wght:100:700
+Josefin Sans|i|https://fonts.gstatic.com/s/josefinsans/v34/Qw3EZQNVED7rKGKxtqIqX5EUCHx9Vnksi4M7.ttf|wght:100:700
+Josefin Slab||https://fonts.gstatic.com/s/josefinslab/v29/lW-5wjwOK3Ps5GSJlNNkMalXrQSuJsv4Pw.ttf|wght:100:700
+Josefin Slab|i|https://fonts.gstatic.com/s/josefinslab/v29/lW-nwjwOK3Ps5GSJlNNkMalnrw6qBM7oPxMX.ttf|wght:100:700
+Jost||https://fonts.gstatic.com/s/jost/v20/92zatBhPNqw77oPX4xYlbxM.ttf|wght:100:900
+Jost|i|https://fonts.gstatic.com/s/jost/v20/92zUtBhPNqw73oHd5zQgfxMi7w.ttf|wght:100:900
+Jura||https://fonts.gstatic.com/s/jura/v34/z7NbdRfiaC4VbcNDUCRDzJ0.ttf|wght:300:700
+Kablammo||https://fonts.gstatic.com/s/kablammo/v4/bWt77fHPcgrhC-J3ld_qU8Z0WH5p.ttf|MORF:0:60
+Kalnia||https://fonts.gstatic.com/s/kalnia/v6/11hAGpPCwUbbYwZDNGatWKaZ3g.ttf|wdth:100:125,wght:100:700
+Kalnia Glaze||https://fonts.gstatic.com/s/kalniaglaze/v5/wlp2gwHCBUNjrGrfu-hwowNvaAJSA_JN3Q.ttf|wdth:100:125,wght:100:700
+Kameron||https://fonts.gstatic.com/s/kameron/v18/vm82dR7vXErQxuznsL4wL-XIYH8.ttf|wght:400:700
+Kantumruy Pro||https://fonts.gstatic.com/s/kantumruypro/v12/1q2AY5aECkp34vEBSPFOmJxwpETLeo2gm2U.ttf|wght:100:700
+Kantumruy Pro|i|https://fonts.gstatic.com/s/kantumruypro/v12/1q2eY5aECkp34vEBSPFOmJxwlEbBfq-li2VSyw.ttf|wght:100:700
+Kapakana||https://fonts.gstatic.com/s/kapakana/v19/sykw-yN0m6InS7OD9AqX1NbNp02R.ttf|wght:300:400
+Karla||https://fonts.gstatic.com/s/karla/v33/qkBbXvYC6trAT4RSJN225aZO.ttf|wght:200:800
+Karla|i|https://fonts.gstatic.com/s/karla/v33/qkBVXvYC6trAT7RQLtmU4LZOgAU.ttf|wght:200:800
+Kode Mono||https://fonts.gstatic.com/s/kodemono/v4/A2BYn5pb0QgtVEPFnlY-mojxW5KJuQ.ttf|wght:400:700
+Kreon||https://fonts.gstatic.com/s/kreon/v40/t5tuIRIUKY-TFEXAeWm_rb7p.ttf|wght:300:700
+Kufam||https://fonts.gstatic.com/s/kufam/v26/C8ct4cY7pG7w_p6CLDwZwmGE.ttf|wght:400:900
+Kufam|i|https://fonts.gstatic.com/s/kufam/v26/C8cj4cY7pG7w_q6AJjg7x3GEfRA.ttf|wght:400:900
+Kumbh Sans||https://fonts.gstatic.com/s/kumbhsans/v27/c4ml1n92AsfhuCq6tVsauodX-Kq-QUI.ttf|YOPQ:40:300,wght:100:900
+Labrada||https://fonts.gstatic.com/s/labrada/v4/ieV-2Y9HLWefIpOyDV5ALUIfEcs.ttf|wght:100:900
+Labrada|i|https://fonts.gstatic.com/s/labrada/v4/ieV82Y9HLWefIpOyPVxKKWAaActCxg.ttf|wght:100:900
+League Gothic||https://fonts.gstatic.com/s/leaguegothic/v13/qFdC35CBi4tvBz81xy7WG7ep4h8ij1I7LLE.ttf|wdth:75:100
+League Spartan||https://fonts.gstatic.com/s/leaguespartan/v15/kJEqBuEW6A0lliaV_m88ja5TwsZ3J5i1DJZg.ttf|wght:100:900
+Lemonada||https://fonts.gstatic.com/s/lemonada/v31/0QIjMXFD9oygTWy_R_tOtfWm8qTX.ttf|wght:300:700
+Lexend||https://fonts.gstatic.com/s/lexend/v26/wlpwgwvFAVdoq2_f_K4V0WdXaQ.ttf|wght:100:900
+Lexend Deca||https://fonts.gstatic.com/s/lexenddeca/v25/K2F1fZFYk-dHSE0UPPuwQ6qgLS76ZHOM.ttf|wght:100:900
+Lexend Exa||https://fonts.gstatic.com/s/lexendexa/v35/UMBXrPdOoHOnxExyjdBeWirXArM58BY.ttf|wght:100:900
+Lexend Giga||https://fonts.gstatic.com/s/lexendgiga/v27/PlI5Fl67Mah5Y8yMHE7lkVxEt8CwfGaD.ttf|wght:100:900
+Lexend Mega||https://fonts.gstatic.com/s/lexendmega/v27/qFdA35aBi5JtHD41zSTFEv7K6BsAikI7.ttf|wght:100:900
+Lexend Peta||https://fonts.gstatic.com/s/lexendpeta/v30/BXRvvFPGjeLPh0kCfI4OkE_1c8Tf1IW3.ttf|wght:100:900
+Lexend Tera||https://fonts.gstatic.com/s/lexendtera/v29/RrQUbo98_jt_IXnBPwCWtZhARYMgGtWA.ttf|wght:100:900
+Lexend Zetta||https://fonts.gstatic.com/s/lexendzetta/v32/ll87K2KYXje7CdOFnEWcU8soliQejRR7AQ.ttf|wght:100:900
+Libre Bodoni||https://fonts.gstatic.com/s/librebodoni/v9/_Xmr-H45qDWDYULr5OfyZudNxgKQu_avAg.ttf|wght:400:700
+Libre Bodoni|i|https://fonts.gstatic.com/s/librebodoni/v9/_Xm1-H45qDWDYULr5OfyZud9xAiUmfO_AmZf.ttf|wght:400:700
+Libre Franklin||https://fonts.gstatic.com/s/librefranklin/v20/jizDREVItHgc8qDIbSTKq4XkRhUY0TY7ikbI.ttf|wght:100:900
+Libre Franklin|i|https://fonts.gstatic.com/s/librefranklin/v20/jizBREVItHgc8qDIbSTKq4XkRiUa2zIZj1bIkNo.ttf|wght:100:900
+Linefont||https://fonts.gstatic.com/s/linefont/v10/dg4m_pzpoqcLKUIzVetHpbglShon.ttf|wdth:25:200,wght:4:1000
+Literata||https://fonts.gstatic.com/s/literata/v40/or3hQ6P12-iJxAIgLbT3LLQ1niPn.ttf|opsz:7:72,wght:200:900
+Literata|i|https://fonts.gstatic.com/s/literata/v40/or3nQ6P12-iJxAIgLYT1JrAXmzPnnks.ttf|opsz:7:72,wght:200:900
+Lora||https://fonts.gstatic.com/s/lora/v37/0QIvMX1D_JOuAw3xItNPh_A.ttf|wght:400:700
+Lora|i|https://fonts.gstatic.com/s/lora/v37/0QIhMX1D_JOuMw_7JvFKl_C28g.ttf|wght:400:700
+M PLUS 1||https://fonts.gstatic.com/s/mplus1/v15/R70ZjygA28ymD4HgBVu4si6cViv4.ttf|wght:100:900
+M PLUS 1 Code||https://fonts.gstatic.com/s/mplus1code/v16/ypvfbXOOx2xFpzmYJS3N2_J2nhhYtUb0gZk.ttf|wght:100:700
+M PLUS 2||https://fonts.gstatic.com/s/mplus2/v15/7Au8p_Eq3gO_OGbGGgLW4EAFOUEH.ttf|wght:100:900
+M PLUS Code Latin||https://fonts.gstatic.com/s/mpluscodelatin/v16/hv-MlyV-aXg7x7tULiNXXBA0Np4WMTUULmBGjSwZ.ttf|wdth:100:125,wght:100:700
+Mada||https://fonts.gstatic.com/s/mada/v21/7Auwp_0qnzeSTTXMLCrX0kU.ttf|wght:200:900
+Manrope||https://fonts.gstatic.com/s/manrope/v20/xn7gYHE41ni1AdIRsgC7S9XdZN8.ttf|wght:200:800
+Manuale||https://fonts.gstatic.com/s/manuale/v31/f0X20eas_8Z-TFZdBPbEw8nG6aY.ttf|wght:300:800
+Manuale|i|https://fonts.gstatic.com/s/manuale/v31/f0X00eas_8Z-TFZdNPTOx-vD-aYfeA.ttf|wght:300:800
+Marhey||https://fonts.gstatic.com/s/marhey/v8/x3dhck7Laq-T7wlhkYUldNsetg.ttf|wght:300:700
+Markazi Text||https://fonts.gstatic.com/s/markazitext/v28/syk0-ydym6AtQaiEtX7yhqblpn-UJ1H6Uw.ttf|wght:400:700
+Martian Mono||https://fonts.gstatic.com/s/martianmono/v6/2V0aKIcADoYhV6w87xrTKjsiAqPJZ2Xx8w.ttf|wdth:75:112.5,wght:100:800
+Matangi||https://fonts.gstatic.com/s/matangi/v5/kmK9ZqE2FhDIeX2QpD1v0ybZuuQ.ttf|wght:300:900
+Material Symbols||https://fonts.gstatic.com/s/materialsymbols/v17/d6lTkb-sS9m3-i1LgQNcsFOOuLQXpmVbPS7ihsk.ttf|FILL:0:1,GRAD:-50:200,ROND:0:100,opsz:20:48,wght:100:700
+Material Symbols Outlined||https://fonts.gstatic.com/s/materialsymbolsoutlined/v290/kJEhBvYX7BgnkSrUwT8OhrdQw4oELdPIeeII9v6oFsfjAOVZBgs.ttf|FILL:0:1,GRAD:-50:200,opsz:20:48,wght:100:700
+Material Symbols Rounded||https://fonts.gstatic.com/s/materialsymbolsrounded/v291/sykg-zNym6YjUruM-QrEh7-nyTnjDwKNJ_190Fjzb6kLCeA_PQ.ttf|FILL:0:1,GRAD:-50:200,opsz:20:48,wght:100:700
+Material Symbols Sharp||https://fonts.gstatic.com/s/materialsymbolssharp/v287/gNMVW2J8Roq16WD5tFNRaeLQk6-SHQ_R00k4aWTSTGlMyd8.ttf|FILL:0:1,GRAD:-50:200,opsz:20:48,wght:100:700
+Maven Pro||https://fonts.gstatic.com/s/mavenpro/v40/7Au9p_AqnyWWAxW2Wk32ym4JMFge0g.ttf|wght:400:900
+Menbere||https://fonts.gstatic.com/s/menbere/v1/lJwH-p0zhmBrWvcG6UiArb8L3iY.ttf|wght:100:700
+Merienda||https://fonts.gstatic.com/s/merienda/v22/gNMHW3x8Qoy5_mf8uVMCOou6_dvg.ttf|wght:300:900
+Merriweather||https://fonts.gstatic.com/s/merriweather/v33/u-440qyriQwlOrhSvowK_l5OeyxNV-bnrw.ttf|opsz:18:144,wdth:87:112,wght:300:900
+Merriweather|i|https://fonts.gstatic.com/s/merriweather/v33/u-4m0qyriQwlOrhSvowK_l5-eSZJdeP3r-Ho.ttf|opsz:18:144,wdth:87:112,wght:300:900
+Merriweather Sans||https://fonts.gstatic.com/s/merriweathersans/v28/2-c99IRs1JiJN1FRAMjTN5zd9vgsFEXySDTL8wtf.ttf|wght:300:800
+Merriweather Sans|i|https://fonts.gstatic.com/s/merriweathersans/v28/2-c79IRs1JiJN1FRAMjTN5zd9vgsFHXwQjDp9htf1ZM.ttf|wght:300:800
+Miriam Libre||https://fonts.gstatic.com/s/miriamlibre/v19/DdTh798HsHwubBAqfkcBTL_vYJn_Teun9g.ttf|wght:400:700
+Moderustic||https://fonts.gstatic.com/s/moderustic/v3/2-ci9J9s3o6eLFNHFdXYcu7XoZFDf2Q.ttf|wght:300:800
+Mohave||https://fonts.gstatic.com/s/mohave/v13/7cHpv4ksjJunKqMPC8E46HsxnA.ttf|wght:300:700
+Mohave|i|https://fonts.gstatic.com/s/mohave/v13/7cHrv4ksjJunKqM_Ccs8yn4hnCci.ttf|wght:300:700
+Mona Sans||https://fonts.gstatic.com/s/monasans/v4/o-0IIpQmx24alC5A4PNb4j5Ba_2c7A.ttf|wdth:75:125,wght:200:900
+Mona Sans|i|https://fonts.gstatic.com/s/monasans/v4/o-0OIpQmx24alC5A4PNr4DRFSfiM7HBj.ttf|wdth:75:125,wght:200:900
+Monda||https://fonts.gstatic.com/s/monda/v19/TK3tWkYFABsmjvpmNBsLvPdG.ttf|wght:400:700
+Montagu Slab||https://fonts.gstatic.com/s/montaguslab/v17/6qLHKZIQtB_zv0xUaXRDWkYlFlnXaxIyYw.ttf|opsz:16:144,wght:100:700
+Montserrat||https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm45xW5rygbi49c.ttf|wght:100:900
+Montserrat|i|https://fonts.gstatic.com/s/montserrat/v31/JTUQjIg1_i6t8kCHKm459WxhziTn89dtpQ.ttf|wght:100:900
+Montserrat Underline||https://fonts.gstatic.com/s/montserratunderline/v3/mFTuWaYfw6zH4dthXcyms01NtC8I_7U5uR4pxoPdAYRC.ttf|wght:100:900
+Montserrat Underline|i|https://fonts.gstatic.com/s/montserratunderline/v3/mFTgWaYfw6zH4dthXcyms01NtC8I_7U5uS4rzIf_BJRCymA.ttf|wght:100:900
+Mozilla Headline||https://fonts.gstatic.com/s/mozillaheadline/v1/QGY1z-UXahmCOps4kyMKGuSA9pYtwfjcL4mVDik.ttf|wdth:75:125,wght:200:700
+Mozilla Text||https://fonts.gstatic.com/s/mozillatext/v1/SZc-3FrnJ7S7WZIff2mJ7Tbz6BlLiCcUGA.ttf|wght:200:700
+Mulish||https://fonts.gstatic.com/s/mulish/v18/1Ptvg83HX_SGhgqU2AAsQqB3BA.ttf|wght:200:1000
+Mulish|i|https://fonts.gstatic.com/s/mulish/v18/1Pttg83HX_SGhgqk2gooYKVnBOif.ttf|wght:200:1000
+Murecho||https://fonts.gstatic.com/s/murecho/v17/q5uHsoq3NOBn_I-gmilCBxxdmYU.ttf|wght:100:900
+MuseoModerno||https://fonts.gstatic.com/s/museomoderno/v29/zrfi0HnU0_7wWdMrFcWqSEXVXAPqgALaow.ttf|wght:100:900
+MuseoModerno|i|https://fonts.gstatic.com/s/museomoderno/v29/zrf80HnU0_7wWdMrFcWqSEXlXgnuogfKozRf.ttf|wght:100:900
+Nabla||https://fonts.gstatic.com/s/nabla/v17/j8_l6-LI0Lvpe6kRse78FCl4.ttf|EDPT:0:200,EHLT:0:24
+Nata Sans||https://fonts.gstatic.com/s/natasans/v1/1q2EY5KBClBit88SU_tOyMQbjEX5fw.ttf|wght:100:900
+National Park||https://fonts.gstatic.com/s/nationalpark/v4/GftD7vJOtg4NO-gmoY4nmcqP410fThX-Zsw.ttf|wght:200:800
+Newsreader||https://fonts.gstatic.com/s/newsreader/v26/cY9AfjOCX1hbuyalUrK479n4jaBGNpY.ttf|opsz:6:72,wght:200:800
+Newsreader|i|https://fonts.gstatic.com/s/newsreader/v26/cY9CfjOCX1hbuyalUrK439vyiYJDJpahZQ.ttf|opsz:6:72,wght:200:800
+Nokora||https://fonts.gstatic.com/s/nokora/v34/hYkIPuwgTubzaWxQOzoPovZg8Q.ttf|wght:100:900
+Noto Emoji||https://fonts.gstatic.com/s/notoemoji/v61/bMrymSyK7YY-MEu6aWjPFMS4X3MKy2M.ttf|wght:300:700
+Noto Kufi Arabic||https://fonts.gstatic.com/s/notokufiarabic/v27/CSRk4ydQnPyaDxEXLFF6LZVLKrodnOQPF2KpMzE.ttf|wght:100:900
+Noto Naskh Arabic||https://fonts.gstatic.com/s/notonaskharabic/v39/RrQKbpV-9Dd1b1OAGA6M9PkyDuVBeO2BF1yELmgy.ttf|wght:400:700
+Noto Nastaliq Urdu||https://fonts.gstatic.com/s/notonastaliqurdu/v23/LhW4MUPbN-oZdNFcBy1-DJYsEoTq5puHSPANO9blOA.ttf|wght:400:700
+Noto Rashi Hebrew||https://fonts.gstatic.com/s/notorashihebrew/v28/EJRMQh82XsIK-QFmqXk4zvLwFVya0utA2omSrzS8.ttf|wght:100:900
+Noto Sans||https://fonts.gstatic.com/s/notosans/v42/o-0IIpQlx3QUlC5A4PNb4j5Ba_2c7A.ttf|wdth:62.5:100,wght:100:900
+Noto Sans|i|https://fonts.gstatic.com/s/notosans/v42/o-0OIpQlx3QUlC5A4PNr4DRFSfiM7HBj.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Adlam||https://fonts.gstatic.com/s/notosansadlam/v27/neITzCCpqp0s5pPusPamd81eMfjVqVkarSqSwA.ttf|wght:400:700
+Noto Sans Adlam Unjoined||https://fonts.gstatic.com/s/notosansadlamunjoined/v28/P5sRzY2MYsLRsB5_ildkzPPDsLQXcOEmaFOqOGcAaZ41lBRPOw.ttf|wght:400:700
+Noto Sans Arabic||https://fonts.gstatic.com/s/notosansarabic/v33/nwpPtLGrOAZMl5nJ_wfgRg3DrWFZQML36H986K0.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Armenian||https://fonts.gstatic.com/s/notosansarmenian/v47/ZgNOjOZKPa7CHqq0h37c7ReDUubm2SEHHliXap5UrA.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Balinese||https://fonts.gstatic.com/s/notosansbalinese/v27/NaPFcYvSBuhTirw6IaFn6UrRDaqje-lzZpaduWMmxA.ttf|wght:400:700
+Noto Sans Bamum||https://fonts.gstatic.com/s/notosansbamum/v35/uk-7EGK3o6EruUbnwovcbBTkkklQ9qRP5I18Mg.ttf|wght:400:700
+Noto Sans Bassa Vah||https://fonts.gstatic.com/s/notosansbassavah/v21/PN_sRee-r3f7LnqsD5sax12gjZn7mBpL_4c2VNUQptE.ttf|wght:400:700
+Noto Sans Bengali||https://fonts.gstatic.com/s/notosansbengali/v32/Cn-sJsCGWQxOjaGwMQ6fIiMywrNJIlaxvBuclp_T.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Canadian Aboriginal||https://fonts.gstatic.com/s/notosanscanadianaboriginal/v28/4C_gLjTuEqPj-8J01CwaGkiZ9os0iGVkezM1mUT-j_Lmly1RyBEnAtbz.ttf|wght:100:900
+Noto Sans Cham||https://fonts.gstatic.com/s/notosanscham/v33/pe03MIySN5pO62Z5YkFyQb_bbv5qWVAgVol-.ttf|wght:100:900
+Noto Sans Cherokee||https://fonts.gstatic.com/s/notosanscherokee/v25/KFO6Cm6Yu8uF-29fiz9vQF9YWK6Z8O1ue1GwCVgHYg.ttf|wght:100:900
+Noto Sans Devanagari||https://fonts.gstatic.com/s/notosansdevanagari/v30/TuGOUUFzXI5FBtUq5a8bjKYTZjtRU6Sgv2lRdRhtCC4d.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Display||https://fonts.gstatic.com/s/notosansdisplay/v30/RLplK4fy6r6tOBEJg0IAKzqdFZVZxokvfn_BDLxR.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Display|i|https://fonts.gstatic.com/s/notosansdisplay/v30/RLpjK4fy6r6tOBEJg0IAKzqdFZVZxrktdHvjCaxRgew.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Ethiopic||https://fonts.gstatic.com/s/notosansethiopic/v50/7cH1v50vjIepfJVOZZgcpQ5B9FBTH9KcPtq-rpvLpQ.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Georgian||https://fonts.gstatic.com/s/notosansgeorgian/v48/PlIgFke5O6RzLfvNNVSitxkr76PRHBCiaf5GGPq86g.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Gujarati||https://fonts.gstatic.com/s/notosansgujarati/v27/wlpsgx_HC1ti5ViekvcxnhMlCVo3f5p13JpDd6u3AQ.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Gunjala Gondi||https://fonts.gstatic.com/s/notosansgunjalagondi/v21/bWto7e7KfBziStx7lIzKPrcSMwcEnCv6DW7n5hcVXYMTK4q1.ttf|wght:400:700
+Noto Sans Gurmukhi||https://fonts.gstatic.com/s/notosansgurmukhi/v29/w8gHH3EvQP81sInb43inmyN9zZ7hb7AJZgdEAj--IQ.ttf|wdth:62.5:100,wght:100:900
+Noto Sans HK||https://fonts.gstatic.com/s/notosanshk/v34/nKKQ-GM_FYFRJvXzVXaAPe9hNHB3Eu7mOQ.ttf|wght:100:900
+Noto Sans Hanifi Rohingya||https://fonts.gstatic.com/s/notosanshanifirohingya/v30/5h1IiYsoOmIC3Yu3MDXLDw3UZCgghyOEBBY7hhLN0IbPeXAy64Y.ttf|wght:400:700
+Noto Sans Hebrew||https://fonts.gstatic.com/s/notosanshebrew/v50/or35Q7v33eiDljA1IufXTtVf7V6Rpko_aen0c78.ttf|wdth:62.5:100,wght:100:900
+Noto Sans JP||https://fonts.gstatic.com/s/notosansjp/v55/-F62fjtqLzI2JPCgQBnw7HFoxgIO2lZ9hg.ttf|wght:100:900
+Noto Sans Javanese||https://fonts.gstatic.com/s/notosansjavanese/v25/2V0AKJkDAIA6Hp4zoSScDjV0Y-eoHAHJ8r88Rp29eA.ttf|wght:400:700
+Noto Sans KR||https://fonts.gstatic.com/s/notosanskr/v38/PbykFmXiEBPT4ITbgNA5Cgm21nTs4JMMuA.ttf|wght:100:900
+Noto Sans Kannada||https://fonts.gstatic.com/s/notosanskannada/v31/8vIS7xs32H97qzQKnzfeXycxXZyUmz6kR47NCV5Z.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Kawi||https://fonts.gstatic.com/s/notosanskawi/v5/92zMtBJLNqsg7tCciW0EPHNNh0xrTCFOFZUF.ttf|wght:400:700
+Noto Sans Kayah Li||https://fonts.gstatic.com/s/notosanskayahli/v26/B50SF61OpWTRcGrhOVJJwOMXdca6Yec-gFPEM4EAUw.ttf|wght:400:700
+Noto Sans Khmer||https://fonts.gstatic.com/s/notosanskhmer/v29/ijwNs5roRME5LLRxjsRb-gssOenawssxJii23w.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Lao||https://fonts.gstatic.com/s/notosanslao/v33/bx6DNx2Ol_ixgdYWLm9BwxM3L2Wj1qsPTKs.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Lao Looped||https://fonts.gstatic.com/s/notosanslaolooped/v10/a8IGNpbwKmHXpgXbMIsbSMP7-3U72qUOX4IKoU4xzO9n.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Lisu||https://fonts.gstatic.com/s/notosanslisu/v27/uk-6EGO3o6EruUbnwovcYhz6kgRw3IpD7ZRl.ttf|wght:400:700
+Noto Sans Malayalam||https://fonts.gstatic.com/s/notosansmalayalam/v29/sJoY3K5XjsSdcnzn071rL37lpAOsUThnF5k90TZO69o.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Medefaidrin||https://fonts.gstatic.com/s/notosansmedefaidrin/v29/WwkAxOq6Dk-wranENynkfeVsNbRZtbOIdLbvcDV8OQsNbw.ttf|wght:400:700
+Noto Sans Meetei Mayek||https://fonts.gstatic.com/s/notosansmeeteimayek/v20/HTx9L3QyKieByqY9eZPFweO0be7M21uSphSdnKkpbrJN35k.ttf|wght:100:900
+Noto Sans Mono||https://fonts.gstatic.com/s/notosansmono/v37/BngRUXNETWXI6LwhGYvaxZikqYCByxyKeuDp.ttf|wdth:62.5:100,wght:100:900
+Noto Sans NKo Unjoined||https://fonts.gstatic.com/s/notosansnkounjoined/v4/MCoCzBjx1d3VUhJFK9MYlNCXJ6VvqwGPz3szJutjFqMvktM.ttf|wght:400:700
+Noto Sans Nag Mundari||https://fonts.gstatic.com/s/notosansnagmundari/v4/3qTzoi2hnSyU8TNFIdhZTyod3g5lBnKlQFksmg2vd02J1Q.ttf|wght:400:700
+Noto Sans New Tai Lue||https://fonts.gstatic.com/s/notosansnewtailue/v24/H4c5BW-Pl9DZ0Xe_nHUapt7PovLXAhAnY7wwY55O4AS32A.ttf|wght:400:700
+Noto Sans Ol Chiki||https://fonts.gstatic.com/s/notosansolchiki/v31/N0bI2TJNOPt-eHmFZCdQbrL32r-4CvhpBBaAT48zZA.ttf|wght:400:700
+Noto Sans Oriya||https://fonts.gstatic.com/s/notosansoriya/v33/AYCTpXfzfccDCstK_hrjDyADv5en5K3DZq1hIg.ttf|wdth:62.5:100,wght:100:900
+Noto Sans SC||https://fonts.gstatic.com/s/notosanssc/v39/k3kXo84MPvpLmixcA63oeALhKYiJ-Q7m8w.ttf|wght:100:900
+Noto Sans Sinhala||https://fonts.gstatic.com/s/notosanssinhala/v36/yMJIMJBya43H0SUF_WmcBEEf4rQVO3ny-WmZp1A3.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Sora Sompeng||https://fonts.gstatic.com/s/notosanssorasompeng/v26/PlIsFkO5O6RzLfvNNVSioxM2_OTrEhPyDLolMPuO7-gt-ec.ttf|wght:400:700
+Noto Sans Sundanese||https://fonts.gstatic.com/s/notosanssundanese/v28/FwZH7_84xUkosG2xJo2gm7nFwSLQkdymsWKGP6kvdPA.ttf|wght:400:700
+Noto Sans Symbols||https://fonts.gstatic.com/s/notosanssymbols/v47/rP2dp3q65FkAtHfwd-eIS2brbDN6gwn8wq-72bOY.ttf|wght:100:900
+Noto Sans Syriac||https://fonts.gstatic.com/s/notosanssyriac/v18/Ktk2AKuMeZjqPnXgyqribqzQqgW0N4O3WYZB_sU.ttf|wght:100:900
+Noto Sans Syriac Eastern||https://fonts.gstatic.com/s/notosanssyriaceastern/v3/Noah6Vj_wIWFbTTCrYmvy8AjVU8aslWRHHvRYxSkTa8Ck93gbw.ttf|wght:100:900
+Noto Sans TC||https://fonts.gstatic.com/s/notosanstc/v38/-nF7OG829Oofr2wohFbTp9iFPysLA_ZJ1g.ttf|wght:100:900
+Noto Sans Tai Tham||https://fonts.gstatic.com/s/notosanstaitham/v25/kJEuBv0U4hgtwxDUw2x9q7tbjLIfbPGdDaRlkJrUNw.ttf|wght:400:700
+Noto Sans Tamil||https://fonts.gstatic.com/s/notosanstamil/v31/ieVm2YdFI3GCY6SyQy1KfStzYKZ6x_-fACIgaw.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Tangsa||https://fonts.gstatic.com/s/notosanstangsa/v9/z7NPdQPmcigbbZAIOl9igP26K470jouLY_WiBuM.ttf|wght:400:700
+Noto Sans Telugu||https://fonts.gstatic.com/s/notosanstelugu/v30/0FlPVOGZlE2Rrtr-HmgkMWJNjJ5_XS_eTyer338.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Thaana||https://fonts.gstatic.com/s/notosansthaana/v26/C8c44dM-vnz-s-3jaEsxlxHkBH-WfuoxrSKMDvI.ttf|wght:100:900
+Noto Sans Thai||https://fonts.gstatic.com/s/notosansthai/v29/iJWdBXeUZi_OHPqn4wq6hQ2_hah-5c-dUX0x.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Thai Looped||https://fonts.gstatic.com/s/notosansthailooped/v16/B50RF6pOpWTRcGrhOVJJ3-oPfY7WQuFu5R3gO6ocWiHvWQ.ttf|wdth:62.5:100,wght:100:900
+Noto Sans Vithkuqi||https://fonts.gstatic.com/s/notosansvithkuqi/v3/jVyX7m77CXvQswd6WjYu9E1wN6cih2TIeTf0SZST2g.ttf|wght:400:700
+Noto Serif||https://fonts.gstatic.com/s/notoserif/v33/ga6Iaw1J5X9T9RW6j9bNTFAcaRi_bMQ.ttf|wdth:62.5:100,wght:100:900
+Noto Serif|i|https://fonts.gstatic.com/s/notoserif/v33/ga6Kaw1J5X9T9RW6j9bNfFIWbTq6fMRRMw.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Armenian||https://fonts.gstatic.com/s/notoserifarmenian/v30/3XF2EqMt3YoFsciDRZxptyCUKJmytZ0kT0S1UL5Ayp0.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Bengali||https://fonts.gstatic.com/s/notoserifbengali/v31/hYkUPvggTvnzO14VSXltirUdnnkt1pw8UZiHeH5yig.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Devanagari||https://fonts.gstatic.com/s/notoserifdevanagari/v34/x3d-cl3IZKmUqiMk48ZHXJ5jwU-DZGRSaQ4djEWqKMxsKw.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Display||https://fonts.gstatic.com/s/notoserifdisplay/v29/buErppa9f8_vkXaZLAgP0G5Wi6QmA1QAcqRNOlqMKg.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Display|i|https://fonts.gstatic.com/s/notoserifdisplay/v29/buEpppa9f8_vkXaZLAgP0G5Wi6QmA1QwcK5JGF-cKi3r.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Ethiopic||https://fonts.gstatic.com/s/notoserifethiopic/v32/V8mZoR7-XjwJ8_Au3Ti5tXj5Rd83frpWNqU_FjYhCmo.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Georgian||https://fonts.gstatic.com/s/notoserifgeorgian/v29/VEMtRpd8s4nv8hG_qOzL7HOAw4nt0Sl_RRe4_Tsdkf4.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Gujarati||https://fonts.gstatic.com/s/notoserifgujarati/v29/hESt6WBlOixO-3OJ1FTmTsmqlBRUJBVkaAhpVQOwBDU.ttf|wght:100:900
+Noto Serif Gurmukhi||https://fonts.gstatic.com/s/notoserifgurmukhi/v22/92zJtA9LNqsg7tCYlXdCV1VPnAEeDU0vNI0un_HLMEo.ttf|wght:100:900
+Noto Serif HK||https://fonts.gstatic.com/s/notoserifhk/v11/BngOUXBETWXI6LwlBZGcqL-B5qCr5RCDY_k.ttf|wght:200:900
+Noto Serif Hebrew||https://fonts.gstatic.com/s/notoserifhebrew/v30/k3kKo9MMPvpLmixYH7euCwmkS9Dohi_-2KiSGg-H.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Hentaigana||https://fonts.gstatic.com/s/notoserifhentaigana/v17/uk-9EHi3o6EruUbj3pGaDj3siVARn-kqgu1EM1vLGR4V2g.ttf|wght:200:900
+Noto Serif JP||https://fonts.gstatic.com/s/notoserifjp/v32/xn7mYHs72GKoTvER4Gn3b5eMXN6kYkY0T84.ttf|wght:200:900
+Noto Serif KR||https://fonts.gstatic.com/s/notoserifkr/v30/3Jn7SDn90Gmq2mr3blnHaTZXduBp1ONyKHQ.ttf|wght:200:900
+Noto Serif Kannada||https://fonts.gstatic.com/s/notoserifkannada/v30/v6-JGZHLJFKIhClqUYqXDiWqpxQxWSPyUIQDIsKCHg.ttf|wght:100:900
+Noto Serif Khmer||https://fonts.gstatic.com/s/notoserifkhmer/v29/-F6qfidqLzI2JPCkXAO2hmogq0148ldPg-IUDNg.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Khojki||https://fonts.gstatic.com/s/notoserifkhojki/v13/I_u0MoOduATTei9aP90ctmPGxP2rBL7HwJfIeG71.ttf|wght:400:700
+Noto Serif Lao||https://fonts.gstatic.com/s/notoseriflao/v29/3y946bYwcCjmsU8JEzCMxEwQfFpAsZsUPves.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Malayalam||https://fonts.gstatic.com/s/notoserifmalayalam/v32/JIAsUU5sdmdP_HMcVcZFcH7DeVBeGVgSMFM9UJWbN_un.ttf|wght:100:900
+Noto Serif NP Hmong||https://fonts.gstatic.com/s/notoserifnphmong/v5/pON61gItFMO79E4L1GPUi-2sixKHZyFj7peYDHDLnAo.ttf|wght:400:700
+Noto Serif Oriya||https://fonts.gstatic.com/s/notoseriforiya/v6/MjQdmj56u-r69izk_LDqWN7w0cYB0OBNBn8Kwb0.ttf|wght:400:700
+Noto Serif SC||https://fonts.gstatic.com/s/notoserifsc/v34/H4chBXePl9DZ0Xe7gG9cyOj7oqacbzhqDtg.ttf|wght:200:900
+Noto Serif Sinhala||https://fonts.gstatic.com/s/notoserifsinhala/v30/DtV-JwinQqclnZE2CnsPug9lgGC3y2Fslsq8DNibFw.ttf|wdth:62.5:100,wght:100:900
+Noto Serif TC||https://fonts.gstatic.com/s/notoseriftc/v34/XLYgIZb5bJNDGYxLBibeHZ0BhncESXFtUsM.ttf|wght:200:900
+Noto Serif Tamil||https://fonts.gstatic.com/s/notoseriftamil/v31/LYjZdHr-klIgTfc40komjQ5OObazeJSY8z6Np1k.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Tamil|i|https://fonts.gstatic.com/s/notoseriftamil/v31/LYjfdHr-klIgTfc40komjQ5OObazSJaS9xyIt1mcXg.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Telugu||https://fonts.gstatic.com/s/notoseriftelugu/v29/tDbW2pCbnkEKmXNVmt2M1q6f4HWbbiSHZ0bc5Qj9.ttf|wght:100:900
+Noto Serif Thai||https://fonts.gstatic.com/s/notoserifthai/v28/k3kIo80MPvpLmixYH7euCxWpSMut8SX6-q2CGg.ttf|wdth:62.5:100,wght:100:900
+Noto Serif Tibetan||https://fonts.gstatic.com/s/notoseriftibetan/v24/gokzH7nwAEdtF9N45n0Vaz7O-pk0wsvrFsIn6WYDvA.ttf|wght:100:900
+Noto Serif Toto||https://fonts.gstatic.com/s/notoseriftoto/v7/Ktk1ALSMeZjqPnXk1rCkHYHNtwv3F6mZVY9Y5w.ttf|wght:400:700
+Noto Serif Vithkuqi||https://fonts.gstatic.com/s/notoserifvithkuqi/v3/YA9Pr1OY7FjTf5szakutkndpw9HH-4a41dFGZiCpggI.ttf|wght:400:700
+Noto Serif Yezidi||https://fonts.gstatic.com/s/notoserifyezidi/v23/XLY8IYr5bJNDGYxLBibeHZAn3B5KJFlsYMYHGGeT.ttf|wght:400:700
+Noto Traditional Nushu||https://fonts.gstatic.com/s/nototraditionalnushu/v23/SZco3EDkJ7q9FaoMPlmF4Su8hlIjoGh5aj67J011GNh6SYA.ttf|wght:300:700
+Nunito||https://fonts.gstatic.com/s/nunito/v32/XRXV3I6Li01BKof4MuyAbsrVcA.ttf|wght:200:1000
+Nunito|i|https://fonts.gstatic.com/s/nunito/v32/XRXX3I6Li01BKofIMOaETM_FcCIG.ttf|wght:200:1000
+Nunito Sans||https://fonts.gstatic.com/s/nunitosans/v19/pe0qMImSLYBIv1o4X1M8cfe6Kdpickwp.ttf|YTLC:440:540,opsz:6:12,wdth:75:125,wght:200:1000
+Nunito Sans|i|https://fonts.gstatic.com/s/nunitosans/v19/pe0oMImSLYBIv1o4X1M8cce4I95Ad1wpT5A.ttf|YTLC:440:540,opsz:6:12,wdth:75:125,wght:200:1000
+Ojuju||https://fonts.gstatic.com/s/ojuju/v5/7r3IqXF7v9ApbqkppYgA3LZg.ttf|wght:200:800
+Onest||https://fonts.gstatic.com/s/onest/v9/gNMKW3F-SZuj7ymY8ncKEZez.ttf|wght:100:900
+Open Sans||https://fonts.gstatic.com/s/opensans/v44/mem8YaGs126MiZpBA-U1UpcaXcl0Aw.ttf|wdth:75:100,wght:300:800
+Open Sans|i|https://fonts.gstatic.com/s/opensans/v44/mem6YaGs126MiZpBA-UFUJ0ef8xkA76a.ttf|wdth:75:100,wght:300:800
+Orbitron||https://fonts.gstatic.com/s/orbitron/v35/yMJRMIlzdpvBhQQL_Tq8fSx5i814.ttf|wght:400:900
+Oswald||https://fonts.gstatic.com/s/oswald/v57/TK3iWkUHHAIjg75GHjUHte5fKg.ttf|wght:200:700
+Outfit||https://fonts.gstatic.com/s/outfit/v15/QGYvz_MVcBeNP4N5s0Frc4H0ng.ttf|wght:100:900
+Overpass||https://fonts.gstatic.com/s/overpass/v19/qFdH35WCmI96Ajtm82GiWdrCwwcJ.ttf|wght:100:900
+Overpass|i|https://fonts.gstatic.com/s/overpass/v19/qFdB35WCmI96Ajtm81GgU97gxhcJk1s.ttf|wght:100:900
+Overpass Mono||https://fonts.gstatic.com/s/overpassmono/v21/_Xmq-H86tzKDdAPa-KPQZ-AC5ii-t_-2G38.ttf|wght:300:700
+Oxanium||https://fonts.gstatic.com/s/oxanium/v21/RrQQboN_4yJ0JmiMS2XO0LBBd4Y.ttf|wght:200:800
+Parastoo||https://fonts.gstatic.com/s/parastoo/v1/-F6yfj90ITQ4d9euQUrQjCVAxzAL.ttf|wght:400:700
+Parkinsans||https://fonts.gstatic.com/s/parkinsans/v3/-W_7XJXvQyPb1QfpBpRrTkMBf50kbiM.ttf|wght:300:800
+Pathway Extreme||https://fonts.gstatic.com/s/pathwayextreme/v7/neITzCC3pJ0rsaH2_sD-QttXPfDVqVkarSqSwA.ttf|opsz:8:144,wdth:75:100,wght:100:900
+Pathway Extreme|i|https://fonts.gstatic.com/s/pathwayextreme/v7/neIRzCC3pJ0rsaH2_sD-QttXPfDlq1Mejy-CwJUv.ttf|opsz:8:144,wdth:75:100,wght:100:900
+Petrona||https://fonts.gstatic.com/s/petrona/v36/mtG64_NXL7bZo9XXsXVStGsRwCU.ttf|wght:100:900
+Petrona|i|https://fonts.gstatic.com/s/petrona/v36/mtG44_NXL7bZo9XXgXdYsEkU0CWuFw.ttf|wght:100:900
+Phudu||https://fonts.gstatic.com/s/phudu/v6/0FlaVPSHk0ya-6mfWh8MZB8g.ttf|wght:300:900
+Piazzolla||https://fonts.gstatic.com/s/piazzolla/v40/N0bX2SlTPu5rIkWIZjVQIfTTkdbJYA.ttf|opsz:8:30,wght:100:900
+Piazzolla|i|https://fonts.gstatic.com/s/piazzolla/v40/N0bR2SlTPu5rIkWIZjVgI_7Xs9PZYIlI.ttf|opsz:8:30,wght:100:900
+Pixelify Sans||https://fonts.gstatic.com/s/pixelifysans/v3/CHylV-3HFUT7aC4iv1TxGDR9FnoOimlReJw.ttf|wght:400:700
+Platypi||https://fonts.gstatic.com/s/platypi/v6/bMr3mSGU7pMlaX6-JgKMMMyTQ3o.ttf|wght:300:800
+Platypi|i|https://fonts.gstatic.com/s/platypi/v6/bMr1mSGU7pMlaX6-FgCGNO6WU3oT0g.ttf|wght:300:800
+Playfair||https://fonts.gstatic.com/s/playfair/v10/0nkrC9D7PO4KhmUJ5-bYRQDioeb0.ttf|opsz:5:1200,wdth:87.5:112.5,wght:300:900
+Playfair|i|https://fonts.gstatic.com/s/playfair/v10/0nktC9D7PO4KhmUJ59baTwTApPb0kQM.ttf|opsz:5:1200,wdth:87.5:112.5,wght:300:900
+Playfair Display||https://fonts.gstatic.com/s/playfairdisplay/v40/nuFiD-vYSZviVYUb_rj3ij__anPXPTvSgWE_-xU.ttf|wght:400:900
+Playfair Display|i|https://fonts.gstatic.com/s/playfairdisplay/v40/nuFkD-vYSZviVYUb_rj3ij__anPXDTnYhUM66xV7PQ.ttf|wght:400:900
+Playpen Sans||https://fonts.gstatic.com/s/playpensans/v22/dg4i_pj1p6gXP0gzAZgm4c8NSygiiyyhRw.ttf|wght:100:800
+Playpen Sans Arabic||https://fonts.gstatic.com/s/playpensansarabic/v8/KtkxAKiSeo38bkPvhIqjU6aCgha2der-fY5q4szgE-Q.ttf|wght:100:800
+Playpen Sans Deva||https://fonts.gstatic.com/s/playpensansdeva/v4/vm8sdQj0UUbMxObnsO17RZ7pPBuJgfd_GJMTlo_4.ttf|wght:100:800
+Playpen Sans Hebrew||https://fonts.gstatic.com/s/playpensanshebrew/v8/lJwb-okuj29wT-AN6RvLx8QqjkKhL7eAlInffHZXQf0.ttf|wght:100:800
+Playpen Sans Thai||https://fonts.gstatic.com/s/playpensansthai/v8/VdGEAYIdG5kSgHwmKT9wYu2rs0cBsvWGzr8C7vav.ttf|wght:100:800
+Playwrite AR||https://fonts.gstatic.com/s/playwritear/v6/VEM2RohisJz5pTCzruCNjWbFrNGOsEkJZA.ttf|wght:100:400
+Playwrite AT||https://fonts.gstatic.com/s/playwriteat/v6/Gw69wc7n6kfJN4fVoKON7HIeDjZvt9mVvg.ttf|wght:100:400
+Playwrite AT|i|https://fonts.gstatic.com/s/playwriteat/v6/Gw6jwc7n6kfJN4fVoKON7HIuDDxrldyFvm1n.ttf|wght:100:400
+Playwrite AU NSW||https://fonts.gstatic.com/s/playwriteaunsw/v11/6qLbKY4NtxD-qVlIPUIPenElWCCEQxMAZkM1pn4.ttf|wght:100:400
+Playwrite AU QLD||https://fonts.gstatic.com/s/playwriteauqld/v11/SlGLmR-Yo5oYZX5BFVcEwSFSOXBRQgviqWC_O7Y.ttf|wght:100:400
+Playwrite AU SA||https://fonts.gstatic.com/s/playwriteausa/v11/YcmusZpNS1SdgmHbGgtRuUElnR3YkgJJtci2kA.ttf|wght:100:400
+Playwrite AU TAS||https://fonts.gstatic.com/s/playwriteautas/v11/Gfte7u9QuxsdI_QuuctXue3Elxxmah3VesW0BfM.ttf|wght:100:400
+Playwrite AU VIC||https://fonts.gstatic.com/s/playwriteauvic/v11/bWtj7enUfwn0Hf1zjprKOJdcDy8r3QuXZgiClzY.ttf|wght:100:400
+Playwrite BE VLG||https://fonts.gstatic.com/s/playwritebevlg/v6/GFDxWBdug3mQSvrAT9AL6fd4ZkB-cWAhatVBaGM.ttf|wght:100:400
+Playwrite BE WAL||https://fonts.gstatic.com/s/playwritebewal/v7/DtV4Jwq5QbIzyrA6DHdJ2BksuUmahwBmkui5HNg.ttf|wght:100:400
+Playwrite BR||https://fonts.gstatic.com/s/playwritebr/v11/kJE0BuMK4Q07lDHc2Xp9vYgSrMxzBZ2lDA.ttf|wght:100:400
+Playwrite CA||https://fonts.gstatic.com/s/playwriteca/v11/z7NTdR_4cT0NOrEAIElil930TNeRpoq5Zg.ttf|wght:100:400
+Playwrite CL||https://fonts.gstatic.com/s/playwritecl/v6/-zki91m7wssz_XLkGgu8hy33oZX-Xup87g.ttf|wght:100:400
+Playwrite CO||https://fonts.gstatic.com/s/playwriteco/v13/0FlTVP2Hl1iH-fv2BH4kJkgB-dMOdS7sSg.ttf|wght:100:400
+Playwrite CU||https://fonts.gstatic.com/s/playwritecu/v6/VuJ2dNDb2p7tvoFGLMPdf9xGYTFZt0rNpQ.ttf|wght:100:400
+Playwrite CZ||https://fonts.gstatic.com/s/playwritecz/v6/8vIP7wYp22pt_BUChSHeVxx_M9f08h-8bA.ttf|wght:100:400
+Playwrite DE Grund||https://fonts.gstatic.com/s/playwritedegrund/v11/EJRLQhwoXdccriFurnRxqv-1MFyKy69g8Keepi2lHw.ttf|wght:100:400
+Playwrite DE LA||https://fonts.gstatic.com/s/playwritedela/v11/oY1G8e3fprboJ2HN4ogXTpFVJ8Q5Ln2ZCGKRvA.ttf|wght:100:400
+Playwrite DE SAS||https://fonts.gstatic.com/s/playwritedesas/v11/1Pt1g9vaRvmWghDdrE8IDuRPVrHN5Vs45aiOBrU.ttf|wght:100:400
+Playwrite DE VA||https://fonts.gstatic.com/s/playwritedeva/v11/VuJpdNPb2p7tvoFGLMPdeMxGN1p9v2HRrDH0eA.ttf|wght:100:400
+Playwrite DK Loopet||https://fonts.gstatic.com/s/playwritedkloopet/v6/memiYbuzy2qb3rtJGfM1FvY-GacDcsPvr6v9WSCHpm8.ttf|wght:100:400
+Playwrite DK Uloopet||https://fonts.gstatic.com/s/playwritedkuloopet/v6/bWtn7e3Ufwn0Hf1zjprKPYlcDAoHknvYFiCDpTMddp8a.ttf|wght:100:400
+Playwrite ES||https://fonts.gstatic.com/s/playwritees/v11/kJE0BuMK4Q07lDHc2Xp9uokSrMxzBZ2lDA.ttf|wght:100:400
+Playwrite ES Deco||https://fonts.gstatic.com/s/playwriteesdeco/v11/7Aulp-g3kjKKGkePXEf2jxctfDxlvHkw2-m9x2iC.ttf|wght:100:400
+Playwrite FR Moderne||https://fonts.gstatic.com/s/playwritefrmoderne/v11/3y9-6awucz3w5m4FFTzKolJRXhUk_u1yWs-tNtKENeNp.ttf|wght:100:400
+Playwrite FR Trad||https://fonts.gstatic.com/s/playwritefrtrad/v13/sJoe3KxJjdGLJV3vyatrJE2pkQisWXkKHZ0f1CZO.ttf|wght:100:400
+Playwrite GB J||https://fonts.gstatic.com/s/playwritegbj/v11/k3kJo8wSPe9dzQ1UGbvobAPhY4KN2wv287Sb.ttf|wght:100:400
+Playwrite GB J|i|https://fonts.gstatic.com/s/playwritegbj/v11/k3kLo8wSPe9dzQ1UGbvobAPhY7KP0Q_U9qSbAxY.ttf|wght:100:400
+Playwrite GB S||https://fonts.gstatic.com/s/playwritegbs/v12/oPWW_kFkk-s1Xclhmlemy7jsNR53bHiez1PV.ttf|wght:100:400
+Playwrite GB S|i|https://fonts.gstatic.com/s/playwritegbs/v12/oPWU_kFkk-s1Xclhmlemy7jsNS51Zny8ykPVEGQ.ttf|wght:100:400
+Playwrite HR||https://fonts.gstatic.com/s/playwritehr/v6/WWXVljmQYQCZM5qaU_dwQYcoZybLwMVWng.ttf|wght:100:400
+Playwrite HR Lijeva||https://fonts.gstatic.com/s/playwritehrlijeva/v6/gNMYW2dhS5-p7HvxrBYiWN2SsKqLWCrYkjtiTWz5UGA.ttf|wght:100:400
+Playwrite HU||https://fonts.gstatic.com/s/playwritehu/v6/A2Bdn59A0g0xA3zDhFw-0vfVU7mVsM4Fqg.ttf|wght:100:400
+Playwrite ID||https://fonts.gstatic.com/s/playwriteid/v11/Cn-xJt2YWhlY2oC4KxifKQJ8pfghQ3eplw.ttf|wght:100:400
+Playwrite IE||https://fonts.gstatic.com/s/playwriteie/v11/fC1mPYtWYWnH0hvndYd6GCGMVwLBplm9aw.ttf|wght:100:400
+Playwrite IN||https://fonts.gstatic.com/s/playwritein/v11/uk-kEGGpoLQ97mfv2J3cZzup5w50_o9T7Q.ttf|wght:100:400
+Playwrite IS||https://fonts.gstatic.com/s/playwriteis/v10/JTUQjI4o_SGg9lecLGptrD1hziTn89dtpQ.ttf|wght:100:400
+Playwrite IT Moderna||https://fonts.gstatic.com/s/playwriteitmoderna/v11/mFTuWaYCwKPK5cx6W8jy2kwDnSUe9q45vR4pxoPdAYRC.ttf|wght:100:400
+Playwrite IT Trad||https://fonts.gstatic.com/s/playwriteittrad/v11/SlGKmR6Yo5oYZX5BFVcEySBSPE50BivIh2y2Iq91.ttf|wght:100:400
+Playwrite MX||https://fonts.gstatic.com/s/playwritemx/v13/6xKodSNbKtCe7KfhXg7RYSwoSMj-N4_4kQ.ttf|wght:100:400
+Playwrite NG Modern||https://fonts.gstatic.com/s/playwritengmodern/v11/ijwJs4b2R9Qve5V5lNJb_yRhEfSep5NbDimE2tKY2yY.ttf|wght:100:400
+Playwrite NL||https://fonts.gstatic.com/s/playwritenl/v10/k3kXo84SPe9dzQ1UGbvoZQ3hKYiJ-Q7m8w.ttf|wght:100:400
+Playwrite NO||https://fonts.gstatic.com/s/playwriteno/v10/nuF-D_fYSZviRJYb-P2TrQOvBjiqFTrghA.ttf|wght:100:400
+Playwrite NZ||https://fonts.gstatic.com/s/playwritenz/v11/d6lPkaOxRsyr_zZDmUYvh2TM1_JgjmRpOA.ttf|wght:100:400
+Playwrite PE||https://fonts.gstatic.com/s/playwritepe/v6/FwZc7-Amxlw-50y5PJugmImLpWm6_K7bkA.ttf|wght:100:400
+Playwrite PL||https://fonts.gstatic.com/s/playwritepl/v10/0QInMXVf_4C2VH-yUr5uz72O85bS8ANesw.ttf|wght:100:400
+Playwrite PT||https://fonts.gstatic.com/s/playwritept/v10/6NUR8FidKwOcfRjj8ukv5Lgkyf9Fdty2ew.ttf|wght:100:400
+Playwrite RO||https://fonts.gstatic.com/s/playwritero/v10/gokpH6fuA1J7QPJ04HFTGSWHmNZEq6TTFw.ttf|wght:100:400
+Playwrite SK||https://fonts.gstatic.com/s/playwritesk/v10/9XUilJp0klrZDw3AZHcsJTBoxJuqbi3ezg.ttf|wght:100:400
+Playwrite TZ||https://fonts.gstatic.com/s/playwritetz/v11/RLp4K5rs6au7bzABmVQAOwnOZdM8t6g3VQ.ttf|wght:100:400
+Playwrite US Modern||https://fonts.gstatic.com/s/playwriteusmodern/v11/H4c7BWmRlMXPhla3hmMaveiYz8nSDkIFNtk6Z7xL8AQ.ttf|wght:100:400
+Playwrite US Trad||https://fonts.gstatic.com/s/playwriteustrad/v11/fdNk9tyHsnVPjW9trmV7wQ0stdwRBZ0uKDBFUEXz.ttf|wght:100:400
+Playwrite VN||https://fonts.gstatic.com/s/playwritevn/v11/mtG94_hXJqPSu8nf5RBY5i0w2A6yHk9d8w.ttf|wght:100:400
+Playwrite ZA||https://fonts.gstatic.com/s/playwriteza/v11/Noa16Uzhw5CTOhXKt5-vwvhxPAR9mhHobg.ttf|wght:100:400
+Plus Jakarta Sans||https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Jox2S2CgOva.ttf|wght:200:800
+Plus Jakarta Sans|i|https://fonts.gstatic.com/s/plusjakartasans/v12/LDIuaomQNQcsA88c7O9yZ4KMCoOg4Koz0ymghfvaV-E.ttf|wght:200:800
+Podkova||https://fonts.gstatic.com/s/podkova/v33/K2FxfZ1EmftJSV9VWJ75JoKhHys.ttf|wght:400:800
+Poltawski Nowy||https://fonts.gstatic.com/s/poltawskinowy/v5/flUhRq6ww480U1xsUpFXD-iDBMNZIhI8tIHh.ttf|wght:400:700
+Poltawski Nowy|i|https://fonts.gstatic.com/s/poltawskinowy/v5/flUjRq6ww480U1xsUpFXD-iDBPNbKBYesZHhV64.ttf|wght:400:700
+Pontano Sans||https://fonts.gstatic.com/s/pontanosans/v19/qFdD35GdgYR8EzR6oBLDHa3qwjUMg1siNQ.ttf|wght:300:700
+Public Sans||https://fonts.gstatic.com/s/publicsans/v21/ijwRs572Xtc6ZYQws9YVwkNBdp_yw_k0.ttf|wght:100:900
+Public Sans|i|https://fonts.gstatic.com/s/publicsans/v21/ijwTs572Xtc6ZYQws9YVwnNDfJvQxuk0Nig.ttf|wght:100:900
+Quicksand||https://fonts.gstatic.com/s/quicksand/v37/6xKtdSZaM9iE8KbpRA_RLF4MQOPiPg.ttf|wght:300:700
+REM||https://fonts.gstatic.com/s/rem/v4/Wnz3HAIoSDydZjovaRcFow.ttf|wght:100:900
+REM|i|https://fonts.gstatic.com/s/rem/v4/Wnz1HAIoSDytZDArSxIVoxbV.ttf|wght:100:900
+Radio Canada||https://fonts.gstatic.com/s/radiocanada/v26/XRXT3ISXn0dBMcibU6jlAqrtcRADBHJ6ZA.ttf|wdth:75:100,wght:300:700
+Radio Canada|i|https://fonts.gstatic.com/s/radiocanada/v26/XRXN3ISXn0dBMcibU6jlAqrdcxoHJndqZCsW.ttf|wdth:75:100,wght:300:700
+Radio Canada Big||https://fonts.gstatic.com/s/radiocanadabig/v3/LYjZdHrinEImAoQewU0hyTsPFra4eJSY8z6Np1k.ttf|wght:400:700
+Radio Canada Big|i|https://fonts.gstatic.com/s/radiocanadabig/v3/LYjfdHrinEImAoQewU0hyTsPFra4SJaS9xyIt1mcXg.ttf|wght:400:700
+Raleway||https://fonts.gstatic.com/s/raleway/v37/1Ptug8zYS_SKggPN-CoCTqluHfE.ttf|wght:100:900
+Raleway|i|https://fonts.gstatic.com/s/raleway/v37/1Ptsg8zYS_SKggPNyCgISotrDfGGxA.ttf|wght:100:900
+Rasa||https://fonts.gstatic.com/s/rasa/v27/xn7vYHIn1mWmTqJelgiQV9w.ttf|wght:300:700
+Rasa|i|https://fonts.gstatic.com/s/rasa/v27/xn7hYHIn1mWmfqBUkiqVR9zEfQ.ttf|wght:300:700
+Readex Pro||https://fonts.gstatic.com/s/readexpro/v27/SLXNc1bJ7HE5YDoGPuzj59NebXZkiSo.ttf|HEXP:0:100,wght:160:700
+Recursive||https://fonts.gstatic.com/s/recursive/v44/8vIK7wMr0mhh-RQChyHeFGxbO_zo-w.ttf|CASL:0:1,CRSV:0:1,MONO:0:1,slnt:-15:0,wght:300:1000
+Red Hat Display||https://fonts.gstatic.com/s/redhatdisplay/v21/8vIQ7wUr0m80wwYf0QCXZzYzUoTQ-jSgZYvdCQ.ttf|wght:300:900
+Red Hat Display|i|https://fonts.gstatic.com/s/redhatdisplay/v21/8vIS7wUr0m80wwYf0QCXZzYzUoTg-D6kR47NCV5Z.ttf|wght:300:900
+Red Hat Mono||https://fonts.gstatic.com/s/redhatmono/v16/jVyN7nDnA2uf2zVvFAhhzEskX-ZT_gzweA.ttf|wght:300:700
+Red Hat Mono|i|https://fonts.gstatic.com/s/redhatmono/v16/jVyT7nDnA2uf2zVvFAhhzEsUXexX3AngeAXx.ttf|wght:300:700
+Red Hat Text||https://fonts.gstatic.com/s/redhattext/v19/RrQXbohi_ic6B3yVSzGBrMxgb60sE8yZPA.ttf|wght:300:700
+Red Hat Text|i|https://fonts.gstatic.com/s/redhattext/v19/RrQJbohi_ic6B3yVSzGBrMxQbacoMcmJPECN.ttf|wght:300:700
+Red Rose||https://fonts.gstatic.com/s/redrose/v25/QdVVSTYiLBjouPgEUbLkkwVoknQx.ttf|wght:300:700
+Reddit Mono||https://fonts.gstatic.com/s/redditmono/v5/oPWL_kRmmu4oQ88oo13o49rMTDp_R2SX.ttf|wght:200:900
+Reddit Sans||https://fonts.gstatic.com/s/redditsans/v6/EYq3maFOxq1T_-ETdN7EKTNscZef2mNE.ttf|wght:200:900
+Reddit Sans|i|https://fonts.gstatic.com/s/redditsans/v6/EYq1maFOxq1T_-ETdN7EKQNue5O933NEWpo.ttf|wght:200:900
+Reddit Sans Condensed||https://fonts.gstatic.com/s/redditsanscondensed/v5/m8JMjepOc6WYkkm2Dey9A5QGAQXmuL3va5IFbehGW74OXw.ttf|wght:200:900
+Reem Kufi||https://fonts.gstatic.com/s/reemkufi/v28/2sDcZGJLip7W2J7v7wQDb2-4C7wFZQ.ttf|wght:400:700
+Reem Kufi Fun||https://fonts.gstatic.com/s/reemkufifun/v13/uK_14rOFYukkmyUEbF43fIryfkIbWc7gPbQ.ttf|wght:400:700
+Rethink Sans||https://fonts.gstatic.com/s/rethinksans/v7/AMOWz4SDuXOMCPfdoglY9JQ0U1K2w9lb4g.ttf|wght:400:800
+Rethink Sans|i|https://fonts.gstatic.com/s/rethinksans/v7/AMOIz4SDuXOMCPfdoglY9JQEUViy4dxL4jSr.ttf|wght:400:800
+Roboto||https://fonts.gstatic.com/s/roboto/v49/KFOmCnqEu92Fr1Me5WZLCzYlKw.ttf|wdth:75:100,wght:100:900
+Roboto|i|https://fonts.gstatic.com/s/roboto/v49/KFOkCnqEu92Fr1Mu52xPKTM1K9nz.ttf|wdth:75:100,wght:100:900
+Roboto Condensed||https://fonts.gstatic.com/s/robotocondensed/v31/ieVl2ZhZI2eCN5jzbjEETS9weq8-59WxDCs5cvI.ttf|wght:100:900
+Roboto Condensed|i|https://fonts.gstatic.com/s/robotocondensed/v31/ieVj2ZhZI2eCN5jzbjEETS9weq8-19e7CAk8YvJEeg.ttf|wght:100:900
+Roboto Flex||https://fonts.gstatic.com/s/robotoflex/v30/NaPccZLOBv5T3oB7Cb4i0wu9TsDOCZRS.ttf|GRAD:-200:150,XOPQ:27:175,XTRA:323:603,YOPQ:25:135,YTAS:649:854,YTDE:-305:-98,YTFI:560:788,YTLC:416:570,YTUC:528:760,opsz:8:144,slnt:-10:0,wdth:25:151,wght:100:1000
+Roboto Mono||https://fonts.gstatic.com/s/robotomono/v31/L0x5DF4xlVMF-BfR8bXMIghMoX6-XqKC.ttf|wght:100:700
+Roboto Mono|i|https://fonts.gstatic.com/s/robotomono/v31/L0x7DF4xlVMF-BfR8bXMIjhOq3qcW7KCG1w.ttf|wght:100:700
+Roboto Serif||https://fonts.gstatic.com/s/robotoserif/v17/R70djywflP6FLr3gZx7K8Uy0Vxn9R5ShnA.ttf|GRAD:-50:100,opsz:8:144,wdth:50:150,wght:100:900
+Roboto Serif|i|https://fonts.gstatic.com/s/robotoserif/v17/R70DjywflP6FLr3gZx7K8UyEVRP5ZZGxnH2a.ttf|GRAD:-50:100,opsz:8:144,wdth:50:150,wght:100:900
+Roboto Slab||https://fonts.gstatic.com/s/robotoslab/v36/BngMUXZYTXPIvIBgJJSb6tfK7KSJ4ACD.ttf|wght:100:900
+Rokkitt||https://fonts.gstatic.com/s/rokkitt/v39/qFdE35qfgYFjGy5hoEGId9bL2h4.ttf|wght:100:900
+Rokkitt|i|https://fonts.gstatic.com/s/rokkitt/v39/qFdG35qfgYFjGy5hkEOCc_TOyh4Qig.ttf|wght:100:900
+Rosario||https://fonts.gstatic.com/s/rosario/v35/xfux0WDhWW_fOEoY6FT3zA7DpL4.ttf|wght:300:700
+Rosario|i|https://fonts.gstatic.com/s/rosario/v35/xfuz0WDhWW_fOEoY2Fb9yCzGtL7CMg.ttf|wght:300:700
+Rubik||https://fonts.gstatic.com/s/rubik/v31/iJWKBXyIfDnIV4nGp32S0H3f.ttf|wght:300:900
+Rubik|i|https://fonts.gstatic.com/s/rubik/v31/iJWEBXyIfDnIV7nErXmw1W3f9Ik.ttf|wght:300:900
+Ruda||https://fonts.gstatic.com/s/ruda/v30/k3kfo8YQJOpFmn8XadbJM0A.ttf|wght:400:900
+STIX Two Text||https://fonts.gstatic.com/s/stixtwotext/v18/YA9Vr02F12Xkf5whdwKf11l0l7mGiv_Q7dA.ttf|wght:400:700
+STIX Two Text|i|https://fonts.gstatic.com/s/stixtwotext/v18/YA9Lr02F12Xkf5whdwKf11l0p7uMjt3V_dB0Yw.ttf|wght:400:700
+SUSE||https://fonts.gstatic.com/s/suse/v4/MwQ5bhb078Wt6VhLPJp6qGI.ttf|wght:100:900
+SUSE|i|https://fonts.gstatic.com/s/suse/v4/MwQ3bhb078Wt2VpBOLh_uGInjA.ttf|wght:100:900
+SUSE Mono||https://fonts.gstatic.com/s/susemono/v1/y83ZW4wN6yi9x2mTxJIsJBvFEH7yDQ.ttf|wght:100:800
+SUSE Mono|i|https://fonts.gstatic.com/s/susemono/v1/y83fW4wN6yi9x2mTxJIcJhHBMnviDehA.ttf|wght:100:800
+Saira||https://fonts.gstatic.com/s/saira/v22/memwYa2wxmKQyOkgR5IdU6Uf.ttf|wdth:50:125,wght:100:900
+Saira|i|https://fonts.gstatic.com/s/saira/v22/mem-Ya2wxmKQyNkiTZY_VrUfTck.ttf|wdth:50:125,wght:100:900
+Sansita Swashed||https://fonts.gstatic.com/s/sansitaswashed/v23/BXRzvFfZifTZgFlDDLgNkBydPKT31beyoRkJIA.ttf|wght:300:900
+Savate||https://fonts.gstatic.com/s/savate/v5/QdVXSTgjKAqpnvJXNLjgsQB4kg.ttf|wght:200:900
+Savate|i|https://fonts.gstatic.com/s/savate/v5/QdVVSTgjKAqpnvJnNrLkkwVoknQx.ttf|wght:200:900
+Schibsted Grotesk||https://fonts.gstatic.com/s/schibstedgrotesk/v7/Jqz55SSPQuCQF3t8uOwiUL-taUTtaq9BYSsBdjFP.ttf|wght:400:900
+Schibsted Grotesk|i|https://fonts.gstatic.com/s/schibstedgrotesk/v7/Jqz_5SSPQuCQF3t8uOwiUL-taUTtap9Day8jcyFPV1I.ttf|wght:400:900
+Sen||https://fonts.gstatic.com/s/sen/v12/6xKjdSxYI9_Hm_-MImrpLQ.ttf|wght:400:800
+Shantell Sans||https://fonts.gstatic.com/s/shantellsans/v13/FeVWS0pCoLIo-lcdY7kjvNoQs250xsQuLFg.ttf|BNCE:-100:100,INFM:0:100,SPAC:0:100,wght:300:800
+Shantell Sans|i|https://fonts.gstatic.com/s/shantellsans/v13/FeVIS0pCoLIo-lcdY7kjvNoQg2x-wuYrPFiwaw.ttf|BNCE:-100:100,INFM:0:100,SPAC:0:100,wght:300:800
+Signika||https://fonts.gstatic.com/s/signika/v29/vEFR2_JTCgwQ5ejvK1YsB3hod0k.ttf|GRAD:-30:0,wght:300:700
+Signika Negative||https://fonts.gstatic.com/s/signikanegative/v26/E218_cfngu7HiRpPX3ZpNE4kY5zKUvKrrpno9zY.ttf|wght:300:700
+Sixtyfour||https://fonts.gstatic.com/s/sixtyfour/v3/OD5BuMCT1numDm3nakX3rEq4DL6w2w.ttf|BLED:0:100,SCAN:-53:100
+Sixtyfour Convergence||https://fonts.gstatic.com/s/sixtyfourconvergence/v5/m8JMjepPf7mIglv5K__zM9srGA7wurbybZMFbehGW74OXw.ttf|BLED:0:100,SCAN:-53:100,XELA:-100:100,YELA:-100:100
+Smooch Sans||https://fonts.gstatic.com/s/smoochsans/v15/c4mk1n5uGsXss2LJh1QH6ad91qa3WFv8.ttf|wght:100:900
+Sofia Sans||https://fonts.gstatic.com/s/sofiasans/v20/Yq6R-LCVXSLy9uPBwlATnOZwkxgtUb8.ttf|wght:1:1000
+Sofia Sans|i|https://fonts.gstatic.com/s/sofiasans/v20/Yq6T-LCVXSLy9uPBwlATrOR6lzooQb9e6g.ttf|wght:1:1000
+Sofia Sans Condensed||https://fonts.gstatic.com/s/sofiasanscondensed/v6/r05EGKVS5aVKd567NYXawnFKJaTtoAuLnLcPrNDVemxE.ttf|wght:1:1000
+Sofia Sans Condensed|i|https://fonts.gstatic.com/s/sofiasanscondensed/v6/r05KGKVS5aVKd567NYXawnFKJaTtoAuLnIcNptT3f3xEagQ.ttf|wght:1:1000
+Sofia Sans Extra Condensed||https://fonts.gstatic.com/s/sofiasansextracondensed/v6/raxoHjafvdAIOju4GcIfJH0i7zi50X3zRtuLNiMS0cSpLE9Ukzek.ttf|wght:1:1000
+Sofia Sans Extra Condensed|i|https://fonts.gstatic.com/s/sofiasansextracondensed/v6/raxqHjafvdAIOju4GcIfJH0i7zi50X3zRtuLNiMS0fSrJkt2liek-dA.ttf|wght:1:1000
+Sofia Sans Semi Condensed||https://fonts.gstatic.com/s/sofiasanssemicondensed/v8/46k9laPnUDrQoNsWDCGXXxYlujh5Wv0nwP4RwxURgWQ-826XvcQ.ttf|wght:1:1000
+Sofia Sans Semi Condensed|i|https://fonts.gstatic.com/s/sofiasanssemicondensed/v8/46k7laPnUDrQoNsWDCGXXxYlujh5Wv0nwP4RwxURsWY090ySrcQYvw.ttf|wght:1:1000
+Sometype Mono||https://fonts.gstatic.com/s/sometypemono/v4/70lVu745KGk_R3uxyq0WrROhGpOrQEdC7m8.ttf|wght:400:700
+Sometype Mono|i|https://fonts.gstatic.com/s/sometypemono/v4/70lLu745KGk_R3uxyq0WrROhKpGhRGVH_m9opA.ttf|wght:400:700
+Sono||https://fonts.gstatic.com/s/sono/v12/aFTb7PNiY3U2EKzdohWxGYU.ttf|MONO:0:1,wght:200:800
+Sora||https://fonts.gstatic.com/s/sora/v17/xMQbuFFYT72X_QIjD4e2OX8.ttf|wght:100:800
+Sour Gummy||https://fonts.gstatic.com/s/sourgummy/v3/8AtsGs2gPYuNDii97MjjHLn5jRfZHzM.ttf|wdth:100:125,wght:100:900
+Sour Gummy|i|https://fonts.gstatic.com/s/sourgummy/v3/8AtuGs2gPYuNDii97MjjLLvziTXcDzM0AA.ttf|wdth:100:125,wght:100:900
+Source Code Pro||https://fonts.gstatic.com/s/sourcecodepro/v31/HI_SiYsKILxRpg3hIP6sJ7fM7PqVOuHXvMY3xw.ttf|wght:200:900
+Source Code Pro|i|https://fonts.gstatic.com/s/sourcecodepro/v31/HI_QiYsKILxRpg3hIP6sJ7fM7PqlOOvTnsMnx3C9.ttf|wght:200:900
+Source Sans 3||https://fonts.gstatic.com/s/sourcesans3/v19/nwpStKy2OAdR1K-IwhWudF-R7wgQZMrc9HY.ttf|wght:200:900
+Source Sans 3|i|https://fonts.gstatic.com/s/sourcesans3/v19/nwpMtKy2OAdR1K-IwhWudF-R3woaYOjZ5HZl8Q.ttf|wght:200:900
+Source Serif 4||https://fonts.gstatic.com/s/sourceserif4/v14/vEFI2_tTDB4M7-auWDN0ahZJW2gc-NaXXq7H.ttf|opsz:8:60,wght:200:900
+Source Serif 4|i|https://fonts.gstatic.com/s/sourceserif4/v14/vEFK2_tTDB4M7-auWDN0ahZJW1ge8tK1W77HtMo.ttf|opsz:8:60,wght:200:900
+Space Grotesk||https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mDbZyCts0DqQ.ttf|wght:300:700
+Special Gothic||https://fonts.gstatic.com/s/specialgothic/v3/1q2fY5WcG0Fg_v0fHc8BvIZ252ThVIGpgnxL.ttf|wdth:75:125,wght:400:700
+Spline Sans||https://fonts.gstatic.com/s/splinesans/v16/_6_7ED73Uf-2WfU2LzycEYAlkiw_SQ5j.ttf|wght:300:700
+Spline Sans Mono||https://fonts.gstatic.com/s/splinesansmono/v13/R70BjzAei_CDNLfgZxrW6wrZOF2Wb5WTmW2a6l0.ttf|wght:300:700
+Spline Sans Mono|i|https://fonts.gstatic.com/s/splinesansmono/v13/R70HjzAei_CDNLfgZxrW6wrZOF2WX5eZnU-f-l1AuQ.ttf|wght:300:700
+Stick No Bills||https://fonts.gstatic.com/s/sticknobills/v17/bWth7ffXZwHuAa9Uld-oEK4QKkZo1w-1YxiC.ttf|wght:200:800
+Syne||https://fonts.gstatic.com/s/syne/v24/8vIH7w4qzmVxq2dB9Uz_DEc.ttf|wght:400:800
+TASA Explorer||https://fonts.gstatic.com/s/tasaexplorer/v2/K2F3fZdAt8xjBmxMCPK8UO_SJyrYYWOMluQ.ttf|wght:400:800
+TASA Orbiter||https://fonts.gstatic.com/s/tasaorbiter/v2/3XFtErw3860rsdSUVZx78hPGRdbY1P1Sbg.ttf|wght:400:800
+Teachers||https://fonts.gstatic.com/s/teachers/v6/H4ckBXKVncXVmUGsgSY6wr-wg763.ttf|wght:400:800
+Teachers|i|https://fonts.gstatic.com/s/teachers/v6/H4ciBXKVncXVmUGsgRY4yLuShq63czE.ttf|wght:400:800
+Teko||https://fonts.gstatic.com/s/teko/v23/LYjNdG7kmE0gTaR3pCtBtVs.ttf|wght:300:700
+Tektur||https://fonts.gstatic.com/s/tektur/v6/XoHn2YHtS7q969kNAR4Jt9Yxlw.ttf|wdth:75:100,wght:400:900
+Texturina||https://fonts.gstatic.com/s/texturina/v32/c4mi1nxpEtL3pXiAulRJmq159KOnWA.ttf|opsz:12:72,wght:100:900
+Texturina|i|https://fonts.gstatic.com/s/texturina/v32/c4mk1nxpEtL3pXiAulR5mKd91qa3WFv8.ttf|opsz:12:72,wght:100:900
+TikTok Sans||https://fonts.gstatic.com/s/tiktoksans/v7/70lXu7g-Lm8OXGnh_Ow1sV3OEJeJRVdC.ttf|opsz:12:36,slnt:-6:0,wdth:75:150,wght:300:900
+Tilt Neon||https://fonts.gstatic.com/s/tiltneon/v12/E21l_d7gguXdwD9LEFYsUwVUAuu3cw.ttf|XROT:-45:45,YROT:-45:45
+Tilt Prism||https://fonts.gstatic.com/s/tiltprism/v16/5h1fiZgyPHoZ3YikNzWGZ2yQCUZIv3A.ttf|XROT:-45:45,YROT:-45:45
+Tilt Warp||https://fonts.gstatic.com/s/tiltwarp/v18/AlZy_zVDs5XpmO7yn3whdXf4XB0Tow.ttf|XROT:-45:45,YROT:-45:45
+Tourney||https://fonts.gstatic.com/s/tourney/v16/AlZw_ztDtYzv1tzqzQwrcVX9TB0.ttf|wdth:75:125,wght:100:900
+Tourney|i|https://fonts.gstatic.com/s/tourney/v16/AlZy_ztDtYzv1tzq_Q4hdXf4XB0Tow.ttf|wdth:75:125,wght:100:900
+Trispace||https://fonts.gstatic.com/s/trispace/v27/Yq6X-LKSQC3o56Lxxh5gluJSlggt.ttf|wdth:75:125,wght:100:800
+Truculenta||https://fonts.gstatic.com/s/truculenta/v27/LhWgMVvBKusVIfNYGi1-QP93NtmZmu8.ttf|opsz:12:72,wdth:75:125,wght:100:900
+Ubuntu Sans||https://fonts.gstatic.com/s/ubuntusans/v4/co3CmWd6mSRtB7_9UaLWwIPJiXzr6FTJ.ttf|wdth:75:100,wght:100:800
+Ubuntu Sans|i|https://fonts.gstatic.com/s/ubuntusans/v4/co3AmWd6mSRtB7_9UaLWwLPLg3jJ7UTJtlo.ttf|wdth:75:100,wght:100:800
+Ubuntu Sans Mono||https://fonts.gstatic.com/s/ubuntusansmono/v3/jVyR7mzgBHrR5yE7ZyRg0QRJMKI41g3CfRXxWZQ.ttf|wght:400:700
+Ubuntu Sans Mono|i|https://fonts.gstatic.com/s/ubuntusansmono/v3/jVyX7mzgBHrR5yE7ZyRg0QRJMKI45g_IeTf0SZST2g.ttf|wght:400:700
+Unbounded||https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpAvMxenxE0SA.ttf|wght:200:900
+Urbanist||https://fonts.gstatic.com/s/urbanist/v18/L0x-DF02iFML4hGCyPqiZyxEimK3.ttf|wght:100:900
+Urbanist|i|https://fonts.gstatic.com/s/urbanist/v18/L0x4DF02iFML4hGCyMqgbShmj3K3R7s.ttf|wght:100:900
+Varta||https://fonts.gstatic.com/s/varta/v25/Qw3TZQpJHj_6LyvfvPVDMPoF.ttf|wght:300:700
+Vazirmatn||https://fonts.gstatic.com/s/vazirmatn/v16/Dxxo8j6PP2D_kU2muijVGs-XAmn4eg.ttf|wght:100:900
+Vend Sans||https://fonts.gstatic.com/s/vendsans/v1/E21l_d7ijufNwCJPEUssUwVUAuu3cw.ttf|wght:300:700
+Vend Sans|i|https://fonts.gstatic.com/s/vendsans/v1/E21j_d7ijufNwCJPEUscUQ9QIO6nc-qA.ttf|wght:300:700
+Victor Mono||https://fonts.gstatic.com/s/victormono/v5/Yq6Q-LGQWyfv-LGy7lEO08ZavRQkSKZH.ttf|wght:100:700
+Victor Mono|i|https://fonts.gstatic.com/s/victormono/v5/Yq6S-LGQWyfv-LGy7lEO0_ZYtxAGTbZH89E.ttf|wght:100:700
+Vollkorn||https://fonts.gstatic.com/s/vollkorn/v30/0yb9GDoxxrvAnPhYGykuYkw2rQg1.ttf|wght:400:900
+Vollkorn|i|https://fonts.gstatic.com/s/vollkorn/v30/0yb7GDoxxrvAnPhYGxksaEgUqBg15TY.ttf|wght:400:900
+Wavefont||https://fonts.gstatic.com/s/wavefont/v19/L0x-DF00m0cP6hefyPqiZyxEimK3.ttf|ROND:0:100,YELA:-100:100,wght:4:1000
+Winky Rough||https://fonts.gstatic.com/s/winkyrough/v4/t5tkIRwIMoSXA0WSPBjQxIbo5z3nq4OH.ttf|wght:300:900
+Winky Rough|i|https://fonts.gstatic.com/s/winkyrough/v4/t5tmIRwIMoSXA0WSPBjQxLbq7TnFrpOHYh4.ttf|wght:300:900
+Winky Sans||https://fonts.gstatic.com/s/winkysans/v3/ll85K2SDUiG1Hpf2p06bB6oikgYbnRQ.ttf|wght:300:900
+Winky Sans|i|https://fonts.gstatic.com/s/winkysans/v3/ll87K2SDUiG1Hpf2p06bN6goliQejRR7AQ.ttf|wght:300:900
+Wittgenstein||https://fonts.gstatic.com/s/wittgenstein/v4/WBLirEDOakJCHParhXGwMgvoLOqtgE5h0A.ttf|wght:400:900
+Wittgenstein|i|https://fonts.gstatic.com/s/wittgenstein/v4/WBL8rEDOakJCHParhXGwMgvYLuCpoktx0E87.ttf|wght:400:900
+Wix Madefor Display||https://fonts.gstatic.com/s/wixmadefordisplay/v12/SZcl3EX9IbbyeJ8aOluD52KXgUA_7Ed1OVbkA0VeBNE.ttf|wght:400:800
+Wix Madefor Text||https://fonts.gstatic.com/s/wixmadefortext/v17/-W_lXI_oSymQ8Qj-Apx3HGN_Hu1RViIb5gwfsj4.ttf|wght:400:800
+Wix Madefor Text|i|https://fonts.gstatic.com/s/wixmadefortext/v17/-W_jXI_oSymQ8Qj-Apx3HGN_Hu1RZiAR4i4aoj4S0A.ttf|wght:400:800
+Work Sans||https://fonts.gstatic.com/s/worksans/v24/QGYsz_wNahGAdqQ43RhPe6rol_lQ4A.ttf|wght:100:900
+Work Sans|i|https://fonts.gstatic.com/s/worksans/v24/QGYqz_wNahGAdqQ43Rh_eaDstfxA4OD3.ttf|wght:100:900
+Workbench||https://fonts.gstatic.com/s/workbench/v3/FeVSS05Gp6Et7FcfbPFQ3Z5nm29Gww.ttf|BLED:0:100,SCAN:-53:100
+Yaldevi||https://fonts.gstatic.com/s/yaldevi/v17/cY9Ffj6VW0NMrDWtFtfgy9HTkak.ttf|wght:200:700
+Yanone Kaffeesatz||https://fonts.gstatic.com/s/yanonekaffeesatz/v32/3y976aknfjLm_3lMKjiMgmUUYBs04b8cFeulHc6N.ttf|wght:200:700
+Yrsa||https://fonts.gstatic.com/s/yrsa/v25/wlp-gwnQFlxs5QvV-IwQwWc.ttf|wght:300:700
+Yrsa|i|https://fonts.gstatic.com/s/yrsa/v25/wlpwgwnQFlxs1Qnf_K4V0WdXaQ.ttf|wght:300:700
+Ysabeau||https://fonts.gstatic.com/s/ysabeau/v5/kmK9ZqEiBAXLcnuMpD1v0ybZuuQ.ttf|wght:1:1000
+Ysabeau|i|https://fonts.gstatic.com/s/ysabeau/v5/kmK_ZqEiBAXLcnuMlD9l1wTcquRTtg.ttf|wght:1:1000
+Ysabeau Infant||https://fonts.gstatic.com/s/ysabeauinfant/v4/hv-PlzpqOkkV94kBTQVdX1EWI8p_dREcBXxP.ttf|wght:1:1000
+Ysabeau Infant|i|https://fonts.gstatic.com/s/ysabeauinfant/v4/hv-NlzpqOkkV94kBTQVdX1EWI_p9fxU-AGxPlDU.ttf|wght:1:1000
+Ysabeau Office||https://fonts.gstatic.com/s/ysabeauoffice/v4/LDIrapaZKhM9RuQIp8FmdYrPPMLOub458jGL.ttf|wght:1:1000
+Ysabeau Office|i|https://fonts.gstatic.com/s/ysabeauoffice/v4/LDIpapaZKhM9RuQIp8FmdYrPPPLMs7ob9yGLmfI.ttf|wght:1:1000
+Ysabeau SC||https://fonts.gstatic.com/s/ysabeausc/v4/Noa36Uro3JCIKAbW46nMuLl7OCZ4ihE.ttf|wght:1:1000
+Zalando Sans||https://fonts.gstatic.com/s/zalandosans/v2/FwZc7-Asy1Em_lq_aK3hpr-LpWm6_K7bkA.ttf|wdth:75:125,wght:200:900
+Zalando Sans|i|https://fonts.gstatic.com/s/zalandosans/v2/FwZC7-Asy1Em_lq_aK3hpr-7p2O-3qvLkHqt.ttf|wdth:75:125,wght:200:900
+Zalando Sans Expanded||https://fonts.gstatic.com/s/zalandosansexpanded/v2/JTUJjJci8Cy470GaeFwsix1hi3aTmrgRwU-Dq0Y6QX5Mog.ttf|wght:200:900
+Zalando Sans Expanded|i|https://fonts.gstatic.com/s/zalandosansexpanded/v2/JTUHjJci8Cy470GaeFwsix1hi3aTmrgRwU-zqUw-Y3tcoqK5.ttf|wght:200:900
+Zalando Sans SemiExpanded||https://fonts.gstatic.com/s/zalandosanssemiexpanded/v2/6qLSKYcHuh3msE9OaXROVVclRRa-ClZSEipa2hrE1xaBdpd7fjg.ttf|wght:200:900
+Zalando Sans SemiExpanded|i|https://fonts.gstatic.com/s/zalandosanssemiexpanded/v2/6qLUKYcHuh3msE9OaXROVVclRRa-ClZSEipa2hrE5xSLcrV-bjiNCw.ttf|wght:200:900

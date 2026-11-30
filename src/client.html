@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="referrer" content="no-referrer">
+<title>Plume</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #18181b; overflow: hidden; overscroll-behavior: none; }
+  body { font: 13px/1.4 system-ui, sans-serif; color: #f4f4f5; }
+  #plume { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+  #note { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 8px 14px; border-radius: 8px;
+          background: #27272a; border: 1px solid #3f3f46; max-width: 80vw; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="plume"></canvas>
+<div id="note" role="status">Loading Plume…</div>
+<script type="module">
+const key = encodeURIComponent(new URLSearchParams(location.search).get("k") || "");
+const note = document.getElementById("note");
+try {
+  const plume = await import(`./plume.js?k=${key}`);
+  // Starts Plume (its `main`) on the canvas above.
+  await plume.default({ module_or_path: `./plume_bg.wasm?k=${key}` });
+  note.remove();
+  // The keyboard goes to the canvas from the start, not only after a first click.
+  document.getElementById("plume").focus({ preventScroll: true });
+} catch (e) {
+  console.error(e);
+  note.textContent = "Plume couldn't start in this browser: " + (e && e.message ? e.message : e);
+}
+</script>
+</body>
+</html>

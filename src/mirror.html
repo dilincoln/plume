@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="referrer" content="no-referrer">
+<title>Plume</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #18181b; overflow: hidden; overscroll-behavior: none; }
+  body { font: 13px/1.4 system-ui, sans-serif; color: #f4f4f5; -webkit-user-select: none; user-select: none; }
+  #view { position: fixed; touch-action: none; outline: none; display: block; }
+  /* Takes the typing: letters, accents and composed characters arrive here as text. */
+  #keys { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; }
+  #note { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 12px; border-radius: 8px;
+          background: #27272a; border: 1px solid #3f3f46; display: none; max-width: 80vw; text-align: center; }
+  #kb { position: fixed; right: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 22px; border: 1px solid #3f3f46;
+        background: #27272a; color: #f4f4f5; font-size: 20px; display: none; }
+  @media (pointer: coarse) { #kb { display: block; } }
+</style>
+</head>
+<body>
+<canvas id="view" width="1" height="1"></canvas>
+<textarea id="keys" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Keyboard input for Plume"></textarea>
+<div id="note" role="status"></div>
+<button id="kb" type="button" aria-label="Show the keyboard">⌨</button>
+<script>
+"use strict";
+const key = encodeURIComponent(new URLSearchParams(location.search).get("k") || "");
+const view = document.getElementById("view");
+const keys = document.getElementById("keys");
+const note = document.getElementById("note");
+const pen = view.getContext("2d", { alpha: false });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function say(text) {
+  note.textContent = text;
+  note.style.display = text ? "block" : "none";
+}
+
+// ---- pictures: ask for the next one as soon as the last is drawn.
+
+function fit() {
+  const scale = Math.min(innerWidth / view.width, innerHeight / view.height);
+  const w = Math.floor(view.width * scale), h = Math.floor(view.height * scale);
+  view.style.width = w + "px";
+  view.style.height = h + "px";
+  view.style.left = Math.floor((innerWidth - w) / 2) + "px";
+  view.style.top = Math.floor((innerHeight - h) / 2) + "px";
+}
+addEventListener("resize", fit);
+
+async function watch() {
+  let seq = 0, sharp = 0;
+  for (;;) {
+    if (document.hidden) {
+      // A tab nobody is looking at stops asking, so Plume stops taking pictures for it.
+      await new Promise((r) => document.addEventListener("visibilitychange", r, { once: true }));
+      continue;
+    }
+    try {
+      const r = await fetch(`frame?k=${key}&after=${seq}&sharp=${sharp}`, { cache: "no-store" });
+      if (r.status === 403) {
+        say("This link's key is no longer valid. Copy the link again from Plume: Settings, Web.");
+        return;
+      }
+      if (r.status === 200) {
+        const picture = await createImageBitmap(await r.blob());
+        if (view.width !== picture.width || view.height !== picture.height) {
+          view.width = picture.width;
+          view.height = picture.height;
+          fit();
+        }
+        pen.drawImage(picture, 0, 0);
+        picture.close();
+        seq = Number(r.headers.get("X-Seq")) || 0;
+        sharp = Number(r.headers.get("X-Sharp")) || 0;
+        view.style.cursor = r.headers.get("X-Cursor") || "default";
+      } else if (r.status !== 204) {
+        throw new Error("status " + r.status);
+      }
+      say("");
+    } catch (e) {
+      say("Plume isn't answering. Trying again…");
+      await sleep(1000);
+    }
+  }
+}
+
+// ---- input: one request at a time, so everything arrives in the order it happened.
+
+const queue = [];
+let sending = false;
+let held = 0;
+
+function push(e) {
+  const last = queue[queue.length - 1];
+  if (e.t === "move" && last && last.t === "move") queue[queue.length - 1] = e;
+  else queue.push(e);
+  flush();
+}
+
+async function flush() {
+  if (sending) return;
+  sending = true;
+  while (queue.length) {
+    const batch = queue.splice(0, queue.length);
+    try {
+      await fetch(`input?k=${key}`, { method: "POST", body: JSON.stringify(batch), cache: "no-store" });
+    } catch (e) {
+      await sleep(300);
+    }
+  }
+  sending = false;
+}
+
+// Alt 1, Ctrl 2, Shift 4, Meta 8. AltGr is a way to type a character, not Ctrl+Alt.
+function mods(e) {
+  if (e.getModifierState && e.getModifierState("AltGraph")) return e.shiftKey ? 4 : 0;
+  return (e.altKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.shiftKey ? 4 : 0) | (e.metaKey ? 8 : 0);
+}
+
+function note_mods(e) {
+  const m = mods(e);
+  if (m !== held) {
+    held = m;
+    push({ t: "mods", m });
+  }
+  return m;
+}
+
+function place(e) {
+  const r = view.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / Math.max(r.width, 1), y: (e.clientY - r.top) / Math.max(r.height, 1) };
+}
+
+view.addEventListener("pointermove", (e) => {
+  note_mods(e);
+  push({ t: "move", ...place(e) });
+});
+view.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  view.setPointerCapture(e.pointerId);
+  // A touch keeps the on-screen keyboard closed until its button asks for it.
+  if (e.pointerType !== "touch") keys.focus({ preventScroll: true });
+  push({ t: "down", ...place(e), b: e.button, m: note_mods(e) });
+});
+view.addEventListener("pointerup", (e) => {
+  push({ t: "up", ...place(e), b: e.button, m: note_mods(e) });
+  if (e.pointerType === "touch") push({ t: "leave" });
+});
+view.addEventListener("pointercancel", (e) => {
+  push({ t: "up", ...place(e), b: 0, m: note_mods(e) });
+  push({ t: "leave" });
+});
+view.addEventListener("pointerleave", (e) => {
+  if (!e.buttons) push({ t: "leave" });
+});
+view.addEventListener("contextmenu", (e) => e.preventDefault());
+view.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  push({ t: "move", ...place(e) });
+  push({ t: "wheel", dx: e.deltaX, dy: e.deltaY, unit: e.deltaMode, m: note_mods(e) });
+}, { passive: false });
+
+// Keys the browser keeps for itself: reload, full screen, its developer tools.
+function browsers_own(e) {
+  const cmd = e.ctrlKey || e.metaKey;
+  return e.key === "F5" || e.key === "F11" || e.key === "F12" || (cmd && e.key.toLowerCase() === "r") || (cmd && e.shiftKey && e.key.toLowerCase() === "i");
+}
+
+function on_key(e, down) {
+  if (e.isComposing || e.key === "Process" || e.key === "Dead" || e.key === "Unidentified") return;
+  if (browsers_own(e)) return;
+  const m = note_mods(e);
+  if (e.key === "Shift" || e.key === "Control" || e.key === "Alt" || e.key === "Meta" || e.key === "AltGraph") return;
+  const cmd = e.ctrlKey || e.metaKey;
+  if (cmd && !e.altKey && !e.shiftKey) {
+    const letter = e.key.toLowerCase();
+    // The clipboard keys become clipboard events, as a desktop window gets them. Paste waits
+    // for the browser's own paste event, which is what carries the text.
+    if (letter === "v") return;
+    if (letter === "c" || letter === "x") {
+      e.preventDefault();
+      if (down) push({ t: letter === "c" ? "copy" : "cut" });
+      return;
+    }
+  }
+  push({ t: "key", k: e.key, down, repeat: !!e.repeat, m });
+  // A key that types is left alone so its character reaches the text box below.
+  const types = e.key.length === 1 && !cmd && !(e.altKey && !(e.getModifierState && e.getModifierState("AltGraph")));
+  if (!types) e.preventDefault();
+}
+addEventListener("keydown", (e) => on_key(e, true));
+addEventListener("keyup", (e) => on_key(e, false));
+
+function typed(text) {
+  if (text) push({ t: "text", s: text });
+  keys.value = "";
+}
+keys.addEventListener("input", (e) => {
+  if (!e.isComposing) typed(keys.value);
+});
+keys.addEventListener("compositionend", (e) => typed(e.data || keys.value));
+addEventListener("paste", (e) => {
+  e.preventDefault();
+  const text = (e.clipboardData && e.clipboardData.getData("text/plain")) || "";
+  if (text) push({ t: "paste", s: text });
+});
+addEventListener("blur", () => {
+  held = 0;
+  push({ t: "blur" });
+});
+document.getElementById("kb").addEventListener("click", () => keys.focus({ preventScroll: true }));
+
+keys.focus({ preventScroll: true });
+watch();
+</script>
+</body>
+</html>
