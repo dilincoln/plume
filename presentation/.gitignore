@@ -1,0 +1,9 @@
+node_modules/
+renders/
+.hyperframes/
+.thumbnails/
+beats/
+# The track is free to use in videos with credit, but the file itself is not ours to redistribute.
+assets/music/*.mp3
+# The repository ignores shots/ folders (scratch screenshots); the film's are source.
+!assets/shots/

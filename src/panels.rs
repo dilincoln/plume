@@ -1069,9 +1069,9 @@ pub fn dialogs(app: &mut App, ctx: &egui::Context) {
 fn file_dialog(app: &mut App, ctx: &egui::Context) {
     let Some(d) = app.dialog.as_mut() else { return };
     let (title, exts, action): (&str, Vec<&str>, &str) = match &d.kind {
-        DialogKind::Open => ("Open a design file", vec![".pen", ".json"], "Open"),
+        DialogKind::Open => ("Open a design file", vec![".plm", ".pen", ".json"], "Open"),
         DialogKind::Attach => ("Attach to the chat", vec![".png", ".jpg", ".jpeg", ".webp", ".gif", ".md", ".txt", ".json", ".html", ".css", ".csv"], "Attach"),
-        DialogKind::SaveDoc => ("Save design file", vec![".pen"], "Save"),
+        DialogKind::SaveDoc => ("Save design file", crate::doc::EXTS.to_vec(), "Save"),
         DialogKind::FontFile(_) => ("Choose font file", vec![".ttf", ".otf", ".woff", ".woff2"], "Import"),
         DialogKind::Export(k) => (
             "Export",

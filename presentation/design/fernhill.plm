@@ -1,0 +1,162 @@
+{
+  "version": "2.22",
+  "themes": { "Mode": ["Light", "Dark"] },
+  "variables": {
+    "--bg": { "type": "color", "value": [ { "value": "#F6F1E7" }, { "value": "#141918", "theme": { "Mode": "Dark" } } ] },
+    "--surface": { "type": "color", "value": [ { "value": "#FFFFFF" }, { "value": "#1D2423", "theme": { "Mode": "Dark" } } ] },
+    "--text": { "type": "color", "value": [ { "value": "#1C2421" }, { "value": "#F1EEE6", "theme": { "Mode": "Dark" } } ] },
+    "--muted": { "type": "color", "value": [ { "value": "#6B756F" }, { "value": "#9BA6A0", "theme": { "Mode": "Dark" } } ] },
+    "--border": { "type": "color", "value": [ { "value": "#E3DCCD" }, { "value": "#2D3635", "theme": { "Mode": "Dark" } } ] },
+    "--accent": { "type": "color", "value": [ { "value": "#1F6F54" }, { "value": "#5FC79E", "theme": { "Mode": "Dark" } } ] },
+    "--accent-ink": { "type": "color", "value": [ { "value": "#FFFFFF" }, { "value": "#0E1614", "theme": { "Mode": "Dark" } } ] },
+    "--radius": { "type": "number", "value": 14 },
+    "--font-display": { "type": "string", "value": "Fraunces" },
+    "--font-body": { "type": "string", "value": "Inter" }
+  },
+  "children": [
+    {
+      "type": "frame", "id": "land1", "name": "Landing", "x": 0, "y": 0, "width": 1200, "height": 720,
+      "layout": "vertical", "clip": true, "fill": "$--bg", "cornerRadius": 20,
+      "context": "Home page of Fernhill, a small-batch tea subscription. The hero leads to one action: starting a subscription.",
+      "children": [
+        { "type": "frame", "id": "nav01", "name": "Nav", "width": "fill_container", "padding": [26, 48], "justifyContent": "space_between", "alignItems": "center",
+          "children": [
+            { "type": "text", "id": "logo1", "name": "Wordmark", "content": "Fernhill", "fill": "$--text", "fontFamily": "$--font-display", "fontSize": 28, "fontWeight": "600", "letterSpacing": -0.5 },
+            { "type": "frame", "id": "nvl01", "name": "Links", "gap": 32, "alignItems": "center",
+              "children": [
+                { "type": "text", "id": "nvt01", "name": "Link", "content": "Teas", "fill": "$--muted", "fontFamily": "$--font-body", "fontSize": 15, "fontWeight": "500" },
+                { "type": "text", "id": "nvt02", "name": "Link", "content": "Subscriptions", "fill": "$--muted", "fontFamily": "$--font-body", "fontSize": 15, "fontWeight": "500" },
+                { "type": "text", "id": "nvt03", "name": "Link", "content": "Journal", "fill": "$--muted", "fontFamily": "$--font-body", "fontSize": 15, "fontWeight": "500" },
+                { "type": "frame", "id": "nvb01", "name": "Sign in button", "padding": [9, 16], "cornerRadius": 10, "stroke": "$--border", "strokeWidth": 1, "alignItems": "center",
+                  "children": [ { "type": "text", "id": "nvb02", "name": "Label", "content": "Sign in", "fill": "$--text", "fontFamily": "$--font-body", "fontSize": 14, "fontWeight": "600" } ] }
+              ] }
+          ] },
+        { "type": "frame", "id": "hero1", "name": "Hero", "width": "fill_container", "height": "fill_container", "padding": [8, 48, 48, 48], "gap": 56, "alignItems": "center",
+          "children": [
+            { "type": "frame", "id": "hcol1", "name": "Pitch", "width": "fill_container", "layout": "vertical", "gap": 24,
+              "children": [
+                { "type": "frame", "id": "tag01", "name": "Season tag", "padding": [6, 12], "cornerRadius": 99, "gap": 8, "alignItems": "center", "stroke": "$--border", "strokeWidth": 1, "fill": "$--surface",
+                  "children": [
+                    { "type": "icon", "id": "tagi1", "name": "Leaf", "icon": "leaf", "library": "lucide", "width": 14, "height": 14, "fill": "$--accent" },
+                    { "type": "text", "id": "tagt1", "name": "Tag label", "content": "Spring harvest is in", "fill": "$--text", "fontFamily": "$--font-body", "fontSize": 13, "fontWeight": "500" }
+                  ] },
+                { "type": "text", "id": "head1", "name": "Headline", "width": 600, "textGrowth": "fixed-width", "content": "Small-batch tea, picked this season.", "fill": "$--text", "fontFamily": "$--font-display", "fontSize": 64, "fontWeight": "600", "lineHeight": 1.05, "letterSpacing": -1.5 },
+                { "type": "text", "id": "body1", "name": "Intro", "width": 500, "textGrowth": "fixed-width", "content": "Forty-two family gardens, one box a month. Every tea ships within nine days of leaving the leaf.", "fill": "$--muted", "fontFamily": "$--font-body", "fontSize": 18, "lineHeight": 1.55 },
+                { "type": "frame", "id": "acts1", "name": "Actions", "gap": 12, "alignItems": "center",
+                  "children": [
+                    { "type": "frame", "id": "btn01", "name": "Primary button", "fill": "$--accent", "cornerRadius": "$--radius", "padding": [14, 22], "gap": 8, "alignItems": "center",
+                      "context": "Opens the subscription builder with the seasonal box preselected.",
+                      "children": [
+                        { "type": "text", "id": "btl01", "name": "Label", "content": "Start a subscription", "fill": "$--accent-ink", "fontFamily": "$--font-body", "fontSize": 15, "fontWeight": "600" },
+                        { "type": "icon", "id": "bti01", "name": "Arrow", "icon": "arrow-right", "library": "lucide", "width": 16, "height": 16, "fill": "$--accent-ink" }
+                      ] },
+                    { "type": "frame", "id": "btn02", "name": "Secondary button", "cornerRadius": "$--radius", "padding": [14, 22], "stroke": "$--border", "strokeWidth": 1, "alignItems": "center",
+                      "children": [ { "type": "text", "id": "btl02", "name": "Label", "content": "Browse teas", "fill": "$--text", "fontFamily": "$--font-body", "fontSize": 15, "fontWeight": "600" } ] }
+                  ] },
+                { "type": "frame", "id": "stat1", "name": "Proof", "gap": 36, "padding": [12, 0, 0, 0],
+                  "children": [
+                    { "type": "frame", "id": "st001", "name": "Stat", "layout": "vertical", "gap": 2,
+                      "children": [ { "type": "text", "id": "st002", "name": "Value", "content": "42", "fill": "$--text", "fontFamily": "$--font-display", "fontSize": 30, "fontWeight": "600" },
+                                    { "type": "text", "id": "st003", "name": "Caption", "content": "family gardens", "fill": "$--muted", "fontFamily": "$--font-body", "fontSize": 13 } ] },
+                    { "type": "frame", "id": "st004", "name": "Stat", "layout": "vertical", "gap": 2,
+                      "children": [ { "type": "text", "id": "st005", "name": "Value", "content": "9 days", "fill": "$--text", "fontFamily": "$--font-display", "fontSize": 30, "fontWeight": "600" },
+                                    { "type": "text", "id": "st006", "name": "Caption", "content": "leaf to door", "fill": "$--muted", "fontFamily": "$--font-body", "fontSize": 13 } ] },
+                    { "type": "frame", "id": "st007", "name": "Stat", "layout": "vertical", "gap": 2,
+                      "children": [ { "type": "text", "id": "st008", "name": "Value", "content": "4.9", "fill": "$--text", "fontFamily": "$--font-display", "fontSize": 30, "fontWeight": "600" },
+                                    { "type": "text", "id": "st009", "name": "Caption", "content": "from 3,180 reviews", "fill": "$--muted", "fontFamily": "$--font-body", "fontSize": 13 } ] }
+                  ] }
+              ] },
+            { "type": "frame", "id": "card1", "name": "Tea card", "width": 400, "layout": "vertical", "gap": 16, "padding": 18, "fill": "$--surface", "cornerRadius": 24, "stroke": "$--border", "strokeWidth": 1,
+              "effect": { "type": "shadow", "shadowType": "outer", "offset": { "x": 0, "y": 18 }, "blur": 44, "color": "#1C242124" },
+              "context": "The tea of the month, from the catalogue API. Add puts one 50 g pouch in the basket.",
+              "children": [
+                { "type": "frame", "id": "cov01", "name": "Cover", "width": "fill_container", "height": 220, "cornerRadius": 14, "layout": "none", "clip": true,
+                  "fill": { "type": "gradient", "gradientType": "linear", "rotation": 150, "colors": [ { "color": "#CFE6C4", "position": 0 }, { "color": "#5FA987", "position": 0.55 }, { "color": "#1F6F54", "position": 1 } ] },
+                  "children": [
+                    { "type": "ellipse", "id": "cov02", "name": "Sun", "x": 232, "y": 30, "width": 96, "height": 96, "fill": "#FFF3D6CC" },
+                    { "type": "ellipse", "id": "cov03", "name": "Hill", "x": -80, "y": 130, "width": 360, "height": 220, "fill": "#17503C99" },
+                    { "type": "ellipse", "id": "cov04", "name": "Hill", "x": 140, "y": 150, "width": 360, "height": 220, "fill": "#0F3D2DB3" },
+                    { "type": "frame", "id": "cov05", "name": "Badge", "x": 14, "y": 14, "padding": [5, 10], "cornerRadius": 99, "fill": "#FFFFFFE6",
+                      "children": [ { "type": "text", "id": "cov06", "name": "Badge label", "content": "Tea of the month", "fill": "#1C2421", "fontFamily": "$--font-body", "fontSize": 12, "fontWeight": "600" } ] }
+                  ] },
+                { "type": "frame", "id": "crow1", "name": "Title row", "width": "fill_container", "justifyContent": "space_between", "alignItems": "center",
+                  "children": [
+                    { "type": "frame", "id": "ctx01", "name": "Titles", "layout": "vertical", "gap": 4,
+                      "children": [
+                        { "type": "text", "id": "ctit1", "name": "Title", "content": "Misty Peak Oolong", "fill": "$--text", "fontFamily": "$--font-display", "fontSize": 22, "fontWeight": "600" },
+                        { "type": "text", "id": "csub1", "name": "Origin", "content": "Wuyi, Fujian · 50 g", "fill": "$--muted", "fontFamily": "$--font-body", "fontSize": 14 }
+                      ] },
+                    { "type": "text", "id": "cprc1", "name": "Price", "content": "£18", "fill": "$--text", "fontFamily": "$--font-display", "fontSize": 26, "fontWeight": "600" }
+                  ] },
+                { "type": "frame", "id": "chps1", "name": "Notes", "width": "fill_container", "gap": 8,
+                  "children": [
+                    { "type": "frame", "id": "chp01", "name": "Note chip", "padding": [5, 11], "cornerRadius": 99, "fill": "$--bg", "children": [ { "type": "text", "id": "chp02", "content": "Stone fruit", "fill": "$--text", "fontFamily": "$--font-body", "fontSize": 12, "fontWeight": "500" } ] },
+                    { "type": "frame", "id": "chp03", "name": "Note chip", "padding": [5, 11], "cornerRadius": 99, "fill": "$--bg", "children": [ { "type": "text", "id": "chp04", "content": "Honey", "fill": "$--text", "fontFamily": "$--font-body", "fontSize": 12, "fontWeight": "500" } ] },
+                    { "type": "frame", "id": "chp05", "name": "Note chip", "padding": [5, 11], "cornerRadius": 99, "fill": "$--bg", "children": [ { "type": "text", "id": "chp06", "content": "Roasted", "fill": "$--text", "fontFamily": "$--font-body", "fontSize": 12, "fontWeight": "500" } ] }
+                  ] },
+                { "type": "frame", "id": "cbtn1", "name": "Add button", "width": "fill_container", "height": 48, "fill": "$--text", "cornerRadius": "$--radius", "justifyContent": "center", "alignItems": "center", "gap": 8,
+                  "children": [
+                    { "type": "icon", "id": "cbi01", "name": "Plus", "icon": "plus", "library": "lucide", "width": 16, "height": 16, "fill": "$--bg" },
+                    { "type": "text", "id": "cbl01", "name": "Label", "content": "Add to box", "fill": "$--bg", "fontFamily": "$--font-body", "fontSize": 15, "fontWeight": "600" }
+                  ] }
+              ] }
+          ] }
+      ]
+    },
+    {
+      "type": "frame", "id": "phon1", "name": "Mobile · Dark", "x": 1280, "y": 0, "width": 390, "height": 720, "layout": "vertical", "gap": 16,
+      "padding": [52, 20, 20, 20], "fill": "$--bg", "cornerRadius": 36, "clip": true, "theme": { "Mode": "Dark" },
+      "context": "The subscriber's box on a phone, shown in the Dark theme. Rows come from the current month's box.",
+      "children": [
+        { "type": "frame", "id": "phd01", "name": "Header", "width": "fill_container", "justifyContent": "space_between", "alignItems": "center",
+          "children": [
+            { "type": "text", "id": "phd02", "name": "Title", "content": "Your box", "fill": "$--text", "fontFamily": "$--font-display", "fontSize": 30, "fontWeight": "600" },
+            { "type": "frame", "id": "phd03", "name": "Bell", "width": 40, "height": 40, "cornerRadius": 99, "fill": "$--surface", "justifyContent": "center", "alignItems": "center",
+              "children": [ { "type": "icon", "id": "phd04", "name": "Bell icon", "icon": "bell", "library": "lucide", "width": 18, "height": 18, "fill": "$--text" } ] }
+          ] },
+        { "type": "frame", "id": "pdl01", "name": "Next delivery", "width": "fill_container", "layout": "vertical", "gap": 14, "padding": 18, "fill": "$--accent", "cornerRadius": 20,
+          "children": [
+            { "type": "text", "id": "pdl02", "name": "Caption", "content": "Next delivery", "fill": "$--accent-ink", "opacity": 0.75, "fontFamily": "$--font-body", "fontSize": 13, "fontWeight": "500" },
+            { "type": "text", "id": "pdl03", "name": "Date", "content": "Thursday, 12 March", "fill": "$--accent-ink", "fontFamily": "$--font-display", "fontSize": 24, "fontWeight": "600" },
+            { "type": "frame", "id": "pdl04", "name": "Progress track", "width": "fill_container", "height": 6, "cornerRadius": 99, "fill": "#0E161433", "layout": "none",
+              "children": [ { "type": "rectangle", "id": "pdl05", "name": "Progress", "x": 0, "y": 0, "width": 220, "height": 6, "cornerRadius": 99, "fill": "$--accent-ink" } ] },
+            { "type": "text", "id": "pdl06", "name": "Status", "content": "Packed · leaves the garden tomorrow", "fill": "$--accent-ink", "opacity": 0.8, "fontFamily": "$--font-body", "fontSize": 13 }
+          ] },
+        { "type": "frame", "id": "pls01", "name": "Teas", "width": "fill_container", "layout": "vertical", "fill": "$--surface", "cornerRadius": 20, "padding": [6, 16],
+          "children": [
+            { "type": "frame", "id": "prw01", "name": "Row", "width": "fill_container", "height": 68, "alignItems": "center", "gap": 14, "stroke": "$--border", "strokeWidth": { "bottom": 1 },
+              "children": [
+                { "type": "rectangle", "id": "prw02", "name": "Swatch", "width": 40, "height": 40, "cornerRadius": 12, "fill": "#5FA987" },
+                { "type": "frame", "id": "prw03", "name": "Texts", "width": "fill_container", "layout": "vertical", "gap": 3,
+                  "children": [ { "type": "text", "id": "prw04", "content": "Misty Peak Oolong", "fill": "$--text", "fontFamily": "$--font-body", "fontSize": 15, "fontWeight": "600" },
+                                { "type": "text", "id": "prw05", "content": "50 g · Fujian", "fill": "$--muted", "fontFamily": "$--font-body", "fontSize": 13 } ] },
+                { "type": "text", "id": "prw06", "content": "£18", "fill": "$--text", "fontFamily": "$--font-body", "fontSize": 15, "fontWeight": "600" }
+              ] },
+            { "type": "frame", "id": "prw07", "name": "Row", "width": "fill_container", "height": 68, "alignItems": "center", "gap": 14, "stroke": "$--border", "strokeWidth": { "bottom": 1 },
+              "children": [
+                { "type": "rectangle", "id": "prw08", "name": "Swatch", "width": 40, "height": 40, "cornerRadius": 12, "fill": "#E0B25C" },
+                { "type": "frame", "id": "prw09", "name": "Texts", "width": "fill_container", "layout": "vertical", "gap": 3,
+                  "children": [ { "type": "text", "id": "prw10", "content": "First Flush Darjeeling", "fill": "$--text", "fontFamily": "$--font-body", "fontSize": 15, "fontWeight": "600" },
+                                { "type": "text", "id": "prw11", "content": "40 g · West Bengal", "fill": "$--muted", "fontFamily": "$--font-body", "fontSize": 13 } ] },
+                { "type": "text", "id": "prw12", "content": "£22", "fill": "$--text", "fontFamily": "$--font-body", "fontSize": 15, "fontWeight": "600" }
+              ] },
+            { "type": "frame", "id": "prw13", "name": "Row", "width": "fill_container", "height": 68, "alignItems": "center", "gap": 14,
+              "children": [
+                { "type": "rectangle", "id": "prw14", "name": "Swatch", "width": 40, "height": 40, "cornerRadius": 12, "fill": "#C97B63" },
+                { "type": "frame", "id": "prw15", "name": "Texts", "width": "fill_container", "layout": "vertical", "gap": 3,
+                  "children": [ { "type": "text", "id": "prw16", "content": "Smoked Lapsang", "fill": "$--text", "fontFamily": "$--font-body", "fontSize": 15, "fontWeight": "600" },
+                                { "type": "text", "id": "prw17", "content": "50 g · Tongmu", "fill": "$--muted", "fontFamily": "$--font-body", "fontSize": 13 } ] },
+                { "type": "text", "id": "prw18", "content": "£16", "fill": "$--text", "fontFamily": "$--font-body", "fontSize": 15, "fontWeight": "600" }
+              ] }
+          ] },
+        { "type": "frame", "id": "ptt01", "name": "Total", "width": "fill_container", "justifyContent": "space_between", "alignItems": "center", "padding": [4, 4],
+          "children": [
+            { "type": "text", "id": "ptt02", "content": "Monthly total", "fill": "$--muted", "fontFamily": "$--font-body", "fontSize": 14 },
+            { "type": "text", "id": "ptt03", "content": "£56", "fill": "$--text", "fontFamily": "$--font-display", "fontSize": 24, "fontWeight": "600" }
+          ] },
+        { "type": "frame", "id": "pbt01", "name": "Edit button", "width": "fill_container", "height": 52, "fill": "$--text", "cornerRadius": "$--radius", "justifyContent": "center", "alignItems": "center",
+          "children": [ { "type": "text", "id": "pbt02", "name": "Label", "content": "Edit this box", "fill": "$--bg", "fontFamily": "$--font-body", "fontSize": 16, "fontWeight": "600" } ] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces%3Awght%40100..900&family=Inter%3Awght%40100..900&display=swap" rel="stylesheet">
+
+    <style>
+    *, ::before, ::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    .landing {
+      position: relative;
+      width: 1200px;
+      height: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      background-color: #F6F1E7;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .nav {
+      align-self: stretch;
+      flex-shrink: 0;
+      display: flex;
+      padding: 26px 48px 26px 48px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .wordmark {
+      font-size: 28px;
+      font-weight: 600;
+      font-family: "Fraunces", system-ui, sans-serif;
+      line-height: normal;
+      letter-spacing: -0.50px;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .links {
+      flex-shrink: 0;
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+    .link {
+      font-size: 15px;
+      font-weight: 500;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #6B756F;
+      white-space: pre;
+    }
+    .link-2 {
+      font-size: 15px;
+      font-weight: 500;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #6B756F;
+      white-space: pre;
+    }
+    .link-3 {
+      font-size: 15px;
+      font-weight: 500;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #6B756F;
+      white-space: pre;
+    }
+    .sign-in-button {
+      flex-shrink: 0;
+      display: flex;
+      padding: 9px 16px 9px 16px;
+      align-items: center;
+      border-radius: 10px;
+      outline: 1px solid #E3DCCD;
+      outline-offset: -0.5px;
+    }
+    .label {
+      font-size: 14px;
+      font-weight: 600;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .hero {
+      align-self: stretch;
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      gap: 56px;
+      padding: 8px 48px 48px 48px;
+      align-items: center;
+    }
+    .pitch {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    .season-tag {
+      flex-shrink: 0;
+      display: flex;
+      gap: 8px;
+      padding: 6px 12px 6px 12px;
+      align-items: center;
+      background-color: #FFFFFF;
+      border-radius: 99px;
+      outline: 1px solid #E3DCCD;
+      outline-offset: -0.5px;
+    }
+    .leaf {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+    .tag-label {
+      font-size: 13px;
+      font-weight: 500;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .headline {
+      width: 600px;
+      font-size: 64px;
+      font-weight: 600;
+      font-family: "Fraunces", system-ui, sans-serif;
+      line-height: 1.05;
+      letter-spacing: -1.50px;
+      color: #1C2421;
+      white-space: pre-wrap;
+    }
+    .intro {
+      width: 500px;
+      font-size: 18px;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: 1.55;
+      color: #6B756F;
+      white-space: pre-wrap;
+    }
+    .actions {
+      flex-shrink: 0;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .primary-button {
+      flex-shrink: 0;
+      display: flex;
+      gap: 8px;
+      padding: 14px 22px 14px 22px;
+      align-items: center;
+      background-color: #1F6F54;
+      border-radius: 14px;
+    }
+    .label-2 {
+      font-size: 15px;
+      font-weight: 600;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #FFFFFF;
+      white-space: pre;
+    }
+    .arrow {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+    .secondary-button {
+      flex-shrink: 0;
+      display: flex;
+      padding: 14px 22px 14px 22px;
+      align-items: center;
+      border-radius: 14px;
+      outline: 1px solid #E3DCCD;
+      outline-offset: -0.5px;
+    }
+    .label-3 {
+      font-size: 15px;
+      font-weight: 600;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .proof {
+      flex-shrink: 0;
+      display: flex;
+      gap: 36px;
+      padding: 12px 0px 0px 0px;
+      align-items: flex-start;
+    }
+    .stat {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      align-items: flex-start;
+    }
+    .value {
+      font-size: 30px;
+      font-weight: 600;
+      font-family: "Fraunces", system-ui, sans-serif;
+      line-height: normal;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .caption {
+      font-size: 13px;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #6B756F;
+      white-space: pre;
+    }
+    .stat-2 {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      align-items: flex-start;
+    }
+    .value-2 {
+      font-size: 30px;
+      font-weight: 600;
+      font-family: "Fraunces", system-ui, sans-serif;
+      line-height: normal;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .caption-2 {
+      font-size: 13px;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #6B756F;
+      white-space: pre;
+    }
+    .stat-3 {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      align-items: flex-start;
+    }
+    .value-3 {
+      font-size: 30px;
+      font-weight: 600;
+      font-family: "Fraunces", system-ui, sans-serif;
+      line-height: normal;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .caption-3 {
+      font-size: 13px;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #6B756F;
+      white-space: pre;
+    }
+    .tea-card {
+      width: 400px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 18px 18px 18px 18px;
+      align-items: flex-start;
+      background-color: #FFFFFF;
+      border-radius: 24px;
+      outline: 1px solid #E3DCCD;
+      outline-offset: -0.5px;
+      box-shadow: 0px 18px 44px 0px #1C232324;
+    }
+    .cover {
+      align-self: stretch;
+      height: 220px;
+      flex-shrink: 0;
+      position: relative;
+      background-image: linear-gradient(-136.311deg, #CFE6C4 17.908%, #5FA987 53.209%, #1F6F54 82.092%);
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .sun {
+      position: absolute;
+      left: 232px;
+      top: 30px;
+      width: 96px;
+      height: 96px;
+      background-color: #FFF3D6CC;
+      border-radius: 50%;
+    }
+    .hill {
+      position: absolute;
+      left: -80px;
+      top: 130px;
+      width: 360px;
+      height: 220px;
+      background-color: #17503C99;
+      border-radius: 50%;
+    }
+    .hill-2 {
+      position: absolute;
+      left: 140px;
+      top: 150px;
+      width: 360px;
+      height: 220px;
+      background-color: #0F3D2DB3;
+      border-radius: 50%;
+    }
+    .badge {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      display: flex;
+      padding: 5px 10px 5px 10px;
+      align-items: flex-start;
+      background-color: #FFFFFFE6;
+      border-radius: 99px;
+    }
+    .badge-label {
+      font-size: 12px;
+      font-weight: 600;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .title-row {
+      align-self: stretch;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .titles {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: flex-start;
+    }
+    .title {
+      font-size: 22px;
+      font-weight: 600;
+      font-family: "Fraunces", system-ui, sans-serif;
+      line-height: normal;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .origin {
+      font-size: 14px;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #6B756F;
+      white-space: pre;
+    }
+    .price {
+      font-size: 26px;
+      font-weight: 600;
+      font-family: "Fraunces", system-ui, sans-serif;
+      line-height: normal;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .notes {
+      align-self: stretch;
+      flex-shrink: 0;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .note-chip {
+      flex-shrink: 0;
+      display: flex;
+      padding: 5px 11px 5px 11px;
+      align-items: flex-start;
+      background-color: #F6F1E7;
+      border-radius: 99px;
+    }
+    .stone-fruit {
+      font-size: 12px;
+      font-weight: 500;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .note-chip-2 {
+      flex-shrink: 0;
+      display: flex;
+      padding: 5px 11px 5px 11px;
+      align-items: flex-start;
+      background-color: #F6F1E7;
+      border-radius: 99px;
+    }
+    .honey {
+      font-size: 12px;
+      font-weight: 500;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .note-chip-3 {
+      flex-shrink: 0;
+      display: flex;
+      padding: 5px 11px 5px 11px;
+      align-items: flex-start;
+      background-color: #F6F1E7;
+      border-radius: 99px;
+    }
+    .roasted {
+      font-size: 12px;
+      font-weight: 500;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #1C2421;
+      white-space: pre;
+    }
+    .add-button {
+      align-self: stretch;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      background-color: #1C2421;
+      border-radius: 14px;
+    }
+    .plus {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+    .label-4 {
+      font-size: 15px;
+      font-weight: 600;
+      font-family: "Inter", system-ui, sans-serif;
+      line-height: normal;
+      color: #F6F1E7;
+      white-space: pre;
+    }
+    </style>
+
+    <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    </style>
+  </head>
+  <body style="background-color: #F6F1E7">
+    <div class="landing" data-context="Home page of Fernhill, a small-batch tea subscription. The hero leads to one action: starting a subscription.">
+      <div class="nav">
+        <div class="wordmark">Fernhill</div>
+        <div class="links">
+          <div class="link">Teas</div>
+          <div class="link-2">Subscriptions</div>
+          <div class="link-3">Journal</div>
+          <div class="sign-in-button">
+            <div class="label">Sign in</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero">
+        <div class="pitch">
+          <div class="season-tag">
+            <svg class="leaf" viewBox="0 0 14 14" preserveAspectRatio="xMidYMid meet" data-icon-name="leaf" data-icon-set="lucide" xmlns="http://www.w3.org/2000/svg"><path d="M10.976 0.602Q10.808 0.63 10.71 0.714Q10.682 0.756 10.444 1.022Q10.094 1.414 9.814 1.638Q9.534 1.862 9.142 2.044Q8.666 2.282 7.973 2.471Q7.28 2.66 5.852 2.94Q5.194 3.066 4.872 3.171Q4.55 3.276 4.172 3.486Q3.85 3.668 3.612 3.85Q3.374 4.032 3.108 4.298Q2.044 5.348 1.792 6.846Q1.708 7.336 1.75 7.903Q1.792 8.47 1.946 8.946L1.988 9.1L1.75 9.338Q1.4 9.688 1.176 10.052Q0.952 10.416 0.812 10.864Q0.602 11.494 0.588 12.138Q0.588 12.306 0.595 12.355Q0.602 12.404 0.63 12.488Q0.686 12.586 0.77 12.67Q0.98 12.866 1.274 12.817Q1.568 12.768 1.694 12.502Q1.722 12.446 1.729 12.383Q1.736 12.32 1.75 12.166Q1.778 11.802 1.82 11.571Q1.862 11.34 1.96 11.088Q2.128 10.654 2.45 10.29L2.534 10.192L2.66 10.36Q3.276 11.186 4.137 11.662Q4.998 12.138 6.02 12.236Q6.23 12.25 6.566 12.243Q6.902 12.236 7.14 12.208Q8.47 12.04 9.625 11.34Q10.78 10.64 11.585 9.548Q12.39 8.456 12.684 7.154Q12.768 6.818 12.789 6.58Q12.81 6.342 12.824 5.936Q12.838 4.802 12.656 3.815Q12.474 2.828 12.04 1.834Q11.97 1.652 11.795 1.288Q11.62 0.924 11.578 0.868Q11.48 0.714 11.312 0.637Q11.144 0.56 10.976 0.602L10.976 0.602ZM11.074 2.534Q11.368 3.29 11.508 4.067Q11.648 4.844 11.662 5.74Q11.662 6.16 11.627 6.433Q11.592 6.706 11.522 7.028Q11.172 8.428 10.122 9.478Q9.03 10.57 7.56 10.948Q7.112 11.06 6.538 11.074Q6.23 11.074 6.034 11.06Q5.838 11.046 5.572 10.976Q5.208 10.892 4.851 10.717Q4.494 10.542 4.2 10.304Q4.032 10.164 3.773 9.884Q3.514 9.604 3.514 9.562Q3.514 9.52 3.752 9.45Q3.99 9.38 4.298 9.31Q4.816 9.198 5.257 9.037Q5.698 8.876 6.188 8.624Q7.322 8.064 7.924 7.476Q8.064 7.35 8.113 7.245Q8.162 7.14 8.162 7Q8.162 6.762 8.008 6.601Q7.854 6.44 7.616 6.426Q7.462 6.412 7.364 6.461Q7.266 6.51 7.098 6.65Q6.79 6.93 6.447 7.154Q6.104 7.378 5.614 7.616Q4.858 7.98 4.102 8.162Q3.57 8.274 3.262 8.386L3.206 8.414Q3.066 8.47 3.038 8.463Q3.01 8.456 2.996 8.372L2.982 8.33Q2.912 7.994 2.912 7.574Q2.912 7.238 2.954 7.056Q3.094 6.146 3.647 5.432Q4.2 4.718 5.026 4.368Q5.25 4.27 5.453 4.221Q5.656 4.172 6.202 4.06Q7.784 3.738 8.533 3.514Q9.282 3.29 9.835 3.003Q10.388 2.716 10.808 2.31Q10.934 2.212 10.948 2.24Q10.962 2.268 11.074 2.534L11.074 2.534Z" fill="#1f6f54"/></svg>
+            <div class="tag-label">Spring harvest is in</div>
+          </div>
+          <div class="headline">Small-batch tea, picked this season.</div>
+          <div class="intro">Forty-two family gardens, one box a month. Every tea ships within nine days of leaving the leaf.</div>
+          <div class="actions">
+            <div class="primary-button" data-context="Opens the subscription builder with the seasonal box preselected.">
+              <div class="label-2">Start a subscription</div>
+              <svg class="arrow" viewBox="0 0 16 16" preserveAspectRatio="xMidYMid meet" data-icon-name="arrow-right" data-icon-set="lucide" xmlns="http://www.w3.org/2000/svg"><path d="M7.888 2.688Q7.68 2.72 7.52 2.88Q7.392 3.008 7.352 3.2Q7.312 3.392 7.376 3.568Q7.408 3.664 7.672 3.936Q7.936 4.208 9.232 5.504Q11.04 7.312 11.04 7.328Q11.04 7.344 7.088 7.344L3.152 7.344L3.056 7.392Q2.8 7.52 2.712 7.776Q2.624 8.032 2.72 8.272Q2.784 8.384 2.88 8.48Q2.976 8.576 3.072 8.616Q3.168 8.656 3.68 8.656L7.12 8.656Q11.04 8.656 11.04 8.672Q11.04 8.688 9.232 10.496Q7.936 11.792 7.672 12.064Q7.408 12.336 7.376 12.432Q7.312 12.608 7.352 12.8Q7.392 12.992 7.52 13.12Q7.728 13.328 8 13.328L8.048 13.328Q8.176 13.328 8.272 13.264Q8.432 13.152 8.864 12.736L10.784 10.816Q13.2 8.416 13.248 8.32Q13.328 8.176 13.328 8Q13.328 7.824 13.248 7.68Q13.2 7.584 10.792 5.184Q8.384 2.784 8.304 2.744Q8.224 2.704 8.032 2.672Q7.984 2.672 7.888 2.688L7.888 2.688Z" fill="#ffffff"/></svg>
+            </div>
+            <div class="secondary-button">
+              <div class="label-3">Browse teas</div>
+            </div>
+          </div>
+          <div class="proof">
+            <div class="stat">
+              <div class="value">42</div>
+              <div class="caption">family gardens</div>
+            </div>
+            <div class="stat-2">
+              <div class="value-2">9 days</div>
+              <div class="caption-2">leaf to door</div>
+            </div>
+            <div class="stat-3">
+              <div class="value-3">4.9</div>
+              <div class="caption-3">from 3,180 reviews</div>
+            </div>
+          </div>
+        </div>
+        <div class="tea-card" data-context="The tea of the month, from the catalogue API. Add puts one 50 g pouch in the basket.">
+          <div class="cover">
+            <div class="sun"></div>
+            <div class="hill"></div>
+            <div class="hill-2"></div>
+            <div class="badge">
+              <div class="badge-label">Tea of the month</div>
+            </div>
+          </div>
+          <div class="title-row">
+            <div class="titles">
+              <div class="title">Misty Peak Oolong</div>
+              <div class="origin">Wuyi, Fujian · 50 g</div>
+            </div>
+            <div class="price">£18</div>
+          </div>
+          <div class="notes">
+            <div class="note-chip">
+              <div class="stone-fruit">Stone fruit</div>
+            </div>
+            <div class="note-chip-2">
+              <div class="honey">Honey</div>
+            </div>
+            <div class="note-chip-3">
+              <div class="roasted">Roasted</div>
+            </div>
+          </div>
+          <div class="add-button">
+            <svg class="plus" viewBox="0 0 16 16" preserveAspectRatio="xMidYMid meet" data-icon-name="plus" data-icon-set="lucide" xmlns="http://www.w3.org/2000/svg"><path d="M7.888 2.688Q7.776 2.704 7.688 2.744Q7.6 2.784 7.512 2.888Q7.424 2.992 7.384 3.08Q7.344 3.168 7.344 3.456L7.344 7.344L3.152 7.344L3.056 7.392Q2.8 7.52 2.712 7.776Q2.624 8.032 2.72 8.272Q2.784 8.384 2.88 8.48Q2.976 8.576 3.072 8.616Q3.168 8.656 3.456 8.656L7.344 8.656L7.344 12.544Q7.344 12.832 7.384 12.928Q7.424 13.024 7.52 13.12Q7.616 13.216 7.736 13.272Q7.856 13.328 8 13.328Q8.144 13.328 8.264 13.272Q8.384 13.216 8.48 13.12Q8.576 13.024 8.616 12.928Q8.656 12.832 8.656 12.544L8.656 8.656L12.544 8.656Q12.832 8.656 12.928 8.616Q13.024 8.576 13.12 8.48Q13.216 8.384 13.272 8.264Q13.328 8.144 13.328 8Q13.328 7.856 13.28 7.728Q13.168 7.504 12.944 7.392L12.848 7.344L8.656 7.344L8.656 3.472Q8.656 3.168 8.624 3.104Q8.544 2.88 8.336 2.76Q8.128 2.64 7.888 2.688L7.888 2.688Z" fill="#f6f1e7"/></svg>
+            <div class="label-4">Add to box</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

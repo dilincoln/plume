@@ -147,7 +147,7 @@ pub struct Client {
     pub tabs: Vec<TabRow>,
     pub active: usize,
     pub reopen: bool,
-    /// The open design's file name ("Untitled.pen" before it has one) and where it is kept.
+    /// The open design's file name ("Untitled.plm" before it has one) and where it is kept.
     pub file: String,
     pub path: Option<String>,
     /// The settings as the desktop app last sent them, and as it is known or was asked to
@@ -857,7 +857,7 @@ mod tests {
         let u = Update {
             epoch: "e1".into(),
             tab: "7".into(),
-            name: "Pricing.pen".into(),
+            name: "Pricing.plm".into(),
             dark: true,
             themes: vec![("Mode".to_string(), "Dark".to_string())],
             acks: vec![("abc".to_string(), 12)],

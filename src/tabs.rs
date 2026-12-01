@@ -11,7 +11,7 @@
 //! The session (which tabs are open, the active one, each tab's camera) is written to
 //! `<config>/session/session.json` about once a second after a change, and when the window is
 //! closed. A tab with unsaved changes, or one never saved to a file, also gets its document
-//! written beside it as `draft-<id>.pen`, so closing Plume never loses work: the next start opens
+//! written beside it as `draft-<id>.plm`, so closing Plume never loses work: the next start opens
 //! the same tabs, unsaved ones still marked unsaved. That's why there is no "Save changes?"
 //! question on quit.
 
@@ -93,6 +93,25 @@ const MAX_CLOSED: usize = 10;
 
 fn session_dir() -> Option<PathBuf> {
     crate::files::config_dir().map(|d| d.join("session"))
+}
+
+/// Where tab `id`'s unsaved document is written in the session folder.
+fn draft_file(dir: &std::path::Path, id: u64) -> PathBuf {
+    dir.join(format!("draft-{id}.{}", crate::doc::EXT))
+}
+
+/// Where tab `id`'s draft is read from: `draft_file`, or the `.pen` one a version of Plume from
+/// before it had its own extension left there.
+fn draft_to_read(dir: &std::path::Path, id: u64) -> PathBuf {
+    let own = draft_file(dir, id);
+    let old = dir.join(format!("draft-{id}.pen"));
+    if !own.exists() && old.exists() { old } else { own }
+}
+
+/// The tab a file of the session folder is the draft of ("draft-12.plm", "draft-12.pen").
+fn draft_id(name: &str) -> Option<u64> {
+    let rest = name.strip_prefix("draft-")?;
+    crate::doc::EXTS.iter().find_map(|e| rest.strip_suffix(e))?.parse().ok()
 }
 
 /// Where each project's conversations are kept: `<config>/chats/<key>.json`.
@@ -430,7 +449,7 @@ impl App {
 
     fn label_of(&self, slot: &Slot, doc: &Document) -> String {
         match &doc.path {
-            Some(_) => doc.file_name().trim_end_matches(".pen").to_string(),
+            Some(_) => crate::doc::stem(&doc.file_name()).to_string(),
             None if slot.untitled_no <= 1 => "Untitled".into(),
             None => format!("Untitled {}", slot.untitled_no),
         }
@@ -518,7 +537,7 @@ impl App {
             let id = t.get("id").and_then(|i| i.as_u64()).unwrap_or_else(new_id);
             let path = t.get("path").and_then(|p| p.as_str()).map(PathBuf::from);
             let modified = t.get("modified").and_then(|m| m.as_bool()).unwrap_or(false);
-            let draft = dir.join(format!("draft-{id}.pen"));
+            let draft = draft_to_read(&dir, id);
             let doc = if t.get("draft").and_then(|d| d.as_bool()).unwrap_or(false) {
                 std::fs::read_to_string(&draft).map_err(|e| e.to_string()).and_then(|s| Document::from_str(&s)).map(|mut d| {
                     d.path = path.clone();
@@ -615,8 +634,8 @@ impl App {
             if draft {
                 keep.insert(slot.id);
                 if self.tabs.drafts_written.get(&slot.id) != Some(&rev) {
-                    let file = dir.join(format!("draft-{}.pen", slot.id));
-                    let tmp = dir.join(format!("draft-{}.pen.tmp", slot.id));
+                    let file = draft_file(&dir, slot.id);
+                    let tmp = file.with_extension(format!("{}.tmp", crate::doc::EXT));
                     if std::fs::write(&tmp, doc.to_string_pretty()).and_then(|_| std::fs::rename(&tmp, &file)).is_ok() {
                         self.tabs.drafts_written.insert(slot.id, rev);
                     }
@@ -642,10 +661,14 @@ impl App {
         if let Ok(entries) = std::fs::read_dir(&dir) {
             for e in entries.flatten() {
                 let name = e.file_name().to_string_lossy().to_string();
-                if let Some(id) = name.strip_prefix("draft-").and_then(|n| n.strip_suffix(".pen")).and_then(|n| n.parse::<u64>().ok()) {
+                if let Some(id) = draft_id(&name) {
+                    // An old .pen draft also goes once its tab has one under Plume's extension.
+                    let replaced = name.ends_with(".pen") && draft_file(&dir, id).exists();
                     if !keep.contains(&id) {
                         let _ = std::fs::remove_file(e.path());
                         self.tabs.drafts_written.remove(&id);
+                    } else if replaced {
+                        let _ = std::fs::remove_file(e.path());
                     }
                 }
             }
@@ -793,5 +816,37 @@ impl App {
         if wrote || now_or_never {
             self.tabs.last_chats_write = now;
         }
+    }
+}
+
+#[cfg(test)]
+mod draft_tests {
+    use super::*;
+
+    #[test]
+    fn drafts_are_written_as_plm_and_an_old_pen_draft_is_still_read() {
+        let dir = std::env::temp_dir().join(format!("plume-draft-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(draft_file(&dir, 7), dir.join("draft-7.plm"));
+        // Nothing written yet: the new name.
+        assert_eq!(draft_to_read(&dir, 7), dir.join("draft-7.plm"));
+        // Only the draft an older Plume left: that one.
+        std::fs::write(dir.join("draft-7.pen"), "{}").unwrap();
+        assert_eq!(draft_to_read(&dir, 7), dir.join("draft-7.pen"));
+        // Both: the new one wins.
+        std::fs::write(dir.join("draft-7.plm"), "{}").unwrap();
+        assert_eq!(draft_to_read(&dir, 7), dir.join("draft-7.plm"));
+        std::fs::remove_file(dir.join("draft-7.pen")).unwrap();
+        std::fs::remove_file(dir.join("draft-7.plm")).unwrap();
+        std::fs::remove_dir(&dir).unwrap();
+    }
+
+    #[test]
+    fn only_draft_files_name_a_tab() {
+        assert_eq!(draft_id("draft-12.plm"), Some(12));
+        assert_eq!(draft_id("draft-12.pen"), Some(12));
+        assert_eq!(draft_id("draft-12.plm.tmp"), None);
+        assert_eq!(draft_id("draft-12"), None);
+        assert_eq!(draft_id("session.json"), None);
     }
 }

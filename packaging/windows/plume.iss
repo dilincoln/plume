@@ -37,7 +37,8 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
-Name: "penassoc"; Description: "Open .pen files with {#AppName}"; GroupDescription: "File associations:"
+Name: "plmassoc"; Description: "Open .plm files with {#AppName}"; GroupDescription: "File associations:"
+Name: "penassoc"; Description: "Open .pen files with {#AppName}"; GroupDescription: "File associations:"; Flags: unchecked
 
 [Files]
 Source: "..\..\target\x86_64-pc-windows-msvc\release\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -49,10 +50,11 @@ Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; IconFilename: "{app}\plume.ico"; Tasks: desktopicon
 
 [Registry]
+Root: HKA; Subkey: "Software\Classes\.plm"; ValueType: string; ValueName: ""; ValueData: "Plume.Design"; Flags: uninsdeletevalue; Tasks: plmassoc
 Root: HKA; Subkey: "Software\Classes\.pen"; ValueType: string; ValueName: ""; ValueData: "Plume.Design"; Flags: uninsdeletevalue; Tasks: penassoc
-Root: HKA; Subkey: "Software\Classes\Plume.Design"; ValueType: string; ValueName: ""; ValueData: "Plume design"; Flags: uninsdeletekey; Tasks: penassoc
-Root: HKA; Subkey: "Software\Classes\Plume.Design\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\plume.ico"; Tasks: penassoc
-Root: HKA; Subkey: "Software\Classes\Plume.Design\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: penassoc
+Root: HKA; Subkey: "Software\Classes\Plume.Design"; ValueType: string; ValueName: ""; ValueData: "Plume design"; Flags: uninsdeletekey; Tasks: plmassoc penassoc
+Root: HKA; Subkey: "Software\Classes\Plume.Design\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\plume.ico"; Tasks: plmassoc penassoc
+Root: HKA; Subkey: "Software\Classes\Plume.Design\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""; Tasks: plmassoc penassoc
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
