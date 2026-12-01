@@ -17,6 +17,11 @@
         font-weight: 100 900;
       }
       @font-face {
+        font-family: "Fraunces";
+        src: url("assets/fonts/fraunces-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+      }
+      @font-face {
         font-family: "JBMono";
         src: url("assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
         font-weight: 100 800;
@@ -329,6 +334,21 @@
         color: var(--dim);
       }
       .sub span { display: inline-block; margin: 0 16px; }
+      /* A part of a line that opens up from nothing, so the line stays centred while it grows. */
+      .sub .grow {
+        display: inline-grid;
+        grid-template-columns: 0fr;
+        margin: 0;
+        vertical-align: bottom;
+      }
+      .sub .grow span {
+        min-width: 0;
+        overflow: hidden;
+        margin: 0;
+        padding: 0 16px;
+        white-space: nowrap;
+        color: var(--ink);
+      }
       #cold {
         position: absolute;
         left: 0;
@@ -424,95 +444,371 @@
         border-color: rgba(255, 255, 255, 0.2);
       }
 
-      /* ---- what the coding agent reads: real answers from the MCP server ---- */
-      .rcard {
+      /* ---- scene 7: the coding agent asks, Plume answers ---- */
+      #agentpanel {
         position: absolute;
-        width: 860px;
-        height: 284px;
+        left: 100px;
+        top: 262px;
+        width: 640px;
+        height: 600px;
         border-radius: 20px;
-        border: 1px solid rgba(179, 169, 255, 0.28);
-        background: rgba(16, 15, 26, 0.95);
-        padding: 22px 26px;
-        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+        background: rgba(13, 12, 22, 0.95);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
       }
-      .rcard h3 {
+      .pbar {
+        height: 54px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 0 20px;
+        background: #1c1a29;
+        font-family: var(--mono);
+        font-size: 22px;
+        color: var(--dim);
+      }
+      .pbar i {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #4a4860;
+      }
+      .pbar span {
+        margin-left: 12px;
+      }
+      #task {
+        position: absolute;
+        left: 28px;
+        top: 78px;
+        width: 584px;
+        font-family: var(--mono);
+        font-size: 26px;
+        line-height: 37px;
+        color: var(--dim);
+      }
+      .q {
+        position: absolute;
+        left: 28px;
+        width: 584px;
+      }
+      .q b {
+        display: block;
+        font-weight: 500;
+        font-size: 32px;
+        line-height: 40px;
+      }
+      .q code {
+        display: block;
+        margin-top: 4px;
+        font-family: var(--mono);
+        font-size: 26px;
+        line-height: 34px;
+        color: var(--violet-soft);
+      }
+      .tick {
+        position: absolute;
+        right: 0;
+        top: 2px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #12372a;
+        border: 2px solid var(--mint);
+        color: #d9ffee;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        font-weight: 700;
+      }
+      #q-done {
+        position: absolute;
+        left: 28px;
+        top: 524px;
+        font-size: 30px;
+        font-weight: 600;
+        color: var(--mint);
+      }
+      #mcp-link {
+        position: absolute;
+        left: 740px;
+        top: 466px;
+        width: 160px;
+        height: 180px;
+      }
+      #mcp-link b {
+        position: absolute;
+        left: 32px;
+        top: 0;
+        width: 96px;
+        height: 46px;
+        border-radius: 23px;
+        background: linear-gradient(135deg, #6d5dfc, #3b2fb8);
+        display: grid;
+        place-items: center;
+        font-family: var(--mono);
+        font-weight: 600;
+        font-size: 28px;
+      }
+      #mcp-link svg {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #mcp-link path {
+        fill: none;
+        stroke: rgba(179, 169, 255, 0.7);
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #mcp-link path.dash {
+        stroke-dasharray: 8 12;
+      }
+      .pkt {
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        opacity: 0;
+      }
+      #pkt-req { left: 6px; top: 88px; background: var(--violet-soft); box-shadow: 0 0 18px var(--violet-soft); }
+      #pkt-res { left: 138px; top: 132px; background: var(--mint); box-shadow: 0 0 18px var(--mint); }
+      .answer {
+        position: absolute;
+        left: 900px;
+        top: 262px;
+        width: 920px;
+        height: 600px;
+        border-radius: 20px;
+        padding: 24px 32px;
+        background: rgba(16, 15, 26, 0.96);
+        border: 1px solid rgba(179, 169, 255, 0.3);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 120px rgba(124, 108, 255, 0.14);
+      }
+      .answer h3 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 40px;
         font-family: var(--display);
         font-weight: 700;
-        font-size: 34px;
+        font-size: 32px;
         letter-spacing: -0.02em;
-        white-space: nowrap;
       }
-      .rcard h3 code {
-        float: right;
+      .answer h3 svg {
+        width: 38px;
+        height: 38px;
+        flex: none;
+      }
+      .answer h3 code {
+        margin-left: auto;
         font-family: var(--mono);
         font-weight: 500;
-        font-size: 28px;
+        font-size: 26px;
         letter-spacing: 0;
         color: var(--violet-soft);
       }
-      .rcard pre {
-        margin-top: 16px;
+      .ctx {
+        border-radius: 14px;
+        border-left: 5px solid var(--warm);
+        background: rgba(255, 179, 107, 0.08);
+        padding: 12px 20px 14px;
+        font-size: 28px;
+        line-height: 37px;
+        color: #f1e7dc;
+      }
+      .ctx small {
+        display: block;
         font-family: var(--mono);
         font-size: 22px;
-        line-height: 33px;
-        color: #cfcbe6;
-        white-space: pre;
+        line-height: 28px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--warm);
       }
-      .k { color: var(--violet-soft); }
-      .v { color: var(--mint); }
-      .hl { color: var(--warm); }
+      /* answer 1: the screens */
+      .screens {
+        display: flex;
+        gap: 34px;
+        margin: 22px 0 18px;
+      }
+      .screens figure img {
+        display: block;
+        height: 250px;
+        border-radius: 10px;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+      }
+      .screens figcaption {
+        margin-top: 10px;
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 34px;
+        white-space: nowrap;
+      }
+      .screens figcaption span {
+        display: block;
+        font-family: var(--mono);
+        font-weight: 400;
+        font-size: 22px;
+        line-height: 28px;
+        color: var(--dim);
+      }
+      .modes {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 180px;
+      }
+      .modes b {
+        font-size: 28px;
+        font-weight: 600;
+        line-height: 32px;
+      }
+      .modes i {
+        height: 54px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-style: normal;
+        font-size: 28px;
+        font-weight: 600;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+      }
+      /* answer 2: colours, fonts, radius */
+      .tokens {
+        display: flex;
+        gap: 34px;
+        margin: 26px 0 22px;
+      }
+      .swgrid {
+        display: grid;
+        grid-template-columns: 78px repeat(4, 124px);
+        gap: 12px;
+        align-items: center;
+      }
+      .swgrid code,
+      .type code {
+        font-family: var(--mono);
+        font-size: 22px;
+        line-height: 30px;
+        color: var(--violet-soft);
+        white-space: nowrap;
+      }
+      .swgrid code { text-align: center; }
+      .swgrid b {
+        font-size: 26px;
+        font-weight: 600;
+      }
+      .swgrid i {
+        height: 148px;
+        border-radius: 14px;
+        display: grid;
+        place-items: end center;
+        padding-bottom: 10px;
+        font-style: normal;
+        font-family: var(--mono);
+        font-size: 22px;
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+      }
+      .type {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 196px;
+      }
+      .type div {
+        font-size: 42px;
+        line-height: 50px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .type .rad {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: var(--mono);
+        font-weight: 500;
+      }
+      .type .rad i {
+        width: 44px;
+        height: 44px;
+        border-left: 4px solid var(--ink);
+        border-top: 4px solid var(--ink);
+        border-top-left-radius: 22px;
+      }
+      .line {
+        font-size: 28px;
+        line-height: 38px;
+        color: var(--dim);
+      }
+      .line b {
+        font-family: var(--mono);
+        font-weight: 500;
+        color: var(--ink);
+      }
+      /* answer 3: one layer, to the pixel */
+      .stage {
+        margin: 22px 0 16px;
+        height: 164px;
+        border-radius: 14px;
+        background: #f6f1e7;
+        display: grid;
+        place-items: center;
+      }
+      .stage img {
+        display: block;
+        width: 474px;
+        height: 104px;
+      }
+      .specs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 30px;
+        margin-bottom: 16px;
+        font-family: var(--mono);
+        font-size: 26px;
+        line-height: 36px;
+        white-space: nowrap;
+      }
+      .specs code {
+        display: inline-block;
+        width: 138px;
+        color: var(--violet-soft);
+      }
       #proof {
         position: absolute;
         left: 0;
-        top: 866px;
+        top: 894px;
         width: 1920px;
         text-align: center;
-        font-size: 32px;
+        font-size: 30px;
         color: var(--dim);
       }
 
-      /* ---- scene 8 ---- */
-      #exp-outline {
+      /* ---- scene 8: placeholders, then pictures ---- */
+      .slotpic {
         position: absolute;
-        left: 1000px;
-        top: 304px;
-        width: 800px;
-        height: 524px;
-        border: 4px dashed var(--blue);
-        border-radius: 14px;
+        background-image: url("assets/shots/ui-pictures.webp");
+        background-repeat: no-repeat;
       }
-      #exp-outline label {
+      .slothl {
         position: absolute;
-        left: 4px;
-        bottom: -48px;
+        border: 2px dashed var(--blue);
+        border-radius: 8px;
+      }
+      .slottag {
+        position: absolute;
+        padding: 3px 9px 4px;
+        border-radius: 5px;
+        background: #2563eb;
+        color: #fff;
         font-family: var(--mono);
-        font-size: 28px;
-        color: var(--blue);
-      }
-      #match {
-        position: absolute;
-        left: 1150px;
-        top: 792px;
-        width: 500px;
-        height: 76px;
-        border-radius: 38px;
-        background: #12372a;
-        border: 2px solid var(--mint);
-        display: grid;
-        place-items: center;
-        font-size: 32px;
         font-weight: 600;
-        color: #d9ffee;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-      }
-      #headstart {
-        position: absolute;
-        left: 0;
-        top: 930px;
-        width: 1920px;
-        text-align: center;
-        font-size: 34px;
-        color: var(--dim);
+        font-size: 19px;
+        line-height: 24px;
+        white-space: nowrap;
+        transform-origin: 0 100%;
       }
 
       /* ---- scene 9 ---- */
@@ -641,112 +937,6 @@
         font-size: 30px;
         font-weight: 700;
       }
-      /* ---- scene 7 ---- */
-      .agent {
-        position: absolute;
-        left: 150px;
-        width: 330px;
-        height: 62px;
-        border-radius: 14px;
-        border: 1px solid var(--line);
-        background: rgba(21, 19, 31, 0.92);
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 0 22px;
-        font-size: 28px;
-        font-weight: 500;
-      }
-      .agent i {
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: var(--mint);
-      }
-      #mcpnode {
-        position: absolute;
-        left: 740px;
-        top: 394px;
-        width: 440px;
-        height: 132px;
-        border-radius: 22px;
-        background: linear-gradient(135deg, #6d5dfc, #3b2fb8);
-        box-shadow: 0 0 110px rgba(124, 108, 255, 0.6);
-        display: grid;
-        place-items: center;
-        font-family: var(--mono);
-        font-weight: 600;
-        font-size: 44px;
-      }
-      #mcpsub {
-        position: absolute;
-        left: 610px;
-        top: 548px;
-        width: 700px;
-        text-align: center;
-        font-family: var(--mono);
-        font-size: 28px;
-        color: var(--dim);
-      }
-      #wires {
-        position: absolute;
-        left: 0;
-        top: 0;
-      }
-      #wires path {
-        fill: none;
-        stroke: rgba(179, 169, 255, 0.75);
-        stroke-width: 3;
-        stroke-dasharray: 10 14;
-        stroke-linecap: round;
-      }
-      .col-label {
-        position: absolute;
-        font-family: var(--mono);
-        font-size: 28px;
-        letter-spacing: 0.04em;
-        margin-top: -14px;
-        text-transform: uppercase;
-        color: var(--dim);
-      }
-      .panel {
-        position: absolute;
-        overflow: hidden;
-        border-radius: 14px;
-        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 40px 100px rgba(0, 0, 0, 0.6);
-      }
-      .panel img {
-        display: block;
-        width: 100%;
-      }
-      .bar {
-        height: 44px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 0 16px;
-        background: #232230;
-        font-family: var(--mono);
-        font-size: 16px;
-        color: var(--dim);
-      }
-      .bar i {
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
-        background: #4a4860;
-      }
-      .bar span {
-        margin-left: 14px;
-        flex: 1;
-        height: 26px;
-        border-radius: 13px;
-        background: #15131f;
-        display: flex;
-        align-items: center;
-        padding: 0 14px;
-        white-space: nowrap;
-      }
       /* ---- scene 10 ---- */
       #out-logo {
         position: absolute;
@@ -860,7 +1050,7 @@
           <h1 class="big">
             <span class="w">What if </span><span class="w">anyone </span><span class="w">could </span><span class="w grad">prototype it?</span>
           </h1>
-          <p class="sub"><span>With an AI agent.</span><span>In minutes.</span></p>
+          <p class="sub"><span>With an AI agent.</span><span class="grow"><span>In minutes.</span></span></p>
         </div>
       </section>
 
@@ -970,89 +1160,110 @@
       <!-- 7 · Hand-off over MCP (second drop, bars 32-40) -->
       <section id="s7" class="clip" data-start="58.675" data-duration="14.22" data-track-index="7">
         <div class="eyebrow" id="eb7">04 · Hand-off</div>
-        <div class="hd" id="hd7a">Your coding agent reads the whole prototype.</div>
+        <div class="hd" id="hd7a">Your coding agent asks. Plume answers.</div>
         <div class="hd" id="hd7b">Fonts. Themes. Variables. Every screen, with context.</div>
         <div class="hd" id="hd7c">One click connects the agents on your machine.</div>
 
-        <div id="mcp-diagram" class="abs" style="left: 0; top: 170px; width: 1920px; height: 910px">
-          <svg id="wires" width="1920" height="1080" viewBox="0 0 1920 1080">
-            <path d="M480 271 C 620 271 620 460 740 460" />
-            <path d="M480 349 C 610 349 630 460 740 460" />
-            <path d="M480 427 C 600 427 640 460 740 460" />
-            <path d="M480 505 C 600 505 640 460 740 460" />
-            <path d="M480 583 C 610 583 630 460 740 460" />
-            <path d="M1180 460 L 1300 460" />
-          </svg>
-          <div class="agent" style="top: 240px"><i></i>Claude Code</div>
-          <div class="agent" style="top: 318px"><i></i>Codex</div>
-          <div class="agent" style="top: 396px"><i></i>Cursor</div>
-          <div class="agent" style="top: 474px"><i></i>Windsurf</div>
-          <div class="agent" style="top: 552px"><i></i>Claude Desktop</div>
-          <div id="mcpnode">plume --mcp</div>
-          <div id="mcpsub">Plume’s MCP server</div>
-          <div class="win" id="mcp-win" style="left: 1300px; top: 296px; width: 524px; height: 328px">
-            <img class="shot" data-layout-allow-overflow id="shot-proto" src="assets/shots/ui-dark.webp" alt="" />
-          </div>
-          <div class="abs" id="mcp-cap" style="left: 1300px; top: 644px; width: 524px; text-align: center; font-family: var(--mono); font-size: 28px; color: var(--dim)">your prototype</div>
+        <div id="agentpanel">
+          <div class="pbar" data-layout-ignore><i></i><i></i><i></i><span>your coding agent</span></div>
+          <div id="task" data-layout-ignore>&gt; Build the landing page from the prototype open in Plume.</div>
+          <div class="q" id="q1" style="top: 190px"><b>What screens are there?</b><code data-layout-ignore>get_app_state</code><span class="tick">✓</span></div>
+          <div class="q" id="q2" style="top: 300px"><b>Which colours and fonts?</b><code data-layout-ignore>get_variables</code><span class="tick">✓</span></div>
+          <div class="q" id="q3" style="top: 410px"><b>How is the main button built?</b><code data-layout-ignore>get_nodes · view_nodes</code><span class="tick">✓</span></div>
+          <div id="q-done">Nothing left to guess.</div>
         </div>
 
-        <div class="rcard" style="left: 80px; top: 244px">
-          <h3>Every screen, with its context <code>get_app_state</code></h3>
-          <pre data-layout-ignore><span class="k">"name"</span>: <span class="v">"Landing"</span>, <span class="k">"bounds"</span>: { <span class="k">"width"</span>: 1200.0, … },
-<span class="k">"context"</span>: <span class="hl">"Home page of Fernhill, a small-batch tea</span>
-<span class="hl">  subscription. The hero leads to one action: …"</span>
-<span class="k">"name"</span>: <span class="v">"Mobile · Dark"</span>, <span class="k">"bounds"</span>: { <span class="k">"width"</span>: 390.0, … }
-<span class="k">"themes"</span>: [{ <span class="k">"axis"</span>: <span class="v">"Mode"</span>, <span class="k">"values"</span>: [<span class="v">"Light"</span>, <span class="v">"Dark"</span>] }]</pre>
+        <div id="mcp-link">
+          <svg width="160" height="180" viewBox="0 0 160 180">
+            <path class="dash" d="M14 96 H146" /><path d="M134 86 L146 96 L134 106" />
+            <path class="dash" d="M146 140 H14" /><path d="M26 130 L14 140 L26 150" />
+          </svg>
+          <b>MCP</b>
+          <i class="pkt" id="pkt-req"></i><i class="pkt" id="pkt-res"></i>
         </div>
-        <div class="rcard" style="left: 980px; top: 244px">
-          <h3>Themes and variables <code>get_variables</code></h3>
-          <pre data-layout-ignore><span class="k">"--accent"</span>: { <span class="k">"type"</span>: <span class="v">"color"</span>, <span class="k">"value"</span>: [
-  { <span class="k">"value"</span>: <span class="hl">"#1F6F54"</span> },
-  { <span class="k">"value"</span>: <span class="hl">"#5FC79E"</span>, <span class="k">"theme"</span>: { <span class="k">"Mode"</span>: <span class="v">"Dark"</span> } } ] },
-<span class="k">"--radius"</span>: { <span class="k">"type"</span>: <span class="v">"number"</span>, <span class="k">"value"</span>: <span class="hl">14</span> },
-<span class="k">"--font-display"</span>: { <span class="k">"type"</span>: <span class="v">"string"</span>, <span class="k">"value"</span>: <span class="hl">"Fraunces"</span> }</pre>
+
+        <div class="answer" id="ans1">
+          <h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="lg-a1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5dfc" /><stop offset="1" stop-color="#3b2fb8" /></linearGradient></defs><rect x="16" y="16" width="224" height="224" rx="52" fill="url(#lg-a1)" /><path d="M188 58c-50 6-92 44-104 98l-14 42 12 4 12-30c46-4 82-38 94-80-10 8-22 14-34 16 14-10 26-28 34-50z" fill="#fff" /><path d="M86 186l58-66" stroke="#3b2fb8" stroke-width="6" stroke-linecap="round" /></svg>Plume<code data-layout-ignore>get_app_state</code></h3>
+          <div class="screens">
+            <figure class="pop"><img src="assets/shots/canvas-landing.webp" alt="" /><figcaption>Landing<span data-layout-ignore>1200 × 720</span></figcaption></figure>
+            <figure class="pop"><img src="assets/shots/mcp-mobile.webp" alt="" /><figcaption>Mobile · Dark<span data-layout-ignore>390 × 720</span></figcaption></figure>
+            <div class="modes pop"><b>Themes</b><i style="background: #f6f1e7; color: #1c2421">Light</i><i style="background: #141918; color: #f1eee6">Dark</i></div>
+          </div>
+          <div class="ctx pop"><small data-layout-ignore>context</small>The hero leads to one action: starting a subscription.</div>
         </div>
-        <div class="rcard" style="left: 80px; top: 548px">
-          <h3>Every layer, down to the padding <code>get_nodes</code></h3>
-          <pre data-layout-ignore><span class="k">"name"</span>: <span class="v">"Primary button"</span>,
-<span class="k">"fill"</span>: <span class="v">"$--accent"</span>, <span class="k">"cornerRadius"</span>: <span class="v">"$--radius"</span>,
-<span class="k">"padding"</span>: [14, 22], <span class="k">"gap"</span>: 8, <span class="k">"alignItems"</span>: <span class="v">"center"</span>,
-<span class="k">"context"</span>: <span class="hl">"Opens the subscription builder with the</span>
-<span class="hl">  seasonal box preselected."</span></pre>
+
+        <div class="answer" id="ans2">
+          <h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="lg-a2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5dfc" /><stop offset="1" stop-color="#3b2fb8" /></linearGradient></defs><rect x="16" y="16" width="224" height="224" rx="52" fill="url(#lg-a2)" /><path d="M188 58c-50 6-92 44-104 98l-14 42 12 4 12-30c46-4 82-38 94-80-10 8-22 14-34 16 14-10 26-28 34-50z" fill="#fff" /><path d="M86 186l58-66" stroke="#3b2fb8" stroke-width="6" stroke-linecap="round" /></svg>Plume<code data-layout-ignore>get_variables</code></h3>
+          <div class="tokens">
+            <div class="swgrid" data-layout-ignore>
+              <span></span><code>--bg</code><code>--text</code><code>--accent</code><code>--border</code>
+              <b>Light</b><i class="pop" style="background: #f6f1e7; color: #1c2421">#F6F1E7</i><i class="pop" style="background: #1c2421; color: #f1eee6">#1C2421</i><i class="pop" style="background: #1f6f54; color: #fff">#1F6F54</i><i class="pop" style="background: #e3dccd; color: #1c2421">#E3DCCD</i>
+              <b>Dark</b><i class="pop" style="background: #141918; color: #f1eee6">#141918</i><i class="pop" style="background: #f1eee6; color: #1c2421">#F1EEE6</i><i class="pop" style="background: #5fc79e; color: #0e1614">#5FC79E</i><i class="pop" style="background: #2d3635; color: #f1eee6">#2D3635</i>
+            </div>
+            <div class="type" data-layout-ignore>
+              <div class="pop" style="font-family: 'Fraunces', serif">Fraunces</div><code>--font-display</code>
+              <div class="pop" style="font-family: var(--body)">Inter</div><code>--font-body</code>
+              <div class="rad pop"><i></i>14</div><code>--radius</code>
+            </div>
+          </div>
+          <div class="line pop">Bound by name: <b>$--accent</b>. Change one, every screen follows.</div>
         </div>
-        <div class="rcard" style="left: 980px; top: 548px">
-          <h3>CSS tokens, ready to use <code>view_nodes</code></h3>
-          <pre data-layout-ignore><span class="k">:root</span> { --accent: <span class="hl">#1F6F54</span>; --radius: <span class="hl">14px</span>; … }
-<span class="k">[data-mode="Dark"]</span> { --accent: <span class="hl">#5FC79E</span>; … }
-<span class="k">.primary-button</span> {
-  background-color: <span class="v">var(--accent)</span>;
-  border-radius: <span class="v">var(--radius)</span>; }</pre>
+
+        <div class="answer" id="ans3">
+          <h3><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="lg-a3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5dfc" /><stop offset="1" stop-color="#3b2fb8" /></linearGradient></defs><rect x="16" y="16" width="224" height="224" rx="52" fill="url(#lg-a3)" /><path d="M188 58c-50 6-92 44-104 98l-14 42 12 4 12-30c46-4 82-38 94-80-10 8-22 14-34 16 14-10 26-28 34-50z" fill="#fff" /><path d="M86 186l58-66" stroke="#3b2fb8" stroke-width="6" stroke-linecap="round" /></svg>Plume<code data-layout-ignore>get_nodes</code></h3>
+          <div class="stage pop"><img src="assets/shots/mcp-button.webp" alt="" /></div>
+          <div class="specs" data-layout-ignore>
+            <div class="pop"><code>fill</code>$--accent</div><div class="pop"><code>radius</code>$--radius · 14</div>
+            <div class="pop"><code>padding</code>14 · 22</div><div class="pop"><code>gap</code>8</div>
+            <div class="pop"><code>label</code>Inter 600 · 15</div><div class="pop"><code>icon</code>arrow-right · 16</div>
+          </div>
+          <div class="ctx pop"><small data-layout-ignore>context</small>Opens the subscription builder with the seasonal box preselected.</div>
         </div>
-        <div id="proof">Real answers from Plume’s MCP server, for the design in this film.</div>
+
+        <div id="proof">Real answers from Plume’s MCP server for the design in this film, drawn instead of printed.</div>
 
         <div class="win main" id="win7">
           <img class="shot" data-layout-allow-overflow id="shot-mcp" src="assets/shots/ui-dark-mcp.webp" alt="" />
         </div>
       </section>
 
-      <!-- 8 · No surprises (bars 40-44) -->
+      <!-- 8 · Pictures (bars 40-44) -->
       <section id="s8" class="clip" data-start="72.895" data-duration="7.11" data-track-index="8">
-        <div class="eyebrow" id="eb8">05 · Build</div>
-        <div class="hd" id="hd8">So what gets built is what you approved.</div>
-
-        <div class="col-label" style="left: 120px; top: 262px" id="lab-proto">The prototype</div>
-        <div class="panel" id="pan-proto" style="left: 120px; top: 304px; width: 800px; height: 524px; background: #f6f1e7">
-          <div class="bar" data-layout-ignore><i></i><i></i><i></i><span>fernhill.plm</span></div>
-          <img src="assets/shots/canvas-landing.webp" alt="" />
+        <div class="eyebrow" id="eb8">05 · Pictures</div>
+        <div class="hd" id="hd8a">No pictures yet? Say what goes where.</div>
+        <div class="hd" id="hd8b">Drop them in. Nothing moves.</div>
+        <div class="win mid" id="win8">
+          <div class="shotwrap" data-layout-allow-overflow id="wrap-pics">
+            <img class="shot" data-layout-allow-overflow src="assets/shots/ui-placeholders.webp" alt="" />
+            <div class="slotpic" style="left: 34.3056%; top: 35.7037%; width: 26.0648%; height: 25.7778%; background-size: 383.659% 387.931%; background-position: 46.3995% 48.1038%"></div>
+            <div class="slotpic" style="left: 82.7315%; top: 36.5185%; width: 13.8889%; height: 14.9630%; background-size: 720.000% 668.317%; background-position: 96.0753% 42.9443%"></div>
+            <div class="slotpic" style="left: 61.9907%; top: 38.9630%; width: 5.4630%; height: 6.8148%; background-size: 1830.508% 1467.391%; background-position: 65.5730% 41.8124%"></div>
+            <div class="slotpic" style="left: 83.1019%; top: 60.9630%; width: 6.1574%; height: 5.7778%; background-size: 1624.060% 1730.769%; background-position: 88.5545% 64.7013%"></div>
+            <div class="slotpic" style="left: 61.9907%; top: 47.4815%; width: 5.4630%; height: 6.8148%; background-size: 1830.508% 1467.391%; background-position: 65.5730% 50.9539%"></div>
+            <div class="slotpic" style="left: 90.0926%; top: 60.9630%; width: 6.1574%; height: 5.7778%; background-size: 1624.060% 1730.769%; background-position: 96.0039% 64.7013%"></div>
+            <div class="slotpic" style="left: 61.9907%; top: 56.0741%; width: 5.4630%; height: 6.7407%; background-size: 1830.508% 1483.516%; background-position: 65.5730% 60.1271%"></div>
+            <div class="slotpic" style="left: 34.3056%; top: 67.5556%; width: 1.9444%; height: 3.0370%; background-size: 5142.857% 3292.683%; background-position: 34.9858% 69.6715%"></div>
+            <div class="slothl" style="left: 34.3056%; top: 35.7037%; width: 26.0648%; height: 25.7778%"></div>
+            <div class="slothl" style="left: 82.7315%; top: 36.5185%; width: 13.8889%; height: 14.9630%"></div>
+            <div class="slothl" style="left: 61.9907%; top: 38.9630%; width: 5.4630%; height: 6.8148%"></div>
+            <div class="slothl" style="left: 83.1019%; top: 60.9630%; width: 6.1574%; height: 5.7778%"></div>
+            <div class="slothl" style="left: 61.9907%; top: 47.4815%; width: 5.4630%; height: 6.8148%"></div>
+            <div class="slothl" style="left: 90.0926%; top: 60.9630%; width: 6.1574%; height: 5.7778%"></div>
+            <div class="slothl" style="left: 61.9907%; top: 56.0741%; width: 5.4630%; height: 6.7407%"></div>
+            <div class="slothl" style="left: 34.3056%; top: 67.5556%; width: 1.9444%; height: 3.0370%"></div>
+            <div class="slottag" data-layout-ignore style="left: 34.3056%; bottom: 64.6463%">&lt;hero_image&gt;</div>
+            <div class="slottag" data-layout-ignore style="left: 82.7315%; bottom: 63.8315%">&lt;product_photo&gt;</div>
+          </div>
         </div>
-        <div class="col-label" style="left: 1000px; top: 262px" id="lab-built">Plume’s HTML export, in Chrome</div>
-        <div class="panel" id="pan-built" style="left: 1000px; top: 304px; width: 800px; height: 524px; background: #f6f1e7">
-          <div class="bar" data-layout-ignore><i></i><i></i><i></i><span>file:///fernhill.html</span></div>
-          <img src="assets/shots/browser-landing.webp" alt="" />
+        <div class="overchips" id="chips8a">
+          <span class="chip"><i></i>Named for what belongs there</span>
+          <span class="chip"><i></i>Held at its final size</span>
+          <span class="chip"><i></i>Read by your coding agent</span>
         </div>
-        <div id="exp-outline"><label>expected</label></div>
-        <div id="match">✓ Exactly as expected</div>
-        <div id="headstart">Need a head start? Export HTML + CSS, Tailwind or SVG.</div>
+        <div class="overchips" id="chips8b">
+          <span class="chip"><i></i>Your own pictures</span>
+          <span class="chip"><i></i>Or an image model: Nano Banana, OpenAI Image</span>
+        </div>
       </section>
 
       <!-- 9 · In three lines (bars 44-46) -->
@@ -1156,17 +1367,19 @@
       tl.fromTo("#mm1 .got", { opacity: 0, x: -60, y: 30, rotation: -4 }, { opacity: 1, x: 0, y: 0, rotation: 3, duration: 0.5, ease: "back.out(1.5)" }, B(4) + BEAT * 3);
       leave(["#h1c", "#mm1"], B(6) - 0.35);
 
-      enter("#h1d .w", B(6), { y: 50 }, { stagger: BEAT });
-      // The whole line comes in centred; its second half waits, dimmed, for its own beat.
+      enter("#h1d .w", B(6), { y: 50 }, { stagger: BEAT / 2 });
+      // Its caption comes once the headline has landed. "In minutes." opens up beside it two beats later,
+      // pushing the first half aside, so the line is centred before, during and after.
       enter("#h1d .sub", B(7) - BEAT, { y: 24 }, { duration: 0.45 });
-      tl.fromTo("#h1d .sub span:last-child", { opacity: 0.28 }, { opacity: 1, color: "#f3f1ff", duration: 0.3, ease: "power2.out" }, B(7) + BEAT);
+      tl.fromTo("#h1d .grow", { gridTemplateColumns: "0fr" }, { gridTemplateColumns: "1fr", duration: 0.5, ease: "power3.out" }, B(7) + BEAT);
+      tl.fromTo("#h1d .grow span", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.out" }, B(7) + BEAT + 0.1);
       tl.to("#h1d", { opacity: 0, scale: 1.08, duration: 0.42, ease: "power2.in" }, B(8) - 0.44);
 
       // ---------------------------------------------------------------- 2 · title
       tl.fromTo("#logo", { opacity: 0, scale: 0.4, rotation: -18 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.8, ease: "back.out(1.7)" }, B(8));
       tl.fromTo("#wordmark", { opacity: 0, y: 80, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "power4.out" }, B(8) + 0.08);
       ["#ring1", "#ring2", "#ring3", "#ring4"].forEach((r, i) => {
-        tl.fromTo(r, { opacity: 0.8, scale: 0.35 }, { opacity: 0, scale: 2.4, duration: 1.7, ease: "power2.out" }, B(8 + i));
+        tl.fromTo(r, { opacity: 0.8, scale: 0.35 }, { opacity: 0, scale: 2.4, duration: 1.7, ease: "power2.out", immediateRender: false }, B(8 + i));
       });
       enter("#tagline", B(9), { y: 30 });
       enter("#title-chips .chip", B(10), { y: 30 }, { stagger: BEAT, duration: 0.45, ease: "back.out(1.5)" });
@@ -1258,23 +1471,35 @@
       tl.to("#h6d", { opacity: 0, scale: 1.08, duration: 0.42, ease: "power2.in" }, B(32) - 0.44);
 
       // ---------------------------------------------------------------- 7 · hand-off over MCP
-      gsap.set("#shot-proto", frame(0.3046, 0.171, 1.45, 524, 328));
       enter("#eb7", B(32), { y: 20 }, { duration: 0.45 });
       enter("#hd7a", B(32) + 0.05, { y: 30 });
-      enter(".agent", B(32) + 0.1, { x: -60, y: 0 }, { stagger: BEAT / 2, duration: 0.45, ease: "back.out(1.5)" });
-      tl.fromTo("#mcpnode", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.8)" }, B(33) - BEAT * 2);
-      enter("#mcpsub", B(33) - BEAT, { y: 14 }, { duration: 0.4 });
-      tl.fromTo("#wires path", { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.05 }, B(33) - BEAT * 2);
-      tl.fromTo("#wires path", { strokeDashoffset: 0 }, { strokeDashoffset: -240, duration: 3, ease: "none" }, B(33) - BEAT * 2);
-      enter(["#mcp-win", "#mcp-cap"], B(33), { x: 60, y: 0, scale: 0.9 }, { duration: 0.6, ease: "back.out(1.3)" });
-      tl.to("#mcp-diagram", { opacity: 0, scale: 0.97, duration: 0.32, ease: "power2.in" }, B(34) - 0.34);
-
-      // What it reads, one answer every two beats.
-      enter(".rcard", B(34), { y: 70, scale: 0.96 }, { stagger: BEAT * 2, duration: 0.5, ease: "back.out(1.2)" });
-      leave("#hd7a", B(36) - 0.3);
-      enter("#hd7b", B(36), { y: 30 });
-      enter("#proof", B(36), { y: 20 }, { duration: 0.5 });
-      tl.to([".rcard", "#proof", "#hd7b"], { opacity: 0, y: -30, duration: 0.3, ease: "power2.in" }, B(38) - 0.32);
+      enter("#agentpanel", B(32) + 0.1, { x: -70, y: 0 }, { duration: 0.6 });
+      enter("#mcp-link", B(32) + 0.25, { y: 0, scale: 0.7 }, { duration: 0.4, ease: "back.out(1.7)" });
+      enter("#proof", B(33), { y: 20 }, { duration: 0.5 });
+      // Three questions, seven beats apart. Each one: the question, the call going out, the answer
+      // coming back. An answer stays up until the next one covers it.
+      [1, 2, 3].forEach((r) => {
+        const t0 = B(32) + BEAT * 7 * (r - 1) + (r === 1 ? 0.3 : 0);
+        const q = `#q${r}`;
+        const a = `#ans${r}`;
+        const back = t0 + BEAT * 1.2;
+        enter(q, t0, { y: 18 }, { duration: 0.4 });
+        tl.fromTo("#pkt-req", { opacity: 1, x: 0 }, { x: 132, duration: BEAT * 0.6, ease: "power1.inOut", immediateRender: false }, t0 + BEAT * 0.3);
+        tl.set("#pkt-req", { opacity: 0 }, t0 + BEAT * 0.9);
+        tl.fromTo("#pkt-res", { opacity: 1, x: 0 }, { x: -132, duration: BEAT * 0.6, ease: "power1.inOut", immediateRender: false }, t0 + BEAT * 0.9);
+        tl.set("#pkt-res", { opacity: 0 }, t0 + BEAT * 1.5);
+        enter(a, back, { y: 40, scale: 0.97 }, { duration: 0.45, ease: "back.out(1.2)" });
+        tl.fromTo(`${a} .pop`, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out", stagger: 0.04 }, back + 0.1);
+        tl.fromTo(`${q} .tick`, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.2)" }, back + 0.2);
+        if (r > 1) {
+          tl.to(`#ans${r - 1}`, { opacity: 0, duration: 0.3, ease: "power2.in" }, back);
+          tl.to(`#q${r - 1}`, { opacity: 0.45, duration: 0.3 }, t0);
+        }
+      });
+      leave("#hd7a", B(34) - 0.3);
+      enter("#hd7b", B(34), { y: 30 });
+      enter("#q-done", B(37), { y: 14 }, { duration: 0.4, ease: "back.out(1.6)" });
+      tl.to(["#agentpanel", "#mcp-link", "#ans3", "#proof", "#hd7b"], { opacity: 0, y: -30, duration: 0.3, ease: "power2.in" }, B(38) - 0.32);
 
       enter("#hd7c", B(38), { y: 30 });
       gsap.set("#shot-mcp", view(0.5, 0.42, 1.36));
@@ -1283,19 +1508,25 @@
       tl.to("#shot-mcp", { ...view(0.5, 0.4, 1.52), duration: 3.3, ease: "sine.inOut" }, B(38) + 0.2);
       tl.to(["#win7", "#hd7c", "#eb7"], { opacity: 0, y: -40, duration: 0.3, ease: "power2.in" }, B(40) - 0.32);
 
-      // ---------------------------------------------------------------- 8 · no surprises
+      // ---------------------------------------------------------------- 8 · pictures
       enter("#eb8", B(40), { y: 20 }, { duration: 0.45 });
-      enter("#hd8", B(40) + 0.05, { y: 30 });
-      enter(["#lab-proto", "#pan-proto"], B(40) + 0.1, { x: -80, y: 0 }, { duration: 0.7 });
-      enter(["#lab-built", "#pan-built"], B(40) + BEAT * 2, { x: 80, y: 0 }, { duration: 0.7 });
-      // The "expected" outline from the opening comes back: drawn around the prototype,
-      // then carried across to what was built, where this time it fits.
-      tl.fromTo("#exp-outline", { opacity: 0, x: -880, scale: 1.06 }, { opacity: 1, x: -880, scale: 1, duration: 0.4, ease: "power3.out" }, B(41));
-      tl.to("#exp-outline", { x: 0, duration: 0.6, ease: "power3.inOut" }, B(41) + BEAT * 2 - 0.3);
-      tl.fromTo("#match", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(2)" }, B(42));
-      tl.to("#exp-outline label", { opacity: 0, duration: 0.3 }, B(42));
-      enter("#headstart", B(42) + BEAT, { y: 20 }, { duration: 0.5 });
-      tl.to(["#pan-proto", "#pan-built", "#lab-proto", "#lab-built", "#exp-outline", "#match", "#headstart", "#hd8", "#eb8"], { opacity: 0, duration: 0.3, ease: "power2.in" }, B(44) - 0.32);
+      enter("#hd8a", B(40) + 0.05, { y: 30 });
+      gsap.set("#wrap-pics", frame(0.3046, 0.171, 1.45)); // both screens, as in scene 3
+      gsap.set("#win8", tilt);
+      enter("#win8", B(40), rise, { duration: 0.7 });
+      tl.to("#wrap-pics", { ...frame(0.3163, 0.1827, 1.5), duration: B(43) - B(40), ease: "sine.inOut" }, B(40));
+      // First the empty places are pointed out, two of them by the name on their layer.
+      tl.fromTo(".slothl", { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out", stagger: 0.05 }, B(40) + BEAT);
+      tl.fromTo(".slottag", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)", stagger: BEAT }, B(40) + BEAT * 2);
+      enter("#chips8a .chip", B(40) + BEAT * 2, { y: 30 }, { stagger: BEAT / 2, duration: 0.4, ease: "back.out(1.6)" });
+      tl.to(["#hd8a", "#chips8a", ".slottag", ".slothl"], { opacity: 0, duration: 0.25, ease: "power2.in" }, B(42) - 0.3);
+      // Then the pictures land, one to a half beat, and nothing around them moves.
+      enter("#hd8b", B(42), { y: 30 });
+      tl.fromTo(".slotpic", { opacity: 0, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.32, ease: "back.out(1.8)", stagger: BEAT / 2 }, B(42));
+      enter("#chips8b .chip", B(42) + BEAT, { y: 30 }, { stagger: BEAT, duration: 0.4, ease: "back.out(1.6)" });
+      // With everything in place, move in on the page to look at it.
+      tl.to("#wrap-pics", { ...frame(0.305, 0.262, 1.9), duration: 1.0, ease: "power2.inOut", overwrite: "auto" }, B(43));
+      tl.to(["#win8", "#chips8b", "#hd8b", "#eb8"], { opacity: 0, y: -40, duration: 0.3, ease: "power2.in" }, B(44) - 0.32);
 
       // ---------------------------------------------------------------- 9 · in three lines
       enter("#tri div", B(44) + 0.05, { y: 60 }, { stagger: BEAT * 2, duration: 0.5, ease: "back.out(1.4)" });

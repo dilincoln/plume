@@ -2,6 +2,7 @@ node_modules/
 renders/
 .hyperframes/
 .thumbnails/
+.waveform-cache/
 beats/
 # The track is free to use in videos with credit, but the file itself is not ours to redistribute.
 assets/music/*.mp3

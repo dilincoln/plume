@@ -7,10 +7,12 @@ frame by frame.
 | | |
 |---|---|
 | `index.html` | The whole film: ten scenes and one timeline |
-| `assets/shots/` | Screenshots of Plume, taken with `plume --screenshot` |
-| `assets/fonts/` | Bricolage Grotesque, Inter and JetBrains Mono (all under the SIL Open Font License) |
+| `assets/shots/` | Screenshots of Plume, taken with `plume --screenshot`, and pictures its MCP server returned |
+| `assets/fonts/` | Bricolage Grotesque, Inter, JetBrains Mono and Fraunces (all under the SIL Open Font License) |
 | `design/fernhill.plm` | The design shown in the film: a made-up tea shop, drawn for it |
-| `design/fernhill-landing.export.html` | Plume's unedited HTML + CSS export of that design's landing page |
+| `design/journal-placeholders.plm` | Two more screens of it, with tagged placeholders where pictures go |
+| `design/journal-pictures.plm` | The same two screens with the pictures in `design/images/` dropped in |
+| `design/fernhill-landing.export.html` | Plume's unedited HTML + CSS export of the landing page (the main README points at it) |
 
 ## Render it
 
@@ -41,14 +43,19 @@ The track runs at 135 BPM, so a bar lasts 1.7775 s and the first one starts at
 | 16-20 | 30.2-37.3 | | Every change is one prompt away |
 | 20-24 | 37.3-44.5 | | Detail: variables, themes, layout, context notes |
 | 24-32 | 44.5-58.7 | breakdown | The missing piece: AI does great work, but without predictability |
-| 32-40 | 58.7-72.9 | second drop | Hand-off: the coding agent reads the whole prototype over MCP |
-| 40-44 | 72.9-80.0 | | No surprises: the prototype beside Plume's export in Chrome |
+| 32-40 | 58.7-72.9 | second drop | Hand-off: the coding agent asks three questions over MCP and Plume answers |
+| 40-44 | 72.9-80.0 | | Pictures: tagged placeholders, then the pictures dropped into them |
 | 44-46 | 80.0-83.6 | | Three lines |
 | 46-end | 83.6-92.0 | outro | "Exactly as I expected." and where to get it |
 
-The four cards in the hand-off scene quote real answers from `plume --mcp` for
-`design/fernhill.plm`, shortened to fit. If the tools' output changes, update
-them.
+The three answers in the hand-off scene are what `plume --mcp` returns for
+`design/fernhill.plm` (`get_app_state`, `get_variables`, `get_nodes` and
+`view_nodes`), drawn instead of printed: the pictures of the screens and of the
+button are the server's own, the values are copied from its JSON. If the
+design or the tools' output changes, update them.
+
+The pictures in `design/images/` are flat illustrations drawn for the film.
+No image model made them: they stand for the pictures a person brings.
 
 ## Retaking the screenshots
 

@@ -46,7 +46,7 @@ not right yet, one more prompt fixes the prototype instead of the product.
 
 The result you are after is not "looks good". It is "exactly as I expected".
 
-https://github.com/user-attachments/assets/5834f84d-4857-4d99-95d3-0988ebef4465
+https://github.com/user-attachments/assets/1cfd0aab-9a09-4aa3-9803-004017edc24c
 
 <p align="center">
   <sub>A 92-second presentation of Plume. Its source is in <a href="presentation/"><code>presentation/</code></a>.</sub>
