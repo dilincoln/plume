@@ -1,0 +1,11 @@
+{
+  "name": "plume-presentation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --yes hyperframes@0.8.226 preview",
+    "check": "npx --yes hyperframes@0.8.226 check",
+    "render": "npx --yes hyperframes@0.8.226 render --output renders/plume.mp4",
+    "music": "yt-dlp --no-playlist -x --audio-format mp3 --audio-quality 0 -o \"assets/music/abstract-wall.%(ext)s\" https://youtu.be/xhPUFCm59ik"
+  }
+}
