@@ -103,7 +103,7 @@ pub fn open_export_dialog(app: &mut App, kind: ExportKind) {
         .first()
         .and_then(|id| app.rnode(id))
         .map(|n| n.name.clone())
-        .unwrap_or_else(|| app.client.as_ref().map_or_else(|| app.doc.file_name(), |c| c.file.clone()).trim_end_matches(".pen").to_string());
+        .unwrap_or_else(|| crate::doc::stem(&app.client.as_ref().map_or_else(|| app.doc.file_name(), |c| c.file.clone())).to_string());
     let safe: String = base.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '-' }).collect();
     // As drawn unless the sidebar's Export section sets a scale right after.
     app.shot_scale = 0.0;
@@ -126,7 +126,7 @@ pub fn save(app: &mut App, ctx: &egui::Context) {
 }
 
 pub fn save_to(app: &mut App, ctx: &egui::Context, p: &Path) {
-    let p = if p.extension().is_none() { p.with_extension("pen") } else { p.to_path_buf() };
+    let p = if p.extension().is_none() { p.with_extension(crate::doc::EXT) } else { p.to_path_buf() };
     match app.doc.save_to(&p) {
         Ok(()) => {
             app.saved_revision = app.revision;

@@ -87,7 +87,7 @@ fn main() -> eframe::Result<()> {
                 return Ok(());
             }
             "-h" | "--help" => {
-                println!("plume [design.pen] [--screenshot out.png] [--select <layer name>[,<layer name>...]]\nplume --mcp [--app NAME] [--agent NAME] [--disable_save_tool] [--enable_spawn_agents]\n               serve Plume's design tools over MCP (stdio) to Claude Code and other agents");
+                println!("plume [design.plm] [--screenshot out.png] [--select <layer name>[,<layer name>...]]\nplume --mcp [--app NAME] [--agent NAME] [--disable_save_tool] [--enable_spawn_agents]\n               serve Plume's design tools over MCP (stdio) to Claude Code and other agents");
                 return Ok(());
             }
             other => file = Some(PathBuf::from(other)),

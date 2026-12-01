@@ -6,6 +6,17 @@ use std::path::PathBuf;
 
 pub const WRITE_VERSION: &str = "2.22";
 
+/// The extension Plume gives a design file it names itself.
+pub const EXT: &str = "plm";
+/// What a design file may end in, as the file dialogs filter: Plume's own extension first, then
+/// `.pen`, the one the format came with. A `.pen` file is opened and saved under its own name.
+pub const EXTS: [&str; 2] = [".plm", ".pen"];
+
+/// A design's file name without its extension: "landing.plm" and "landing.pen" are both "landing".
+pub fn stem(name: &str) -> &str {
+    EXTS.iter().find_map(|e| name.strip_suffix(e)).unwrap_or(name)
+}
+
 #[derive(Clone)]
 pub struct Document {
     pub json: Map<String, Value>,
@@ -60,7 +71,7 @@ impl Document {
             .as_ref()
             .and_then(|p| p.file_name())
             .map(|s| s.to_string_lossy().to_string())
-            .unwrap_or_else(|| "Untitled.pen".into())
+            .unwrap_or_else(|| format!("Untitled.{EXT}"))
     }
 
     pub fn children(&self) -> &Vec<Value> {
@@ -328,4 +339,24 @@ pub fn display_name(v: &Value) -> String {
         }
     }
     default_name(t).to_string()
+}
+
+#[cfg(test)]
+mod ext_tests {
+    use super::*;
+
+    #[test]
+    fn a_new_design_is_named_with_plumes_own_extension() {
+        assert_eq!(Document::empty().file_name(), "Untitled.plm");
+    }
+
+    #[test]
+    fn a_pen_file_keeps_its_name_and_both_extensions_drop_for_a_label() {
+        let mut d = Document::empty();
+        d.path = Some(PathBuf::from("/designs/landing.pen"));
+        assert_eq!(d.file_name(), "landing.pen");
+        assert_eq!(stem("landing.pen"), "landing");
+        assert_eq!(stem("landing.plm"), "landing");
+        assert_eq!(stem("notes.json"), "notes.json");
+    }
 }

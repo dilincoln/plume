@@ -188,7 +188,7 @@ pub fn definitions() -> Vec<(&'static str, &'static str, Value)> {
         ),
         (
             "save_document",
-            "Save the document. A document that was never saved needs `path` (a .pen file).",
+            "Save the document. A document that was never saved needs `path` (a .plm file; .pen is also written).",
             json!({"type": "object", "properties": {"path": {"type": "string"}}}),
         ),
     ]
@@ -1228,9 +1228,9 @@ impl App {
                     (_, Some(p)) => p,
                     (Some(p), None) => {
                         let p = std::path::PathBuf::from(p);
-                        if p.extension().is_none() { p.with_extension("pen") } else { p }
+                        if p.extension().is_none() { p.with_extension(crate::doc::EXT) } else { p }
                     }
-                    (None, None) => return Err("the document was never saved: pass `path` (a .pen file), or let the person save it".into()),
+                    (None, None) => return Err("the document was never saved: pass `path` (a .plm file), or let the person save it".into()),
                 };
                 self.doc.save_to(&path)?;
                 self.saved_revision = self.revision;

@@ -178,7 +178,7 @@ cd plume
 cargo run --release
 ```
 
-That is enough to use the app. `cargo run --release -- design.pen` opens a file.
+That is enough to use the app. `cargo run --release -- design.plm` opens a file.
 
 ### Install on Linux
 
@@ -218,7 +218,7 @@ The code has macOS paths, but there is no packaging script for it.
 ### Command line
 
 ```text
-plume [design.pen] [--screenshot out.png] [--select <layer name>[,<layer name>...]]
+plume [design.plm] [--screenshot out.png] [--select <layer name>[,<layer name>...]]
 plume --mcp [--app NAME] [--agent NAME] [--disable_save_tool] [--enable_spawn_agents]
 ```
 
@@ -375,7 +375,7 @@ nothing without it, so treat the link like a password.
 
 ## The document format
 
-A design is one JSON file (`.pen`) that round-trips with every property intact:
+A design is one JSON file (`.plm`) that round-trips with every property intact:
 
 ```json
 {
@@ -400,8 +400,11 @@ A design is one JSON file (`.pen`) that round-trips with every property intact:
 ```
 
 The full description, the one agents read before they draw, is in
-[`src/guide.rs`](src/guide.rs). [`presentation/design/fernhill.pen`](presentation/design/fernhill.pen)
+[`src/guide.rs`](src/guide.rs). [`presentation/design/fernhill.plm`](presentation/design/fernhill.plm)
 is a complete two-screen example with variables and a dark theme.
+
+Plume names new files `.plm`. It also opens `.pen` files, which hold the same
+JSON, and saves them back under their own name.
 
 ## How the code is organised
 
@@ -436,7 +439,7 @@ out the hard way:
 ## Where the behaviour comes from
 
 Plume is an independent re-implementation of the behaviour of an existing
-Electron design app, and it reads and writes that app's `.pen` documents.
+Electron design app, and it can open and save that app's `.pen` documents.
 
 No code was copied; the wording of Plume's prompts, guides and sample content is
 its own. Plume is not affiliated with or endorsed by the original's vendor.
@@ -445,8 +448,8 @@ its own. Plume is not affiliated with or endorsed by the original's vendor.
 
 ```bash
 cargo test                      # the unit tests
-cargo run -- design.pen         # a debug build with your change
-cargo run -- design.pen --screenshot shot.png --select "Layer name"
+cargo run -- design.plm         # a debug build with your change
+cargo run -- design.plm --screenshot shot.png --select "Layer name"
 ```
 
 The last command is the quickest way to see a change to the interface: it

@@ -9,7 +9,7 @@ frame by frame.
 | `index.html` | The whole film: ten scenes and one timeline |
 | `assets/shots/` | Screenshots of Plume, taken with `plume --screenshot` |
 | `assets/fonts/` | Bricolage Grotesque, Inter and JetBrains Mono (all under the SIL Open Font License) |
-| `design/fernhill.pen` | The design shown in the film: a made-up tea shop, drawn for it |
+| `design/fernhill.plm` | The design shown in the film: a made-up tea shop, drawn for it |
 | `design/fernhill-landing.export.html` | Plume's unedited HTML + CSS export of that design's landing page |
 
 ## Render it
@@ -47,7 +47,7 @@ The track runs at 135 BPM, so a bar lasts 1.7775 s and the first one starts at
 | 46-end | 83.6-92.0 | outro | "Exactly as I expected." and where to get it |
 
 The four cards in the hand-off scene quote real answers from `plume --mcp` for
-`design/fernhill.pen`, shortened to fit. If the tools' output changes, update
+`design/fernhill.plm`, shortened to fit. If the tools' output changes, update
 them.
 
 ## Retaking the screenshots
@@ -58,7 +58,7 @@ and session alone:
 
 ```bash
 XDG_CONFIG_HOME=/tmp/plume-shots-config WINIT_X11_SCALE_FACTOR=1.5 \
-  plume design/fernhill.pen --screenshot shot.png --select "Tea card"
+  plume design/fernhill.plm --screenshot shot.png --select "Tea card"
 ```
 
 A fresh config folder follows the system theme; put `{"theme": "dark", "onboarded": true}`
