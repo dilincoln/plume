@@ -3580,4 +3580,54 @@ mod canvas_frame_tests {
         assert_eq!(app.selection, vec!["b".to_string()]);
         assert!(egui::Popup::is_any_open(&ctx), "the menu opened");
     }
+
+    #[test]
+    fn delete_and_cut_from_the_right_click_menu_remove_the_layer() {
+        for label in ["Delete", "Cut"] {
+            let mut app = App::for_test(Document::from_str(DOC).unwrap());
+            let ctx = app.egui_ctx.clone().unwrap();
+            app.show_layers = true;
+            let mut t = 1.0;
+            for _ in 0..5 {
+                run(&mut app, &ctx, t);
+                t += 0.016;
+            }
+            let row = ctx.read_response(egui::Id::unique(("layer-row", "b"))).expect("the row is drawn").rect;
+            let m = egui::Modifiers::NONE;
+            let press = |p: Pos2, button, pressed| egui::Event::PointerButton { pos: p, button, pressed, modifiers: m };
+            for ev in [
+                vec![egui::Event::PointerMoved(row.center())],
+                vec![press(row.center(), egui::PointerButton::Secondary, true)],
+                vec![press(row.center(), egui::PointerButton::Secondary, false)],
+            ] {
+                run_with(&mut app, &ctx, t, ev);
+                t += 0.016;
+            }
+            // Find where the menu draws the item's label.
+            let raw = egui::RawInput { time: Some(t), screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1440.0, 900.0))), ..Default::default() };
+            let mut frame = eframe::Frame::_new_kittest();
+            let mut out = ctx.run_ui(raw, |ui| eframe::App::ui(&mut app, ui, &mut frame));
+            out.textures_delta.clear();
+            t += 0.016;
+            fn find(s: &egui::Shape, label: &str) -> Option<Pos2> {
+                match s {
+                    egui::Shape::Text(x) if x.galley.text() == label => Some(x.pos + x.galley.rect.center().to_vec2()),
+                    egui::Shape::Vec(list) => list.iter().find_map(|s| find(s, label)),
+                    _ => None,
+                }
+            }
+            let p = out.shapes.iter().find_map(|c| find(&c.shape, label)).expect("the menu shows the item");
+            for ev in [
+                vec![egui::Event::PointerMoved(p)],
+                vec![press(p, egui::PointerButton::Primary, true)],
+                vec![press(p, egui::PointerButton::Primary, false)],
+                vec![],
+            ] {
+                run_with(&mut app, &ctx, t, ev);
+                t += 0.016;
+            }
+            assert!(app.doc.find_path("b").is_none(), "{label} removed the layer");
+            assert!(app.selection.is_empty());
+        }
+    }
 }
