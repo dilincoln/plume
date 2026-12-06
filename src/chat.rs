@@ -596,7 +596,11 @@ fn bubble(ui: &mut egui::Ui, fill: Color32, stroke: Color32, text: RichText) {
         .inner_margin(egui::Margin::symmetric(10, 8))
         .show(ui, |ui| {
             ui.set_max_width(ui.available_width());
-            ui.add(egui::Label::new(text).wrap().selectable(true));
+            // The caller may place the bubble with a right-aligned layout (the user's messages);
+            // that should move the box only, so the text inside always reads from the left.
+            ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+                ui.add(egui::Label::new(text).wrap().selectable(true));
+            });
         });
 }
 
