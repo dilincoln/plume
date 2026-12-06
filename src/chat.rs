@@ -1304,6 +1304,19 @@ fn key_field(ui: &mut egui::Ui, t: &pu::Tone, key: &mut String, hint: &str, env:
     }
 }
 
+/// An optional base URL for a provider's API (a proxy, a gateway, a compatible server): empty
+/// keeps the provider's own address, shown as the hint.
+fn url_field(ui: &mut egui::Ui, t: &pu::Tone, url: &mut String, default: &str) {
+    ui.label(RichText::new("Custom URL (optional)").size(12.0).color(t.muted_fg));
+    egui::Frame::new().fill(t.card).stroke(Stroke::new(1.0, t.border)).corner_radius(8).inner_margin(egui::Margin::symmetric(10, 7)).show(ui, |ui| {
+        ui.add(egui::TextEdit::singleline(url).hint_text(format!("Default: {default}")).frame(egui::Frame::NONE).desired_width(ui.available_width()).font(egui::FontId::monospace(12.5)));
+    });
+    let u = url.trim();
+    if !u.is_empty() && !u.starts_with("https://") && !u.starts_with("http://") {
+        ui.label(RichText::new("Start the URL with https:// or http://.").size(11.5).color(AMBER));
+    }
+}
+
 /// The providers part of Settings and of the first-run setup: one card per provider.
 /// (`client`: in a browser, where the keys are the desktop's and never shown.)
 fn providers_form(ui: &mut egui::Ui, t: &pu::Tone, d: &mut ai::AiSettings, client: bool) {
@@ -1325,18 +1338,23 @@ fn providers_form(ui: &mut egui::Ui, t: &pu::Tone, d: &mut ai::AiSettings, clien
                 };
                 ui.label(RichText::new(s).size(12.0).color(if claude_found.is_some() { t.muted_fg } else { AMBER }));
             }
-            ClaudeVia::ApiKey => key_field(ui, t, &mut d.anthropic_key, "sk-ant-…", &["ANTHROPIC_API_KEY"]),
+            ClaudeVia::ApiKey => {
+                key_field(ui, t, &mut d.anthropic_key, "sk-ant-…", &["ANTHROPIC_API_KEY"]);
+                url_field(ui, t, &mut d.anthropic_url, ai::DEFAULT_ANTHROPIC_URL);
+            }
         }
     });
     card(ui, t, |ui| {
         card_head(ui, t, "OpenAI", "GPT models for the chat and OpenAI Image for pictures", |ui| status_pill(ui, t, d.openai_key().is_some(), "Connected", "Not connected"));
         ui.add_space(4.0);
         key_field(ui, t, &mut d.openai_key, "sk-…", &["OPENAI_API_KEY"]);
+        url_field(ui, t, &mut d.openai_url, ai::DEFAULT_OPENAI_URL);
     });
     card(ui, t, |ui| {
         card_head(ui, t, "Google", "Nano Banana for pictures", |ui| status_pill(ui, t, d.google_key().is_some(), "Connected", "Not connected"));
         ui.add_space(4.0);
         key_field(ui, t, &mut d.google_key, "AIza…", &["GEMINI_API_KEY", "GOOGLE_API_KEY"]);
+        url_field(ui, t, &mut d.google_url, ai::DEFAULT_GOOGLE_URL);
     });
     let kept = if client {
         "🔒 Keys are kept by Plume on the desktop and never sent back here: a field left empty keeps the key it has. A key typed here travels to it once."
@@ -1353,6 +1371,9 @@ fn save_providers(app: &mut App, ctx: &egui::Context, d: &ai::AiSettings) {
     s.anthropic_key = d.anthropic_key.clone();
     s.openai_key = d.openai_key.clone();
     s.google_key = d.google_key.clone();
+    s.anthropic_url = d.anthropic_url.trim().to_string();
+    s.openai_url = d.openai_url.trim().to_string();
+    s.google_url = d.google_url.trim().to_string();
     if let Err(e) = s.save() {
         app.notify(ctx, format!("Couldn't save the settings: {e}"));
     }

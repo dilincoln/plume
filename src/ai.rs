@@ -225,6 +225,12 @@ pub struct AiSettings {
     pub anthropic_key: String,
     pub openai_key: String,
     pub google_key: String,
+    /// Where each provider's API is reached, when not its own address (a proxy, a gateway, a
+    /// compatible server). Empty means the default; written the way each official SDK takes
+    /// its base URL (see `DEFAULT_ANTHROPIC_URL` and the others).
+    pub anthropic_url: String,
+    pub openai_url: String,
+    pub google_url: String,
     // Choices made in the chat.
     pub model: String,
     pub claude_effort: String,
@@ -260,6 +266,9 @@ impl Default for AiSettings {
             anthropic_key: String::new(),
             openai_key: String::new(),
             google_key: String::new(),
+            anthropic_url: String::new(),
+            openai_url: String::new(),
+            google_url: String::new(),
             model: DEFAULT_CLAUDE.into(),
             claude_effort: DEFAULT_CLAUDE_EFFORT.into(),
             gpt_effort: DEFAULT_GPT_EFFORT.into(),
@@ -286,6 +295,20 @@ fn settings_path() -> Option<PathBuf> {
 
 fn env_key(name: &str) -> Option<String> {
     std::env::var(name).ok().map(|k| k.trim().to_string()).filter(|k| !k.is_empty())
+}
+
+/// Each provider's own address, as its SDK's base URL: Anthropic's without the version (requests
+/// add `/v1/messages`), OpenAI's with it (requests add `/responses`), Google's without it
+/// (requests add `/v1beta/models/…`).
+pub const DEFAULT_ANTHROPIC_URL: &str = "https://api.anthropic.com";
+pub const DEFAULT_OPENAI_URL: &str = "https://api.openai.com/v1";
+pub const DEFAULT_GOOGLE_URL: &str = "https://generativelanguage.googleapis.com";
+
+/// `path` under the custom base URL, or under `default` when none is set.
+#[cfg(not(target_arch = "wasm32"))]
+fn endpoint(custom: &str, default: &str, path: &str) -> String {
+    let base = Some(custom.trim()).filter(|u| !u.is_empty()).unwrap_or(default);
+    format!("{}{path}", base.trim_end_matches('/'))
 }
 
 fn own_or_env(own: &str, vars: &[&str]) -> Option<String> {
@@ -352,6 +375,13 @@ impl AiSettings {
                 *key = k.trim().to_string();
             }
         }
+        // Unlike the keys, a URL is told to a browser client, and an empty one (back to the
+        // default) is a choice too.
+        for (name, url) in [("anthropic_url", &mut self.anthropic_url), ("openai_url", &mut self.openai_url), ("google_url", &mut self.google_url)] {
+            if let Some(u) = v.get(name).and_then(|u| u.as_str()) {
+                *url = u.trim().to_string();
+            }
+        }
         if let Some(m) = get("model") {
             self.model = m;
         }
@@ -397,6 +427,9 @@ impl AiSettings {
     pub fn choices(&self) -> Value {
         json!({
             "claude_via": match self.claude_via { ClaudeVia::ClaudeCode => "claude_code", ClaudeVia::ApiKey => "api_key" },
+            "anthropic_url": self.anthropic_url.trim(),
+            "openai_url": self.openai_url.trim(),
+            "google_url": self.google_url.trim(),
             "model": self.model,
             "claude_effort": self.claude_effort,
             "gpt_effort": self.gpt_effort,
@@ -457,6 +490,20 @@ impl AiSettings {
     }
     pub fn google_key(&self) -> Option<String> {
         own_or_env(&self.google_key, &["GEMINI_API_KEY", "GOOGLE_API_KEY"]).or_else(|| self.kept(|d| d.google))
+    }
+
+    /// The address of `path` on each provider's API (the custom URL, or the provider's own).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn anthropic_endpoint(&self, path: &str) -> String {
+        endpoint(&self.anthropic_url, DEFAULT_ANTHROPIC_URL, path)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn openai_endpoint(&self, path: &str) -> String {
+        endpoint(&self.openai_url, DEFAULT_OPENAI_URL, path)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn google_endpoint(&self, path: &str) -> String {
+        endpoint(&self.google_url, DEFAULT_GOOGLE_URL, path)
     }
 
     /// In a browser client: a stand-in for a key the desktop app says it has.
@@ -1719,7 +1766,7 @@ fn run_anthropic(settings: &AiSettings, mut history: Vec<Value>, job: &Job, tool
             body["thinking"] = json!({"type": "adaptive"});
         }
         let mut resp = agent
-            .post("https://api.anthropic.com/v1/messages")
+            .post(&settings.anthropic_endpoint("/v1/messages"))
             .header("x-api-key", &key)
             .header("anthropic-version", "2023-06-01")
             .header("content-type", "application/json")
@@ -1874,7 +1921,7 @@ fn run_openai(settings: &AiSettings, previous: Option<String>, job: &Job, tool_t
             body["reasoning"] = json!({"effort": settings.gpt_effort});
         }
         let mut resp = agent
-            .post("https://api.openai.com/v1/responses")
+            .post(&settings.openai_endpoint("/responses"))
             .header("authorization", &format!("Bearer {key}"))
             .header("content-type", "application/json")
             .send_json(&body)
@@ -2224,11 +2271,11 @@ fn model_missing(status: u16, body: &Value) -> bool {
 /// The closest image model this key can use, when the preferred one isn't offered: Gemini models
 /// with "image" in their name, or OpenAI's "gpt-image" models, preferring the hint, newest first.
 #[cfg(not(target_arch = "wasm32"))]
-fn resolve_image_model(provider: Provider, key: &str, hint: &str) -> Option<String> {
+fn resolve_image_model(settings: &AiSettings, provider: Provider, key: &str, hint: &str) -> Option<String> {
     let agent = http();
     let mut resp = match provider {
-        Provider::Google => agent.get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000").header("x-goog-api-key", key).call().ok()?,
-        _ => agent.get("https://api.openai.com/v1/models").header("authorization", &format!("Bearer {key}")).call().ok()?,
+        Provider::Google => agent.get(&settings.google_endpoint("/v1beta/models?pageSize=1000")).header("x-goog-api-key", key).call().ok()?,
+        _ => agent.get(&settings.openai_endpoint("/models")).header("authorization", &format!("Bearer {key}")).call().ok()?,
     };
     let v = read_json(&mut resp).ok()?;
     let list = v.get("models").or_else(|| v.get("data")).and_then(|l| l.as_array())?;
@@ -2252,15 +2299,15 @@ pub fn generate_image(settings: &AiSettings, prompt: &str, aspect: f32) -> Resul
     let m = image_model(&settings.image_model);
     let key = settings.key_for(m.provider).ok_or_else(|| settings.image_not_ready().unwrap_or_default())?;
     let first = match m.provider {
-        Provider::Google => gemini_image(&key, m.api_model, prompt, aspect),
-        _ => openai_image(&key, m.api_model, prompt, aspect),
+        Provider::Google => gemini_image(settings, &key, m.api_model, prompt, aspect),
+        _ => openai_image(settings, &key, m.api_model, prompt, aspect),
     };
     match first {
         Err((true, e)) => {
-            let Some(other) = resolve_image_model(m.provider, &key, m.hint) else { return Err(e) };
+            let Some(other) = resolve_image_model(settings, m.provider, &key, m.hint) else { return Err(e) };
             match m.provider {
-                Provider::Google => gemini_image(&key, &other, prompt, aspect),
-                _ => openai_image(&key, &other, prompt, aspect),
+                Provider::Google => gemini_image(settings, &key, &other, prompt, aspect),
+                _ => openai_image(settings, &key, &other, prompt, aspect),
             }
             .map_err(|(_, e)| e)
         }
@@ -2270,12 +2317,12 @@ pub fn generate_image(settings: &AiSettings, prompt: &str, aspect: f32) -> Resul
 
 /// Err((model_missing, message)).
 #[cfg(not(target_arch = "wasm32"))]
-fn openai_image(key: &str, model: &str, prompt: &str, aspect: f32) -> Result<Vec<u8>, (bool, String)> {
+fn openai_image(settings: &AiSettings, key: &str, model: &str, prompt: &str, aspect: f32) -> Result<Vec<u8>, (bool, String)> {
     use base64::Engine;
     let agent = http();
     let body = json!({"model": model, "prompt": prompt, "size": openai_size(aspect), "n": 1});
     let mut resp = agent
-        .post("https://api.openai.com/v1/images/generations")
+        .post(&settings.openai_endpoint("/images/generations"))
         .header("authorization", &format!("Bearer {key}"))
         .header("content-type", "application/json")
         .send_json(&body)
@@ -2298,10 +2345,10 @@ fn openai_image(key: &str, model: &str, prompt: &str, aspect: f32) -> Result<Vec
 
 /// Nano Banana: Gemini `generateContent` asking for an image in the node's aspect ratio.
 #[cfg(not(target_arch = "wasm32"))]
-fn gemini_image(key: &str, model: &str, prompt: &str, aspect: f32) -> Result<Vec<u8>, (bool, String)> {
+fn gemini_image(settings: &AiSettings, key: &str, model: &str, prompt: &str, aspect: f32) -> Result<Vec<u8>, (bool, String)> {
     use base64::Engine;
     let agent = http();
-    let url = format!("https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent");
+    let url = settings.google_endpoint(&format!("/v1beta/models/{model}:generateContent"));
     let mut with_ratio = true;
     loop {
         let mut config = json!({"responseModalities": ["IMAGE"]});
@@ -2358,6 +2405,25 @@ pub fn image_target(doc_dir: Option<PathBuf>, name: &str) -> (PathBuf, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn custom_urls_replace_each_providers_address() {
+        let mut s = AiSettings::default();
+        assert_eq!(s.anthropic_endpoint("/v1/messages"), "https://api.anthropic.com/v1/messages");
+        assert_eq!(s.openai_endpoint("/responses"), "https://api.openai.com/v1/responses");
+        assert_eq!(s.google_endpoint("/v1beta/models"), "https://generativelanguage.googleapis.com/v1beta/models");
+        s.apply_choices(&json!({"anthropic_url": " https://proxy.example/anthropic/ ", "openai_url": "http://localhost:11434/v1", "google_url": "https://gw.example"}));
+        assert_eq!(s.anthropic_endpoint("/v1/messages"), "https://proxy.example/anthropic/v1/messages");
+        assert_eq!(s.openai_endpoint("/images/generations"), "http://localhost:11434/v1/images/generations");
+        assert_eq!(s.google_endpoint("/v1beta/models/m:generateContent"), "https://gw.example/v1beta/models/m:generateContent");
+        // A browser client is told the URLs, and clearing one goes back to the default.
+        let mut other = AiSettings::default();
+        other.apply_choices(&s.choices());
+        assert_eq!(other.openai_url, "http://localhost:11434/v1");
+        s.apply_choices(&json!({"openai_url": ""}));
+        assert_eq!(s.openai_endpoint("/responses"), "https://api.openai.com/v1/responses");
+        assert_eq!(s.anthropic_url, "https://proxy.example/anthropic/", "what isn't named stays");
+    }
 
     fn with_keys(f: impl FnOnce(&mut AiSettings)) -> AiSettings {
         let mut s = AiSettings { claude_via: ClaudeVia::ApiKey, ..AiSettings::default() };
