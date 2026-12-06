@@ -549,7 +549,9 @@ fn canvas_menu_items(app: &mut App, ui: &mut egui::Ui, t: &crate::prompt_ui::Ton
             show_code(app);
             ui.close();
         }
-        if !has {
+        // Read the selection again, not `has`: Cut and Delete above empty it in this same frame,
+        // and the rest of the menu is still drawn after the click.
+        if app.selection.is_empty() {
             return;
         }
         let first = app.selection[0].clone();
