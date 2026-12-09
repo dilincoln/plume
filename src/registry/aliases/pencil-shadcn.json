@@ -1,0 +1,1135 @@
+{
+  "about": "Which component of Plume's shadcn library (plume --library @shadcn) stands for each component of Pencil's bundled one, so a document made in Pencil (\"imports\": {\"L\": \"pencil:shadcn.lib.pen\"}) can be shown without Pencil's file. An entry has `to`, the id of our component, or `compose`, a component put together from ours where the two libraries cut things differently (a label over its field is one component there and two here). In `compose`, {\"layer\": id} stands for a copy of that layer of our library, with the other properties given set on it (null takes one away). `layers` gives, for a layer id an instance may override, where that layer is on our side: an id, a path through an instance (instance/layer), or null where ours has no such layer; a layer not listed keeps its id. `to: null` with `why` marks a component ours has no counterpart for. Only ids, names and our own compositions are recorded here, nothing of how Pencil draws them.",
+  "from": "pencil:shadcn.lib.pen",
+  "to": "@shadcn",
+  "variables": {
+    "--white": "#ffffff",
+    "--black": "#000000"
+  },
+  "themes": {
+    "Accent": null
+  },
+  "components": {
+    "PV1ln": {
+      "name": "Sidebar",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "e8v1X": {
+      "name": "Button/Secondary",
+      "compose": {
+        "type": "ref",
+        "ref": "button-secondary",
+        "padding": [
+          8,
+          12
+        ],
+        "children": [
+          {
+            "type": "icon",
+            "id": "SlKX1",
+            "name": "Icon",
+            "icon": "plus",
+            "library": "lucide",
+            "width": 16,
+            "height": 16,
+            "fill": "$--secondary-foreground"
+          },
+          {
+            "layer": "button-secondary__text",
+            "id": "Tr3Fv",
+            "content": "Button"
+          }
+        ]
+      },
+      "layers": {
+        "soROh": "SlKX1"
+      },
+      "note": "the registry's button with an icon before its label, and the narrower sides the registry gives a button that holds one"
+    },
+    "gou6u": {
+      "name": "Button/Large/Secondary",
+      "compose": {
+        "type": "ref",
+        "ref": "button-secondary-lg",
+        "padding": [
+          0,
+          16
+        ],
+        "children": [
+          {
+            "type": "icon",
+            "id": "kFgRh",
+            "name": "Icon",
+            "icon": "plus",
+            "library": "lucide",
+            "width": 16,
+            "height": 16,
+            "fill": "$--secondary-foreground"
+          },
+          {
+            "layer": "button-secondary-lg__text",
+            "id": "g9Wxn",
+            "content": "Button"
+          }
+        ]
+      },
+      "layers": {
+        "AOTZ7": "kFgRh"
+      },
+      "note": "the registry's button with an icon before its label, and the narrower sides the registry gives a button that holds one"
+    },
+    "YKnjc": {
+      "name": "Button/Destructive",
+      "compose": {
+        "type": "ref",
+        "ref": "button-destructive",
+        "padding": [
+          8,
+          12
+        ],
+        "children": [
+          {
+            "type": "icon",
+            "id": "RDx8O",
+            "name": "Icon",
+            "icon": "plus",
+            "library": "lucide",
+            "width": 16,
+            "height": 16,
+            "fill": "#ffffff"
+          },
+          {
+            "layer": "button-destructive__text",
+            "id": "NDadS",
+            "content": "Button"
+          }
+        ]
+      },
+      "layers": {
+        "PqjlB": "RDx8O"
+      },
+      "note": "the registry's button with an icon before its label, and the narrower sides the registry gives a button that holds one"
+    },
+    "xPENL": {
+      "name": "Button/Large/Destructive",
+      "compose": {
+        "type": "ref",
+        "ref": "button-destructive-lg",
+        "padding": [
+          0,
+          16
+        ],
+        "children": [
+          {
+            "type": "icon",
+            "id": "2PVXA",
+            "name": "Icon",
+            "icon": "plus",
+            "library": "lucide",
+            "width": 16,
+            "height": 16,
+            "fill": "#ffffff"
+          },
+          {
+            "layer": "button-destructive-lg__text",
+            "id": "HazGS",
+            "content": "Button"
+          }
+        ]
+      },
+      "layers": {
+        "4wJMf": "2PVXA"
+      },
+      "note": "the registry's button with an icon before its label, and the narrower sides the registry gives a button that holds one"
+    },
+    "C10zH": {
+      "name": "Button/Outline",
+      "compose": {
+        "type": "ref",
+        "ref": "button-outline",
+        "padding": [
+          9,
+          13
+        ],
+        "children": [
+          {
+            "type": "icon",
+            "id": "HDFDp",
+            "name": "Icon",
+            "icon": "plus",
+            "library": "lucide",
+            "width": 16,
+            "height": 16,
+            "fill": "$--foreground"
+          },
+          {
+            "layer": "button-outline__text",
+            "id": "poRwU",
+            "content": "Button"
+          }
+        ]
+      },
+      "layers": {
+        "l8v2I": "HDFDp"
+      },
+      "note": "the registry's button with an icon before its label, and the narrower sides the registry gives a button that holds one"
+    },
+    "ghKmL": {
+      "name": "Button/Large/Outline",
+      "compose": {
+        "type": "ref",
+        "ref": "button-outline-lg",
+        "padding": [
+          1,
+          17
+        ],
+        "children": [
+          {
+            "type": "icon",
+            "id": "JvOHX",
+            "name": "Icon",
+            "icon": "plus",
+            "library": "lucide",
+            "width": 16,
+            "height": 16,
+            "fill": "$--foreground"
+          },
+          {
+            "layer": "button-outline-lg__text",
+            "id": "ydXf3",
+            "content": "Button"
+          }
+        ]
+      },
+      "layers": {
+        "vLff5": "JvOHX"
+      },
+      "note": "the registry's button with an icon before its label, and the narrower sides the registry gives a button that holds one"
+    },
+    "3f2VW": {
+      "name": "Button/Ghost",
+      "compose": {
+        "type": "ref",
+        "ref": "button-ghost",
+        "padding": [
+          8,
+          12
+        ],
+        "children": [
+          {
+            "type": "icon",
+            "id": "HWNdN",
+            "name": "Icon",
+            "icon": "plus",
+            "library": "lucide",
+            "width": 16,
+            "height": 16,
+            "fill": "$--foreground"
+          },
+          {
+            "layer": "button-ghost__text",
+            "id": "UZfKV",
+            "content": "Button"
+          }
+        ]
+      },
+      "layers": {
+        "AeXMI": "HWNdN"
+      },
+      "note": "the registry's button with an icon before its label, and the narrower sides the registry gives a button that holds one"
+    },
+    "l7zpS": {
+      "name": "Button/Large/Ghost",
+      "compose": {
+        "type": "ref",
+        "ref": "button-ghost-lg",
+        "padding": [
+          0,
+          16
+        ],
+        "children": [
+          {
+            "type": "icon",
+            "id": "JjWof",
+            "name": "Icon",
+            "icon": "plus",
+            "library": "lucide",
+            "width": 16,
+            "height": 16,
+            "fill": "$--foreground"
+          },
+          {
+            "layer": "button-ghost-lg__text",
+            "id": "ujxmL",
+            "content": "Button"
+          }
+        ]
+      },
+      "layers": {
+        "h6Jgb": "JjWof"
+      },
+      "note": "the registry's button with an icon before its label, and the narrower sides the registry gives a button that holds one"
+    },
+    "VSnC2": {
+      "name": "Button/Default",
+      "compose": {
+        "type": "ref",
+        "ref": "button-default",
+        "padding": [
+          8,
+          12
+        ],
+        "children": [
+          {
+            "type": "icon",
+            "id": "WNalu",
+            "name": "Icon",
+            "icon": "plus",
+            "library": "lucide",
+            "width": 16,
+            "height": 16,
+            "fill": "$--primary-foreground"
+          },
+          {
+            "layer": "button-default__text",
+            "id": "8tnXG",
+            "content": "Button"
+          }
+        ]
+      },
+      "layers": {
+        "8jVfJ": "WNalu"
+      },
+      "note": "the registry's button with an icon before its label, and the narrower sides the registry gives a button that holds one"
+    },
+    "C3KOZ": {
+      "name": "Button/Large/Default",
+      "compose": {
+        "type": "ref",
+        "ref": "button-lg",
+        "padding": [
+          0,
+          16
+        ],
+        "children": [
+          {
+            "type": "icon",
+            "id": "UiOOr",
+            "name": "Icon",
+            "icon": "plus",
+            "library": "lucide",
+            "width": 16,
+            "height": 16,
+            "fill": "$--primary-foreground"
+          },
+          {
+            "layer": "button-lg__text",
+            "id": "NEMHS",
+            "content": "Button"
+          }
+        ]
+      },
+      "layers": {
+        "RO4Ll": "UiOOr"
+      },
+      "note": "the registry's button with an icon before its label, and the narrower sides the registry gives a button that holds one"
+    },
+    "DpPVg": {
+      "name": "Avatar/Text",
+      "to": "avatar-default",
+      "layers": {
+        "wVlpW": "avatar-default__text"
+      }
+    },
+    "UjXug": {
+      "name": "Badge/Default",
+      "to": "badge-default",
+      "layers": {
+        "zHpCv": "badge-default__text"
+      }
+    },
+    "pfIN1": {
+      "name": "Accordion/Open",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "QyzNg": {
+      "name": "Alert/Default",
+      "to": "alert",
+      "layers": {
+        "nbvca": "alert__text",
+        "W4UBy": "alert__text-2",
+        "LuqyG": "alert__column",
+        "Q1t8n": "alert__column-2",
+        "LGayV": null,
+        "DeaWZ": null,
+        "X45fI": null,
+        "WjioW": null
+      }
+    },
+    "BjRan": {
+      "name": "Textarea Group/Default",
+      "compose": {
+        "type": "frame",
+        "layout": "vertical",
+        "gap": 8,
+        "width": 320,
+        "children": [
+          {
+            "type": "ref",
+            "id": "uAcGD",
+            "ref": "label",
+            "descendants": {
+              "label__text": {
+                "content": "Label"
+              }
+            }
+          },
+          {
+            "type": "ref",
+            "id": "pzw5I",
+            "ref": "textarea",
+            "width": "fill_container"
+          }
+        ]
+      },
+      "layers": {
+        "a78kl": "uAcGD/label__text",
+        "S4qWY": "pzw5I/textarea__value"
+      },
+      "note": "the registry's label over its field, the way its forms stack them"
+    },
+    "02npo": {
+      "name": "Input OTP Group/Default",
+      "to": null,
+      "why": "a label over a field: the registry keeps the two apart (label, and the field's own component)"
+    },
+    "w5c1O": {
+      "name": "Select Group/Default",
+      "compose": {
+        "type": "frame",
+        "layout": "vertical",
+        "gap": 8,
+        "width": 320,
+        "children": [
+          {
+            "type": "ref",
+            "id": "c8G05",
+            "ref": "label",
+            "descendants": {
+              "label__text": {
+                "content": "Label"
+              }
+            }
+          },
+          {
+            "type": "ref",
+            "id": "Ch62V",
+            "ref": "select-trigger-default",
+            "width": "fill_container"
+          }
+        ]
+      },
+      "layers": {
+        "Yd2lV": "c8G05/label__text",
+        "V1STL": "Ch62V/select-trigger-default__select-value",
+        "lsKbB": "Ch62V/select-trigger-default__chevron-down"
+      },
+      "note": "the registry's label over its field, the way its forms stack them"
+    },
+    "1415a": {
+      "name": "Input Group/Default",
+      "compose": {
+        "type": "frame",
+        "layout": "vertical",
+        "gap": 8,
+        "width": 320,
+        "children": [
+          {
+            "type": "ref",
+            "id": "QRy7x",
+            "ref": "label",
+            "descendants": {
+              "label__text": {
+                "content": "Label"
+              }
+            }
+          },
+          {
+            "type": "ref",
+            "id": "i0Z3E",
+            "ref": "input",
+            "width": "fill_container"
+          }
+        ]
+      },
+      "layers": {
+        "BX0XX": "QRy7x/label__text",
+        "SDRKn": "i0Z3E/input__value"
+      },
+      "note": "the registry's label over its field, the way its forms stack them"
+    },
+    "lxrnE": {
+      "name": "Tooltip",
+      "to": "tooltip-content",
+      "layers": {
+        "0QjQO": "tooltip-content__p"
+      }
+    },
+    "c8fiq": {
+      "name": "Switch/Checked",
+      "compose": {
+        "type": "frame",
+        "layout": "horizontal",
+        "gap": 8,
+        "alignItems": "center",
+        "children": [
+          {
+            "type": "ref",
+            "id": "AgS9m",
+            "ref": "switch-checked"
+          },
+          {
+            "layer": "label__text",
+            "id": "HsFun",
+            "content": "Label"
+          }
+        ]
+      },
+      "layers": {
+        "Fin40": "AgS9m/switch-checked__switch-thumb"
+      },
+      "note": "the registry's control with its label beside it"
+    },
+    "LbK20": {
+      "name": "Radio/Selected",
+      "compose": {
+        "type": "frame",
+        "layout": "horizontal",
+        "gap": 8,
+        "alignItems": "center",
+        "children": [
+          {
+            "layer": "radio-group__radio-group-item-2",
+            "id": "9ebgg"
+          },
+          {
+            "layer": "label__text",
+            "id": "GPiWl",
+            "content": "Label"
+          }
+        ]
+      },
+      "layers": {
+        "A16Ri": "radio-group__radio-group-indicator"
+      },
+      "note": "the registry's control with its label beside it"
+    },
+    "hahxH": {
+      "name": "Progress",
+      "to": "progress",
+      "layers": {
+        "PTbNh": "progress__progress-indicator"
+      }
+    },
+    "ctKFD": {
+      "name": "Breadcrumb Item/Ellipsis",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "FBqua": {
+      "name": "Breadcrumb Item/Current",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "spbsy": {
+      "name": null,
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "K53jF": {
+      "name": null,
+      "to": "alert",
+      "layers": {
+        "nbvca": "alert__text",
+        "W4UBy": "alert__text-2",
+        "LuqyG": "alert__column",
+        "Q1t8n": "alert__column-2",
+        "LGayV": null,
+        "DeaWZ": null,
+        "X45fI": null,
+        "WjioW": null
+      }
+    },
+    "HWTb9": {
+      "name": "Avatar/Image",
+      "to": "avatar-default",
+      "layers": {
+        "wVlpW": "avatar-default__text"
+      },
+      "note": "the registry's avatar picture is an <img>, which the library does not draw: the fallback stands in"
+    },
+    "WuUMk": {
+      "name": "Badge/Secondary",
+      "to": "badge-secondary",
+      "layers": {
+        "zHpCv": "badge-secondary__text"
+      }
+    },
+    "YvyLD": {
+      "name": "Badge/Destructive",
+      "to": "badge-destructive",
+      "layers": {
+        "zHpCv": "badge-destructive__text"
+      }
+    },
+    "3IiAS": {
+      "name": "Badge/Outline",
+      "to": "badge-outline",
+      "layers": {
+        "zHpCv": "badge-outline__text"
+      }
+    },
+    "KUk4t": {
+      "name": "Breadcrumb Item/Default",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "3s95S": {
+      "name": "Breadcrumb Item/Separator",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "ZIV1t": {
+      "name": "Icon Button/Large/Default",
+      "to": "button-icon-lg",
+      "layers": {
+        "UiOOr": "button-icon-lg__arrow-up",
+        "RO4Ll": "button-icon-lg",
+        "NEMHS": null
+      }
+    },
+    "AWqtD": {
+      "name": "Icon Button/Large/Secondary",
+      "to": "button-secondary-icon-lg",
+      "layers": {
+        "kFgRh": "button-secondary-icon-lg__arrow-up",
+        "AOTZ7": "button-secondary-icon-lg",
+        "g9Wxn": null
+      }
+    },
+    "ilXCy": {
+      "name": "Icon Button/Large/Destructive",
+      "to": "button-destructive-icon-lg",
+      "layers": {
+        "2PVXA": "button-destructive-icon-lg__arrow-up",
+        "4wJMf": "button-destructive-icon-lg",
+        "HazGS": null
+      }
+    },
+    "EXRaV": {
+      "name": "Icon Button/Large/Outline",
+      "to": "button-outline-icon-lg",
+      "layers": {
+        "JvOHX": "button-outline-icon-lg__arrow-up",
+        "vLff5": "button-outline-icon-lg",
+        "ydXf3": null
+      }
+    },
+    "WReIy": {
+      "name": "Icon Button/Large/Ghost",
+      "to": "button-ghost-icon-lg",
+      "layers": {
+        "JjWof": "button-ghost-icon-lg__arrow-up",
+        "h6Jgb": "button-ghost-icon-lg",
+        "ujxmL": null
+      }
+    },
+    "urnwK": {
+      "name": "Icon Button/Default",
+      "to": "button-icon",
+      "layers": {
+        "WNalu": "button-icon__arrow-up",
+        "8jVfJ": "button-icon",
+        "8tnXG": null
+      }
+    },
+    "PbuYK": {
+      "name": "Icon Button/Secondary",
+      "to": "button-secondary-icon",
+      "layers": {
+        "SlKX1": "button-secondary-icon__arrow-up",
+        "soROh": "button-secondary-icon",
+        "Tr3Fv": null
+      }
+    },
+    "EsgLk": {
+      "name": "Icon Button/Destructive",
+      "to": "button-destructive-icon",
+      "layers": {
+        "RDx8O": "button-destructive-icon__arrow-up",
+        "PqjlB": "button-destructive-icon",
+        "NDadS": null
+      }
+    },
+    "hXOUF": {
+      "name": "Icon Button/Outline",
+      "to": "button-outline-icon",
+      "layers": {
+        "HDFDp": "button-outline-icon__arrow-up",
+        "l8v2I": "button-outline-icon",
+        "poRwU": null
+      }
+    },
+    "Sx6Z0": {
+      "name": null,
+      "to": "button-ghost-icon",
+      "layers": {
+        "HWNdN": "button-ghost-icon__arrow-up",
+        "AeXMI": "button-ghost-icon",
+        "UZfKV": null
+      }
+    },
+    "pcGlv": {
+      "name": "Card",
+      "to": "card",
+      "layers": {
+        "CgJv7": "card__card-header",
+        "frWPV": "card__card-content",
+        "bvhSM": "card__card-footer"
+      }
+    },
+    "coMmv": {
+      "name": "Tab Item/Active",
+      "compose": {
+        "layer": "tabs-default__tabs-trigger",
+        "height": null
+      },
+      "layers": {
+        "qYQHc": "tabs-default__text"
+      },
+      "note": "one tab of the registry's tabs, taken out of its strip"
+    },
+    "QY0Ka": {
+      "name": "Tab Item/Inactive",
+      "compose": {
+        "layer": "tabs-default__tabs-trigger-2",
+        "height": null
+      },
+      "layers": {
+        "qYQHc": "tabs-default__text-2"
+      },
+      "note": "one tab of the registry's tabs, taken out of its strip"
+    },
+    "PbofX": {
+      "name": "Tabs",
+      "to": null,
+      "why": "the registry's tabs come with their panel; this one is the strip of tabs alone"
+    },
+    "OtykB": {
+      "name": "Dialog",
+      "to": null,
+      "why": "a card arranged as a dialog; the registry's dialog (dialog-open) has other layers"
+    },
+    "cTN8T": {
+      "name": "Dropdown",
+      "to": "dropdown-menu-content"
+    },
+    "D24KC": {
+      "name": "List Divider",
+      "to": "separator-default",
+      "layers": {
+        "O4ze0": "separator-default"
+      }
+    },
+    "j3KBf": {
+      "name": "List Title",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "2JGXl": {
+      "name": "List Item/Checked",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "qamCY": {
+      "name": "List Item/Unchecked",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "I9z29": {
+      "name": "List Search Box/Filled",
+      "to": null,
+      "why": "a search field of Pencil's own, not a registry component"
+    },
+    "O0rdg": {
+      "name": "List Search Box/Default",
+      "to": null,
+      "why": "a search field of Pencil's own, not a registry component"
+    },
+    "D9Y8K": {
+      "name": "Radio/Unselected",
+      "compose": {
+        "type": "frame",
+        "layout": "horizontal",
+        "gap": 8,
+        "alignItems": "center",
+        "children": [
+          {
+            "layer": "radio-group__radio-group-item",
+            "id": "9ebgg"
+          },
+          {
+            "layer": "label__text",
+            "id": "GPiWl",
+            "content": "Label"
+          }
+        ]
+      },
+      "layers": {
+        "A16Ri": null
+      },
+      "note": "the registry's control with its label beside it"
+    },
+    "fcMl6": {
+      "name": "Switch/Unchecked",
+      "compose": {
+        "type": "frame",
+        "layout": "horizontal",
+        "gap": 8,
+        "alignItems": "center",
+        "children": [
+          {
+            "type": "ref",
+            "id": "AgS9m",
+            "ref": "switch-default"
+          },
+          {
+            "layer": "label__text",
+            "id": "HsFun",
+            "content": "Label"
+          }
+        ]
+      },
+      "layers": {
+        "Fin40": "AgS9m/switch-default__switch-thumb"
+      },
+      "note": "the registry's control with its label beside it"
+    },
+    "ovuDP": {
+      "name": "Checkbox/Checked",
+      "compose": {
+        "type": "frame",
+        "layout": "horizontal",
+        "gap": 8,
+        "alignItems": "center",
+        "children": [
+          {
+            "type": "ref",
+            "id": "kfU2y",
+            "ref": "checkbox-checked"
+          },
+          {
+            "layer": "label__text",
+            "id": "15v9d",
+            "content": "Label"
+          }
+        ]
+      },
+      "layers": {
+        "5n2yq": "kfU2y/checkbox-checked__check",
+        "dszbm": "15v9d"
+      },
+      "note": "the registry's control with its label beside it"
+    },
+    "J7Uph": {
+      "name": null,
+      "compose": {
+        "type": "frame",
+        "layout": "horizontal",
+        "gap": 8,
+        "alignItems": "center",
+        "children": [
+          {
+            "type": "ref",
+            "id": "kfU2y",
+            "ref": "checkbox"
+          },
+          {
+            "layer": "label__text",
+            "id": "15v9d",
+            "content": "Label"
+          }
+        ]
+      },
+      "layers": {
+        "5n2yq": null,
+        "dszbm": "15v9d"
+      },
+      "note": "the registry's control with its label beside it"
+    },
+    "uHFal": {
+      "name": "Input Group/Filled",
+      "compose": {
+        "type": "frame",
+        "layout": "vertical",
+        "gap": 8,
+        "width": 320,
+        "children": [
+          {
+            "type": "ref",
+            "id": "QRy7x",
+            "ref": "label",
+            "descendants": {
+              "label__text": {
+                "content": "Label"
+              }
+            }
+          },
+          {
+            "type": "ref",
+            "id": "i0Z3E",
+            "ref": "input",
+            "width": "fill_container",
+            "descendants": {
+              "input__value": {
+                "fill": "$--foreground"
+              }
+            }
+          }
+        ]
+      },
+      "layers": {
+        "BX0XX": "QRy7x/label__text",
+        "SDRKn": "i0Z3E/input__value"
+      },
+      "note": "the registry's label over its field, the way its forms stack them"
+    },
+    "fEUdI": {
+      "name": "Input/Default",
+      "to": "input",
+      "layers": {
+        "i0Z3E": "input",
+        "SDRKn": "input__value",
+        "QRy7x": null,
+        "BX0XX": null
+      },
+      "note": "this one hides the label, which leaves the registry's input"
+    },
+    "AfQIN": {
+      "name": "Input/Filled",
+      "to": "input",
+      "layers": {
+        "i0Z3E": "input",
+        "SDRKn": "input__value",
+        "QRy7x": null,
+        "BX0XX": null
+      },
+      "note": "this one hides the label, which leaves the registry's input"
+    },
+    "A4VOm": {
+      "name": "Select Group/Filled",
+      "compose": {
+        "type": "frame",
+        "layout": "vertical",
+        "gap": 8,
+        "width": 320,
+        "children": [
+          {
+            "type": "ref",
+            "id": "c8G05",
+            "ref": "label",
+            "descendants": {
+              "label__text": {
+                "content": "Label"
+              }
+            }
+          },
+          {
+            "type": "ref",
+            "id": "Ch62V",
+            "ref": "select-trigger-default",
+            "width": "fill_container",
+            "descendants": {
+              "select-trigger-default__select-value": {
+                "fill": "$--foreground"
+              }
+            }
+          }
+        ]
+      },
+      "layers": {
+        "Yd2lV": "c8G05/label__text",
+        "V1STL": "Ch62V/select-trigger-default__select-value",
+        "lsKbB": "Ch62V/select-trigger-default__chevron-down"
+      },
+      "note": "the registry's label over its field, the way its forms stack them"
+    },
+    "cCfrk": {
+      "name": "Combobox/Default",
+      "to": null,
+      "why": "a label over a field: the registry keeps the two apart (label, and the field's own component)"
+    },
+    "LgAeW": {
+      "name": "Combobox/Default",
+      "to": null,
+      "why": "a label over a field: the registry keeps the two apart (label, and the field's own component)"
+    },
+    "rxp3e": {
+      "name": "Input OTP Group/Filled",
+      "to": null,
+      "why": "a label over a field: the registry keeps the two apart (label, and the field's own component)"
+    },
+    "CrS3L": {
+      "name": "Textarea Group/Filled",
+      "compose": {
+        "type": "frame",
+        "layout": "vertical",
+        "gap": 8,
+        "width": 320,
+        "children": [
+          {
+            "type": "ref",
+            "id": "uAcGD",
+            "ref": "label",
+            "descendants": {
+              "label__text": {
+                "content": "Label"
+              }
+            }
+          },
+          {
+            "type": "ref",
+            "id": "pzw5I",
+            "ref": "textarea",
+            "width": "fill_container",
+            "descendants": {
+              "textarea__value": {
+                "fill": "$--foreground"
+              }
+            }
+          }
+        ]
+      },
+      "layers": {
+        "a78kl": "uAcGD/label__text",
+        "S4qWY": "pzw5I/textarea__value"
+      },
+      "note": "the registry's label over its field, the way its forms stack them"
+    },
+    "oVUJY": {
+      "name": "Modal/Left",
+      "to": null,
+      "why": "a card arranged as a dialog; the registry's dialog (dialog-open) has other layers"
+    },
+    "X6bmd": {
+      "name": "Modal/Center",
+      "to": null,
+      "why": "a card arranged as a dialog; the registry's dialog (dialog-open) has other layers"
+    },
+    "TfbzN": {
+      "name": "Modal/Icon",
+      "to": null,
+      "why": "a card arranged as a dialog; the registry's dialog (dialog-open) has other layers"
+    },
+    "tjjQe": {
+      "name": "Pagination Item/Active",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "vbQN4": {
+      "name": "Pagination Item/Default",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "MqebB": {
+      "name": "Pagination Item/Ellipsis",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "U5noB": {
+      "name": "Pagination",
+      "to": "pagination"
+    },
+    "PiMGI": {
+      "name": "Card Action",
+      "to": "card",
+      "layers": {
+        "CgJv7": "card__card-header",
+        "frWPV": "card__card-content",
+        "bvhSM": "card__card-footer"
+      },
+      "note": "the registry has one card: this arrangement of it is made with overrides"
+    },
+    "fpgbn": {
+      "name": "Card Plain",
+      "to": "card",
+      "layers": {
+        "CgJv7": "card__card-header",
+        "frWPV": "card__card-content",
+        "bvhSM": "card__card-footer"
+      },
+      "note": "the registry has one card: this arrangement of it is made with overrides"
+    },
+    "JENPq": {
+      "name": "Card Image",
+      "to": "card",
+      "layers": {
+        "CgJv7": "card__card-header",
+        "frWPV": "card__card-content",
+        "bvhSM": "card__card-footer"
+      },
+      "note": "the registry has one card: this arrangement of it is made with overrides"
+    },
+    "24cM4": {
+      "name": "Sidebar Section Title",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "qCCo8": {
+      "name": "Sidebar Item/Active",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "jBcUh": {
+      "name": "Sidebar Item/Default",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "KOEkG": {
+      "name": "Data Table Header",
+      "to": null,
+      "why": "a composition of Pencil's own (data table), not a registry component"
+    },
+    "RXiR9": {
+      "name": "Data Table Footer",
+      "to": null,
+      "why": "a composition of Pencil's own (data table), not a registry component"
+    },
+    "LoAux": {
+      "name": "Table Row",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "FulCp": {
+      "name": "Table Cell",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "w3NML": {
+      "name": "Table Column Header",
+      "to": null,
+      "why": "one part of a registry component that the library draws whole, not as a component of its own"
+    },
+    "bG7YL": {
+      "name": "Table",
+      "to": "table"
+    },
+    "shadcnDataTable": {
+      "name": "Data Table",
+      "to": null,
+      "why": "a composition of Pencil's own (data table), not a registry component"
+    }
+  }
+}

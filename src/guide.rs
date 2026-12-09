@@ -125,7 +125,7 @@ Types: `frame` (container, may have `children` and layout), `group`, `rectangle`
   - `{ "type": "gradient", "gradientType": "linear" | "radial", "rotation": 90, "colors": [{ "color": "#RRGGBB", "position": 0 }, { "color": "#RRGGBB", "position": 1 }] }`
   - `{ "type": "image", "url": "images/hero.png" }` - only urls returned by `generate_image` or already in the document. Never invent one.
   - a list of these, painted in order.
-- `stroke`: `stroke: "#E4E4E7"` with `strokeWidth` (a number, or `{ "top": 0, "right": 0, "bottom": 1, "left": 0 }` for one side), `strokeAlignment` `"inner" | "center" | "outer"`, `strokeLinejoin` `"miter" | "round" | "bevel"`, `strokeLinecap` `"butt" | "round" | "square"`. The older `{ "thickness": 1, "fill": "#E4E4E7", "align": "inside" }` still reads.
+- `stroke`: `stroke: "#E4E4E7"` with `strokeWidth` (a number, or `{ "top": 0, "right": 0, "bottom": 1, "left": 0 }` for one side; without a `strokeWidth` the stroke is 0 wide and draws nothing), `strokeAlignment` `"inner" | "center" | "outer"`, `strokeLinejoin` `"miter" | "round" | "bevel"`, `strokeLinecap` `"butt" | "round" | "square"`. The older `{ "thickness": 1, "fill": "#E4E4E7", "align": "inside" }` still reads.
 - `cornerRadius`: number or `[tl, tr, br, bl]`.
 - `effect`: `{ "type": "shadow", "shadowType": "outer" | "inner", "offset": { "x": 0, "y": 8 }, "blur": 24, "spread": 0, "color": "#0000001F" }` or a list. `{ "type": "blur", "radius": 8 }` and `{ "type": "background_blur", "radius": 12 }` are kept in the file for other tools, but Plume's canvas and exports don't draw blurs yet: use shadows and colours for the look.
 - `enabled: false` hides a layer (and, inside a fill or effect object, just that paint or effect).

@@ -57,6 +57,7 @@ impl Document {
     pub fn to_string_pretty(&self) -> String {
         let mut json = self.json.clone();
         json.insert("version".into(), json!(WRITE_VERSION));
+        crate::imports::as_written(&mut json);
         serde_json::to_string_pretty(&Value::Object(json)).unwrap_or_default()
     }
 
@@ -91,12 +92,36 @@ impl Document {
         self.json.get("variables").and_then(|v| v.as_object())
     }
 
+    /// The libraries this document imports that Plume ships (see [`crate::imports`]).
+    pub fn imports(&self) -> Vec<&'static crate::imports::Mounted> {
+        crate::imports::of(&self.json)
+    }
+
+    /// A variable by name: one of the document's own, or one of a library it imports
+    /// (`L:--border`).
+    pub fn variable(&self, name: &str) -> Option<&Value> {
+        if let Some(v) = self.variables().and_then(|m| m.get(name)) {
+            return Some(v);
+        }
+        let (alias, theirs) = name.split_once(':')?;
+        crate::imports::mounted(&self.json, alias)?.variables.get(theirs)
+    }
+
+    /// The theme axes with their values: the document's own, then those of the libraries it
+    /// imports (their variables change with them).
     pub fn themes(&self) -> Vec<(String, Vec<String>)> {
         let mut out = Vec::new();
         if let Some(Value::Object(t)) = self.json.get("themes") {
             for (k, v) in t {
                 let vals: Vec<String> = v.as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
                 out.push((k.clone(), vals));
+            }
+        }
+        for library in self.imports() {
+            for (axis, values) in &library.themes {
+                if !out.iter().any(|(a, _)| a == axis) {
+                    out.push((axis.clone(), values.clone()));
+                }
             }
         }
         out

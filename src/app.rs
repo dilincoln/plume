@@ -1171,7 +1171,12 @@ impl App {
 
     /// Follow the chosen theme; with System, follow the system's light/dark setting as it changes.
     pub fn follow_theme(&mut self, ctx: &egui::Context) {
+        // Test hook: PLUME_SHOT_MODE=light|dark decides it for a screenshot run, whatever the
+        // settings say.
+        let forced = self.screenshot_path.as_ref().and_then(|_| std::env::var("PLUME_SHOT_MODE").ok());
         let dark = match self.ai.settings.theme {
+            _ if forced.as_deref() == Some("light") => false,
+            _ if forced.as_deref() == Some("dark") => true,
             crate::ai::ThemeMode::Light => false,
             crate::ai::ThemeMode::Dark => true,
             crate::ai::ThemeMode::System => match ctx.system_theme() {
@@ -3167,6 +3172,37 @@ impl App {
                 };
                 eprintln!("PLUME_SHOT_VIEW: {text}");
             });
+        }
+        // Test hook: PLUME_SHOT_VIEWS=<folder> writes a view_nodes picture of every top-level
+        // component to <folder>/<id>.png (once the fonts are in), and the run waits for them.
+        // PLUME_SHOT_MODE=light|dark picks the interface's mode, and so the document's (see
+        // `follow_theme`).
+        if let Some(dir) = std::env::var_os("PLUME_SHOT_VIEWS") {
+            use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+            static ASKED: AtomicBool = AtomicBool::new(false);
+            static LEFT: AtomicUsize = AtomicUsize::new(0);
+            if self.frame_count >= 90 && !crate::fonts::busy() && !crate::icons::busy() && !ASKED.swap(true, Ordering::Relaxed) {
+                let ids: Vec<String> = self.doc.children().iter().filter(|n| n.get("reusable").and_then(|r| r.as_bool()) == Some(true)).map(|n| crate::doc::node_id(n).to_string()).collect();
+                LEFT.store(ids.len(), Ordering::Relaxed);
+                for id in ids {
+                    let (tx, rx) = std::sync::mpsc::channel();
+                    self.view_queue.push_back(ViewJob { ids: vec![id.clone()], jpeg: false, route: self.ai.route, reply: tx });
+                    let out = PathBuf::from(&dir).join(format!("{id}.png"));
+                    std::thread::spawn(move || {
+                        use base64::Engine;
+                        if let Ok(Ok(v)) = rx.recv_timeout(std::time::Duration::from_secs(600)) {
+                            let data = crate::tools::content_blocks(&v).and_then(|b| b.iter().find_map(|b| b.get("data").and_then(|d| d.as_str()).map(String::from))).unwrap_or_default();
+                            let _ = std::fs::write(&out, base64::engine::general_purpose::STANDARD.decode(data).unwrap_or_default());
+                        }
+                        LEFT.fetch_sub(1, Ordering::Relaxed);
+                    });
+                }
+            }
+            if !ASKED.load(Ordering::Relaxed) || LEFT.load(Ordering::Relaxed) > 0 {
+                ctx.send_viewport_cmd(egui::ViewportCommand::RequestPaintWhileHidden);
+                ctx.request_repaint();
+                return;
+            }
         }
         // Test hook: PLUME_SHOT_TITLECLICK=<n> picks what a click on the n-th frame title selects.
         if let (Some(i), 60) = (std::env::var("PLUME_SHOT_TITLECLICK").ok().and_then(|v| v.parse::<usize>().ok()), self.frame_count) {

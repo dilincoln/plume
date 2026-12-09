@@ -16,6 +16,10 @@ web-time = "1.1"
 # The desktop app.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 eframe = "0.37"
+oxc_allocator = "0.161"
+oxc_ast = { version = "0.161", features = ["serialize"] }
+oxc_parser = "0.161"
+oxc_span = "0.161"
 ureq = { version = "3", features = ["json"] }
 
 # The browser client (see build-web.sh): the same app, drawn with WebGL, that gets its

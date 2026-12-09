@@ -18,6 +18,7 @@ mod export;
 mod files;
 mod fonts;
 mod icons;
+mod imports;
 mod inspect;
 mod fontui;
 mod geom;
@@ -28,6 +29,8 @@ mod mcp;
 mod backend;
 #[cfg(not(target_arch = "wasm32"))]
 mod mirror;
+#[cfg(not(target_arch = "wasm32"))]
+mod registry;
 mod model;
 mod panels;
 mod prompt_ui;
@@ -86,8 +89,13 @@ fn main() -> eframe::Result<()> {
                 mcp::run_stdio_server(&rest);
                 return Ok(());
             }
+            "--library" => {
+                // Builds a component library from a registry; no window.
+                let rest: Vec<String> = args.by_ref().collect();
+                std::process::exit(registry::cli(&rest));
+            }
             "-h" | "--help" => {
-                println!("plume [design.plm] [--screenshot out.png] [--select <layer name>[,<layer name>...]]\nplume --mcp [--app NAME] [--agent NAME] [--disable_save_tool] [--enable_spawn_agents]\n               serve Plume's design tools over MCP (stdio) to Claude Code and other agents");
+                println!("plume [design.plm] [--screenshot out.png] [--select <layer name>[,<layer name>...]]\nplume --mcp [--app NAME] [--agent NAME] [--disable_save_tool] [--enable_spawn_agents]\n               serve Plume's design tools over MCP (stdio) to Claude Code and other agents\n{}", registry::USAGE);
                 return Ok(());
             }
             other => file = Some(PathBuf::from(other)),

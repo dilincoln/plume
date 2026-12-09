@@ -58,7 +58,7 @@ pub fn resolve(doc: &Document, theme: &HashMap<String, String>, v: &Value) -> Va
     let mut cur = v.clone();
     for _ in 0..8 {
         let Some(name) = bound(Some(&cur)).map(String::from) else { return cur };
-        let Some(var) = doc.variables().and_then(|m| m.get(&name)) else { return Value::Null };
+        let Some(var) = doc.variable(&name) else { return Value::Null };
         cur = match var.get("value").cloned().unwrap_or(Value::Null) {
             Value::Array(entries) => crate::model::pick_theme_value(&entries, theme),
             other => other,
@@ -73,20 +73,22 @@ pub fn num(doc: &Document, theme: &HashMap<String, String>, v: Option<&Value>) -
 }
 
 pub fn kind_of<'a>(doc: &'a Document, name: &str) -> Option<&'a str> {
-    doc.variables().and_then(|m| m.get(name)).and_then(|v| v.get("type")).and_then(|t| t.as_str())
+    doc.variable(name).and_then(|v| v.get("type")).and_then(|t| t.as_str())
 }
 
 /// Every variable of each type with its value under `theme`, sorted by name.
 pub fn choices(doc: &Document, theme: &HashMap<String, String>) -> HashMap<&'static str, Vec<(String, Value)>> {
     let bc = BuildCtx::new(doc);
     let mut out: HashMap<&'static str, Vec<(String, Value)>> = KINDS.iter().map(|k| (*k, vec![])).collect();
-    if let Some(vars) = doc.variables() {
-        for (name, var) in vars {
-            let kind = var.get("type").and_then(|t| t.as_str()).unwrap_or("string");
-            let Some(k) = KINDS.iter().find(|k| **k == kind) else { continue };
-            let resolved = bc.resolve(&Value::String(format!("${name}")), theme);
-            out.get_mut(k).expect("every kind").push((name.clone(), resolved));
-        }
+    // The document's own, then those of the libraries it imports, by the names it binds them
+    // with (`L:--border`).
+    let own = doc.variables().into_iter().flatten().map(|(name, var)| (name.clone(), var));
+    let imported = doc.imports().into_iter().flat_map(|l| l.variables.iter().map(move |(name, var)| (format!("{}:{name}", l.alias), var)));
+    for (name, var) in own.chain(imported) {
+        let kind = var.get("type").and_then(|t| t.as_str()).unwrap_or("string");
+        let Some(k) = KINDS.iter().find(|k| **k == kind) else { continue };
+        let resolved = bc.resolve(&Value::String(format!("${name}")), theme);
+        out.get_mut(k).expect("every kind").push((name, resolved));
     }
     for list in out.values_mut() {
         list.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));

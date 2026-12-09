@@ -1,0 +1,548 @@
+{
+  "about": "Pencil's ids for the layers of its library pencil:shadcn.lib.pen, and the ids the same layers have in Plume's copy of it (pencil-shadcn), which is that library with nothing but the ids changed. `components` gives each of their components its name and ours (a name is ours where Pencil left the component unnamed); `layers` gives every other layer, whichever component it is in (an instance of a variant overrides the layers of the component the variant is made from). Written by `plume --library --translate`; an id here is never given to another layer once a document may hold it.",
+  "from": "pencil:shadcn.lib.pen",
+  "to": "pencil-shadcn",
+  "components": {
+    "PV1ln": {
+      "name": "Sidebar",
+      "to": "sidebar"
+    },
+    "e8v1X": {
+      "name": "Button/Secondary",
+      "to": "button-secondary"
+    },
+    "gou6u": {
+      "name": "Button/Large/Secondary",
+      "to": "button-large-secondary"
+    },
+    "YKnjc": {
+      "name": "Button/Destructive",
+      "to": "button-destructive"
+    },
+    "xPENL": {
+      "name": "Button/Large/Destructive",
+      "to": "button-large-destructive"
+    },
+    "C10zH": {
+      "name": "Button/Outline",
+      "to": "button-outline"
+    },
+    "ghKmL": {
+      "name": "Button/Large/Outline",
+      "to": "button-large-outline"
+    },
+    "3f2VW": {
+      "name": "Button/Ghost",
+      "to": "button-ghost"
+    },
+    "l7zpS": {
+      "name": "Button/Large/Ghost",
+      "to": "button-large-ghost"
+    },
+    "VSnC2": {
+      "name": "Button/Default",
+      "to": "button-default"
+    },
+    "C3KOZ": {
+      "name": "Button/Large/Default",
+      "to": "button-large-default"
+    },
+    "DpPVg": {
+      "name": "Avatar/Text",
+      "to": "avatar-text"
+    },
+    "UjXug": {
+      "name": "Badge/Default",
+      "to": "badge-default"
+    },
+    "pfIN1": {
+      "name": "Accordion/Open",
+      "to": "accordion-open"
+    },
+    "QyzNg": {
+      "name": "Alert/Default",
+      "to": "alert-default"
+    },
+    "BjRan": {
+      "name": "Textarea Group/Default",
+      "to": "textarea-group-default"
+    },
+    "02npo": {
+      "name": "Input OTP Group/Default",
+      "to": "input-otp-group-default"
+    },
+    "w5c1O": {
+      "name": "Select Group/Default",
+      "to": "select-group-default"
+    },
+    "1415a": {
+      "name": "Input Group/Default",
+      "to": "input-group-default"
+    },
+    "lxrnE": {
+      "name": "Tooltip",
+      "to": "tooltip"
+    },
+    "c8fiq": {
+      "name": "Switch/Checked",
+      "to": "switch-checked"
+    },
+    "LbK20": {
+      "name": "Radio/Selected",
+      "to": "radio-selected"
+    },
+    "hahxH": {
+      "name": "Progress",
+      "to": "progress"
+    },
+    "ctKFD": {
+      "name": "Breadcrumb Item/Ellipsis",
+      "to": "breadcrumb-item-ellipsis"
+    },
+    "FBqua": {
+      "name": "Breadcrumb Item/Current",
+      "to": "breadcrumb-item-current"
+    },
+    "spbsy": {
+      "name": "Accordion/Closed",
+      "to": "accordion-closed"
+    },
+    "K53jF": {
+      "name": "Alert/Destructive",
+      "to": "alert-destructive"
+    },
+    "HWTb9": {
+      "name": "Avatar/Image",
+      "to": "avatar-image"
+    },
+    "WuUMk": {
+      "name": "Badge/Secondary",
+      "to": "badge-secondary"
+    },
+    "YvyLD": {
+      "name": "Badge/Destructive",
+      "to": "badge-destructive"
+    },
+    "3IiAS": {
+      "name": "Badge/Outline",
+      "to": "badge-outline"
+    },
+    "KUk4t": {
+      "name": "Breadcrumb Item/Default",
+      "to": "breadcrumb-item-default"
+    },
+    "3s95S": {
+      "name": "Breadcrumb Item/Separator",
+      "to": "breadcrumb-item-separator"
+    },
+    "ZIV1t": {
+      "name": "Icon Button/Large/Default",
+      "to": "icon-button-large-default"
+    },
+    "AWqtD": {
+      "name": "Icon Button/Large/Secondary",
+      "to": "icon-button-large-secondary"
+    },
+    "ilXCy": {
+      "name": "Icon Button/Large/Destructive",
+      "to": "icon-button-large-destructive"
+    },
+    "EXRaV": {
+      "name": "Icon Button/Large/Outline",
+      "to": "icon-button-large-outline"
+    },
+    "WReIy": {
+      "name": "Icon Button/Large/Ghost",
+      "to": "icon-button-large-ghost"
+    },
+    "urnwK": {
+      "name": "Icon Button/Default",
+      "to": "icon-button-default"
+    },
+    "PbuYK": {
+      "name": "Icon Button/Secondary",
+      "to": "icon-button-secondary"
+    },
+    "EsgLk": {
+      "name": "Icon Button/Destructive",
+      "to": "icon-button-destructive"
+    },
+    "hXOUF": {
+      "name": "Icon Button/Outline",
+      "to": "icon-button-outline"
+    },
+    "Sx6Z0": {
+      "name": "Icon Button/Ghost",
+      "to": "icon-button-ghost"
+    },
+    "pcGlv": {
+      "name": "Card",
+      "to": "card"
+    },
+    "coMmv": {
+      "name": "Tab Item/Active",
+      "to": "tab-item-active"
+    },
+    "QY0Ka": {
+      "name": "Tab Item/Inactive",
+      "to": "tab-item-inactive"
+    },
+    "PbofX": {
+      "name": "Tabs",
+      "to": "tabs"
+    },
+    "OtykB": {
+      "name": "Dialog",
+      "to": "dialog"
+    },
+    "cTN8T": {
+      "name": "Dropdown",
+      "to": "dropdown"
+    },
+    "D24KC": {
+      "name": "List Divider",
+      "to": "list-divider"
+    },
+    "j3KBf": {
+      "name": "List Title",
+      "to": "list-title"
+    },
+    "2JGXl": {
+      "name": "List Item/Checked",
+      "to": "list-item-checked"
+    },
+    "qamCY": {
+      "name": "List Item/Unchecked",
+      "to": "list-item-unchecked"
+    },
+    "I9z29": {
+      "name": "List Search Box/Filled",
+      "to": "list-search-box-filled"
+    },
+    "O0rdg": {
+      "name": "List Search Box/Default",
+      "to": "list-search-box-default"
+    },
+    "D9Y8K": {
+      "name": "Radio/Unselected",
+      "to": "radio-unselected"
+    },
+    "fcMl6": {
+      "name": "Switch/Unchecked",
+      "to": "switch-unchecked"
+    },
+    "ovuDP": {
+      "name": "Checkbox/Checked",
+      "to": "checkbox-checked"
+    },
+    "J7Uph": {
+      "name": "Checkbox/Unchecked",
+      "to": "checkbox-unchecked"
+    },
+    "uHFal": {
+      "name": "Input Group/Filled",
+      "to": "input-group-filled"
+    },
+    "fEUdI": {
+      "name": "Input/Default",
+      "to": "input-default"
+    },
+    "AfQIN": {
+      "name": "Input/Filled",
+      "to": "input-filled"
+    },
+    "A4VOm": {
+      "name": "Select Group/Filled",
+      "to": "select-group-filled"
+    },
+    "cCfrk": {
+      "name": "Combobox/Default",
+      "to": "combobox-default"
+    },
+    "LgAeW": {
+      "name": "Combobox/Filled",
+      "to": "combobox-filled"
+    },
+    "rxp3e": {
+      "name": "Input OTP Group/Filled",
+      "to": "input-otp-group-filled"
+    },
+    "CrS3L": {
+      "name": "Textarea Group/Filled",
+      "to": "textarea-group-filled"
+    },
+    "oVUJY": {
+      "name": "Modal/Left",
+      "to": "modal-left"
+    },
+    "X6bmd": {
+      "name": "Modal/Center",
+      "to": "modal-center"
+    },
+    "TfbzN": {
+      "name": "Modal/Icon",
+      "to": "modal-icon"
+    },
+    "tjjQe": {
+      "name": "Pagination Item/Active",
+      "to": "pagination-item-active"
+    },
+    "vbQN4": {
+      "name": "Pagination Item/Default",
+      "to": "pagination-item-default"
+    },
+    "MqebB": {
+      "name": "Pagination Item/Ellipsis",
+      "to": "pagination-item-ellipsis"
+    },
+    "U5noB": {
+      "name": "Pagination",
+      "to": "pagination"
+    },
+    "PiMGI": {
+      "name": "Card Action",
+      "to": "card-action"
+    },
+    "fpgbn": {
+      "name": "Card Plain",
+      "to": "card-plain"
+    },
+    "JENPq": {
+      "name": "Card Image",
+      "to": "card-image"
+    },
+    "24cM4": {
+      "name": "Sidebar Section Title",
+      "to": "sidebar-section-title"
+    },
+    "qCCo8": {
+      "name": "Sidebar Item/Active",
+      "to": "sidebar-item-active"
+    },
+    "jBcUh": {
+      "name": "Sidebar Item/Default",
+      "to": "sidebar-item-default"
+    },
+    "KOEkG": {
+      "name": "Data Table Header",
+      "to": "data-table-header"
+    },
+    "RXiR9": {
+      "name": "Data Table Footer",
+      "to": "data-table-footer"
+    },
+    "LoAux": {
+      "name": "Table Row",
+      "to": "table-row"
+    },
+    "FulCp": {
+      "name": "Table Cell",
+      "to": "table-cell"
+    },
+    "w3NML": {
+      "name": "Table Column Header",
+      "to": "table-column-header"
+    },
+    "bG7YL": {
+      "name": "Table",
+      "to": "table"
+    },
+    "shadcnDataTable": {
+      "name": "Data Table",
+      "to": "data-table"
+    }
+  },
+  "layers": {
+    "hqut2": "accordion-closed__chevron-down",
+    "nLyMb": "accordion-closed__vector",
+    "h6oCR": "accordion-open__accordion-content",
+    "IaDRg": "accordion-open__accordion-contnet",
+    "ekbu5": "accordion-open__accordion-trigger",
+    "CPImI": "accordion-open__accordion-trigger-2",
+    "9eSLt": "accordion-open__chevron-up",
+    "oLEMk": "accordion-open__vector",
+    "W4UBy": "alert-default__alert-description",
+    "nbvca": "alert-default__alert-title",
+    "LuqyG": "alert-default__icon-container",
+    "LGayV": "alert-default__info-circle",
+    "Q1t8n": "alert-default__text-container",
+    "DeaWZ": "alert-default__vector",
+    "X45fI": "alert-default__vector-2",
+    "WjioW": "alert-default__vector-3",
+    "wVlpW": "avatar-text__avatar-title",
+    "zHpCv": "badge-default__badge",
+    "Xm9Ew": "breadcrumb-item-current__breadcrumb-item",
+    "gkO2x": "breadcrumb-item-ellipsis__icon-dots",
+    "nIomk": "breadcrumb-item-ellipsis__vector",
+    "O79Qg": "breadcrumb-item-ellipsis__vector-2",
+    "KGOVF": "breadcrumb-item-ellipsis__vector-3",
+    "6YgZ8": "breadcrumb-item-separator__icon-chevron-right",
+    "9zLXv": "breadcrumb-item-separator__vector",
+    "8tnXG": "button-default__button",
+    "8jVfJ": "button-default__plus",
+    "WNalu": "button-default__plus-2",
+    "NDadS": "button-destructive__button",
+    "PqjlB": "button-destructive__plus",
+    "RDx8O": "button-destructive__plus-2",
+    "UZfKV": "button-ghost__button",
+    "AeXMI": "button-ghost__plus",
+    "HWNdN": "button-ghost__plus-2",
+    "NEMHS": "button-large-default__button",
+    "RO4Ll": "button-large-default__leading-icon",
+    "UiOOr": "button-large-default__plus",
+    "HazGS": "button-large-destructive__button",
+    "4wJMf": "button-large-destructive__leading-icon",
+    "2PVXA": "button-large-destructive__plus",
+    "ujxmL": "button-large-ghost__button",
+    "h6Jgb": "button-large-ghost__leading-icon",
+    "JjWof": "button-large-ghost__plus",
+    "ydXf3": "button-large-outline__button",
+    "vLff5": "button-large-outline__leading-icon",
+    "JvOHX": "button-large-outline__plus",
+    "g9Wxn": "button-large-secondary__button",
+    "AOTZ7": "button-large-secondary__leading-icon",
+    "kFgRh": "button-large-secondary__plus",
+    "poRwU": "button-outline__button",
+    "l8v2I": "button-outline__plus",
+    "HDFDp": "button-outline__plus-2",
+    "Tr3Fv": "button-secondary__button",
+    "soROh": "button-secondary__plus",
+    "SlKX1": "button-secondary__plus-2",
+    "C8MFo": "card-action__button-outline",
+    "02zLC": "card-action__text",
+    "vSU0z": "card-action__title",
+    "Jt3oM": "card-image__badge-default",
+    "FNWmv": "card-image__button-outline",
+    "Jbgz8": "card-image__image-placeholder",
+    "FFlaK": "card-image__title",
+    "4MqKz": "card-image__title-2",
+    "58bG0": "card-plain__badge-default",
+    "ip4M9": "card-plain__number",
+    "XRwAR": "card-plain__title",
+    "bvhSM": "card__card-actions",
+    "frWPV": "card__card-content",
+    "CgJv7": "card__card-header",
+    "5n2yq": "checkbox-checked__check",
+    "kfU2y": "checkbox-checked__checkbox",
+    "dszbm": "checkbox-checked__label-text",
+    "15v9d": "checkbox-checked__label-text-2",
+    "zNxvQ": "combobox-default__chevrons-up-down",
+    "dkouC": "combobox-default__label-text",
+    "mNzWI": "combobox-default__label-text-2",
+    "bj34E": "combobox-default__select-option",
+    "SS77i": "combobox-default__select-trigger",
+    "9PRbJ": "data-table-footer__0-of-5-row-s-selected",
+    "SMRMo": "data-table-footer__pagination",
+    "slEdc": "data-table-header__button-large-outline",
+    "Nzncf": "data-table-header__input-default",
+    "sdtBtn1": "data-table__button-large-outline",
+    "sdtContent1": "data-table__data-table-content",
+    "sdtFooterRef1": "data-table__data-table-footer",
+    "sdtHeader1": "data-table__data-table-header",
+    "sdtInputField1": "data-table__input",
+    "sdtInput1": "data-table__input-default",
+    "sdtInputVal1": "data-table__input-value",
+    "sdtLabel1": "data-table__label-text",
+    "sdtLabelTxt1": "data-table__label-text-2",
+    "NtF0f": "dialog__button-default",
+    "RCXBi": "dialog__button-outline",
+    "jBiwY": "dialog__dialog-description",
+    "CuAfb": "dialog__dialog-title",
+    "i0Z3E": "input-group-default__input",
+    "SDRKn": "input-group-default__input-value",
+    "QRy7x": "input-group-default__label-text",
+    "BX0XX": "input-group-default__label-text-2",
+    "vIMKE": "input-otp-group-default__0",
+    "qM9xF": "input-otp-group-default__0-2",
+    "dL6MK": "input-otp-group-default__0-3",
+    "Hlbwf": "input-otp-group-default__0-4",
+    "MBOXD": "input-otp-group-default__0-5",
+    "iEjWl": "input-otp-group-default__0-6",
+    "0TODM": "input-otp-group-default__input-otp",
+    "gUH1w": "input-otp-group-default__input-otp-2",
+    "m9owt": "input-otp-group-default__input-otp-3",
+    "6lyN0": "input-otp-group-default__input-otp-4",
+    "CLUSe": "input-otp-group-default__input-otp-5",
+    "6gzzE": "input-otp-group-default__input-otp-6",
+    "nGQJv": "input-otp-group-default__input-otp-container",
+    "lRQJN": "input-otp-group-default__input-otp-divider",
+    "Dnb63": "input-otp-group-default__label-text",
+    "3RstF": "input-otp-group-default__label-text-2",
+    "wgSK2": "input-otp-group-default__text",
+    "O4ze0": "list-divider__line",
+    "A1EhN": "list-item-checked__a",
+    "RTXW4": "list-item-checked__check",
+    "xon77": "list-item-checked__chevron-right",
+    "kxJ89": "list-item-checked__item-content-left",
+    "22sgp": "list-item-checked__item-content-right",
+    "R8Ps1": "list-item-checked__label",
+    "Jj249": "list-item-checked__leading-icon",
+    "MW4DH": "list-item-checked__trailing-icon",
+    "9e0Mf": "list-search-box-filled__clear-icon",
+    "tAA5L": "list-search-box-filled__label",
+    "Ek0LE": "list-search-box-filled__search",
+    "emAje": "list-search-box-filled__search-icon",
+    "GOFWO": "list-search-box-filled__x",
+    "tSAtI": "list-title__label",
+    "vbPtf": "modal-icon__icon-wrapper",
+    "C6XmO": "modal-icon__triangle-alert",
+    "L6Ngo": "modal-left__button-large-default",
+    "T9BdN": "modal-left__button-large-outline",
+    "bVY1H": "modal-left__modal-subtitle",
+    "EOpIo": "modal-left__modal-title",
+    "JP14e": "pagination-item-active__1",
+    "ESsKY": "pagination-item-ellipsis__ellipsis",
+    "dL111": "pagination__button-large-ghost",
+    "mQBD7": "pagination__button-large-ghost-2",
+    "VBg6X": "pagination__page-numbers-slot",
+    "PTbNh": "progress__progress",
+    "A16Ri": "radio-selected__circle",
+    "GPiWl": "radio-selected__label-text",
+    "9ebgg": "radio-selected__radio",
+    "lsKbB": "select-group-default__chevron-down",
+    "c8G05": "select-group-default__label-text",
+    "Yd2lV": "select-group-default__label-text-2",
+    "V1STL": "select-group-default__select-option",
+    "Ch62V": "select-group-default__select-trigger",
+    "MzSDs": "shadcn-design-system-components",
+    "WdXPr": "shadcn-design-system-components__tab-item-active",
+    "n1AXl": "shadcn-design-system-components__tab-item-inactive",
+    "lGHqQ": "shadcn-design-system-components__tab-item-inactive-2",
+    "3YaMP": "shadcn-design-system-components__tab-item-inactive-3",
+    "omDwd": "shadcn-design-system-components__tabs",
+    "VHWXO": "sidebar-item-active__chevron-right",
+    "r6B2W": "sidebar-item-active__circle",
+    "SxIMP": "sidebar-item-active__item-content-left",
+    "ttBco": "sidebar-item-active__item-content-right",
+    "0Ru22": "sidebar-item-active__label",
+    "nmQwi": "sidebar-item-active__leading-icon",
+    "eSZOD": "sidebar-item-active__trailing-icon",
+    "pWGDv": "sidebar-section-title__label",
+    "sODDz": "sidebar__avatar-image",
+    "1B158": "sidebar__brand",
+    "M0szX": "sidebar__brand-2",
+    "u7yK2": "sidebar__brand-logo",
+    "3WFtr": "sidebar__brand-name",
+    "9KhLP": "sidebar__brand-name-2",
+    "DEU9D": "sidebar__chevrons-up-down",
+    "POlk8": "sidebar__chevrons-up-down-2",
+    "f9xLx": "sidebar__description",
+    "9biS6": "sidebar__email",
+    "nIojH": "sidebar__hexagon",
+    "xFmFv": "sidebar__name",
+    "gJPjN": "sidebar__name-2",
+    "47U5w": "sidebar__sidebar-content",
+    "q9yup": "sidebar__sidebar-footer",
+    "6xhgh": "sidebar__sidebar-header",
+    "AgS9m": "switch-checked__switch",
+    "HsFun": "switch-checked__switch-label",
+    "Fin40": "switch-checked__thumb",
+    "qYQHc": "tab-item-active__label-selected",
+    "RFS3h": "table-column-header__label",
+    "S4qWY": "textarea-group-default__input-value",
+    "uAcGD": "textarea-group-default__label-text",
+    "a78kl": "textarea-group-default__label-text-2",
+    "pzw5I": "textarea-group-default__textarea",
+    "0QjQO": "tooltip__tooltip-text"
+  }
+}

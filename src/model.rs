@@ -266,6 +266,8 @@ pub struct BuildCtx<'a> {
     pub counter: usize,
     /// The path id of the instance being built (None outside instances).
     pub prefix: Option<String>,
+    /// The libraries the document imports.
+    pub imports: Vec<&'static crate::imports::Mounted>,
 }
 
 impl<'a> BuildCtx<'a> {
@@ -283,7 +285,20 @@ impl<'a> BuildCtx<'a> {
             }
         }
         collect(doc.children(), &mut reusable);
-        BuildCtx { doc, reusable, counter: 0, prefix: None }
+        // A library's layers go by the name the document imports it under (`L:button-default`),
+        // and by the ids its maker gave them, which is what a document of theirs holds.
+        let imports = doc.imports();
+        for library in &imports {
+            let mut own = HashMap::new();
+            collect(&library.nodes, &mut own);
+            for (their, ours) in library.names() {
+                if let Some(n) = own.get(ours) {
+                    reusable.insert(format!("{}:{their}", library.alias), *n);
+                }
+            }
+            reusable.extend(own.into_iter().map(|(id, n)| (format!("{}:{id}", library.alias), n)));
+        }
+        BuildCtx { doc, reusable, counter: 0, prefix: None, imports }
     }
 
     /// Resolve `$variable` references (recursively) under the current theme.
@@ -292,8 +307,7 @@ impl<'a> BuildCtx<'a> {
         for _ in 0..8 {
             let Some(s) = cur.as_str() else { return cur };
             let Some(name) = s.strip_prefix('$') else { return cur };
-            let Some(vars) = self.doc.variables() else { return Value::Null };
-            let Some(var) = vars.get(name).or_else(|| vars.get(s)) else { return Value::Null };
+            let Some(var) = self.doc.variable(name).or_else(|| self.doc.variable(s)) else { return Value::Null };
             let val = var.get("value").cloned().unwrap_or(Value::Null);
             cur = match val {
                 Value::Array(entries) => pick_theme_value(&entries, theme),
@@ -507,10 +521,11 @@ impl BuildCtx<'_> {
         } else {
             (Some(sv.clone()), obj.get("strokeWidth").cloned(), obj.get("strokeAlignment").and_then(|a| a.as_str()).map(String::from))
         };
-        let color = match &paint_v {
-            Some(p) => self.paints(Some(p), theme).first().map(|p| p.representative())?,
-            None => Color32::from_gray(0),
-        };
+        // A stroke draws only with both a paint and a width, as in Pencil, which leaves out the
+        // one a layer does not have: `{"align": "inside", "thickness": 1}` on a layer with no
+        // stroke, and a colour with no `strokeWidth` on the last row of a list, whose divider
+        // is 0 wide.
+        let color = self.paints(Some(paint_v.as_ref()?), theme).first().map(|p| p.representative())?;
         let widths = match width_v.as_ref().map(|w| self.resolve(w, theme)) {
             Some(Value::Object(o)) => {
                 let g = |k: &str| o.get(k).map(|v| self.resolve(v, theme)).and_then(|v| num(&v)).unwrap_or(0.0);
@@ -520,7 +535,7 @@ impl BuildCtx<'_> {
                 let w = num(&v).unwrap_or(1.0);
                 [w; 4]
             }
-            None => [1.0; 4],
+            None => return None,
         };
         if widths.iter().all(|w| *w <= 0.0) {
             return None;
@@ -587,8 +602,18 @@ impl BuildCtx<'_> {
             }
         }
         if let Some(Value::Object(desc)) = obj.get("descendants") {
+            // A document names the layers of a library it imports by the ids the library's
+            // maker gave them.
+            let library = target.split_once(':').and_then(|(alias, _)| self.imports.iter().find(|m| m.alias == alias));
             for (path, ov) in desc {
-                apply_descendant(&mut base, path, ov);
+                let path = library.map(|l| l.path(path)).unwrap_or_else(|| path.clone());
+                if get_str(&base, "type") == Some("ref") {
+                    // The component is a variant, itself an instance of another: what this
+                    // instance overrides goes on top of what the variant does.
+                    override_in_instance(&mut base, &path, ov);
+                } else {
+                    apply_descendant(&mut base, &path, ov);
+                }
             }
         }
         Some(base)
@@ -693,7 +718,15 @@ impl BuildCtx<'_> {
 
         let mut fills = self.paints(obj.get("fill"), &theme);
         let text = if kind == Kind::Text || kind == Kind::Note {
-            let content = obj.get("content").map(|c| self.resolve(c, &theme)).and_then(|c| c.as_str().map(String::from)).unwrap_or_default();
+            // Text that starts with `$` but names no variable is just text: a price like "$250.00".
+            let content = obj
+                .get("content")
+                .map(|c| match self.resolve(c, &theme) {
+                    Value::Null => c.clone(),
+                    v => v,
+                })
+                .and_then(|c| c.as_str().map(String::from))
+                .unwrap_or_default();
             let growth = match obj.get("textGrowth").and_then(|g| g.as_str()) {
                 Some("fixed-width") => Growth::FixedWidth,
                 Some("fixed-width-height") => Growth::FixedWidthHeight,
@@ -980,6 +1013,24 @@ fn number_bindings(obj: &Map<String, Value>, out: &mut Vec<(String, String)>) {
 /// the first names a layer anywhere inside the component, and each `/` steps into an instance
 /// there (`glyph/key`: the layer `key` inside the instance `glyph`), where the rest of the path
 /// is handed to that instance's own `descendants`, on top of what it already overrides.
+/// Adds an override to the ones an instance already carries: over the same layer, the new
+/// properties win, and a whole new layer (one with a `type`) takes the old one's place.
+fn override_in_instance(instance: &mut Value, path: &str, ov: &Value) {
+    let Some(t) = instance.as_object_mut() else { return };
+    let desc = t.entry("descendants").or_insert_with(|| Value::Object(Map::new()));
+    let Some(desc) = desc.as_object_mut() else { return };
+    match (desc.get_mut(path), ov.as_object()) {
+        (Some(Value::Object(old)), Some(new)) if !new.contains_key("type") => {
+            for (k, v) in new {
+                old.insert(k.clone(), v.clone());
+            }
+        }
+        _ => {
+            desc.insert(path.to_string(), ov.clone());
+        }
+    }
+}
+
 fn apply_descendant(base: &mut Value, path: &str, ov: &Value) {
     fn find<'v>(n: &'v mut Value, id: &str) -> Option<&'v mut Value> {
         let kids = n.get_mut("children")?.as_array_mut()?;
@@ -999,19 +1050,7 @@ fn apply_descendant(base: &mut Value, path: &str, ov: &Value) {
             apply_descendant(target, rest, ov);
             return;
         }
-        let Some(t) = target.as_object_mut() else { return };
-        let desc = t.entry("descendants").or_insert_with(|| Value::Object(Map::new()));
-        let Some(desc) = desc.as_object_mut() else { return };
-        match (desc.get_mut(rest), ov.as_object()) {
-            (Some(Value::Object(old)), Some(new)) if !new.contains_key("type") => {
-                for (k, v) in new {
-                    old.insert(k.clone(), v.clone());
-                }
-            }
-            _ => {
-                desc.insert(rest.to_string(), ov.clone());
-            }
-        }
+        override_in_instance(target, rest, ov);
         return;
     }
     let Some(ov) = ov.as_object() else { return };
