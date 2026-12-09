@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Build Plume, install it for the current Linux user, refresh its shortcuts, then build the
-# Windows exe, portable zip and installer.
+# Build Plume, install it for the current Linux user, refresh its entry in the applications
+# menu (it puts nothing on the desktop), then build the Windows exe, portable zip and installer.
 #
 #   ./build-and-install.sh              Linux build + install, then Windows build
 #   ./build-and-install.sh --linux      Linux only
@@ -48,7 +48,6 @@ if (( do_linux )); then
   BIN_DIR="$HOME/.local/bin"
   APPS_DIR="$HOME/.local/share/applications"
   ICON_DIR="$HOME/.local/share/icons/hicolor/scalable/apps"
-  DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
 
   step "Linux: cargo build --release (v$VERSION)"
   cargo build --release
@@ -57,7 +56,7 @@ if (( do_linux )); then
   install -Dm755 target/release/plume "$BIN_DIR/plume"
   install -Dm644 packaging/plume.svg "$ICON_DIR/plume.svg"
 
-  step "Linux: writing shortcuts"
+  step "Linux: writing the menu entry"
   entry="[Desktop Entry]
 Type=Application
 Name=Plume
@@ -69,12 +68,7 @@ Categories=Graphics;
 StartupWMClass=Plume"
   mkdir -p "$APPS_DIR"
   printf '%s\n' "$entry" > "$APPS_DIR/plume.desktop"
-  echo "  menu:    $APPS_DIR/plume.desktop"
-  if [[ -d "$DESKTOP_DIR" ]]; then
-    printf '%s\n' "$entry" > "$DESKTOP_DIR/plume.desktop"
-    chmod +x "$DESKTOP_DIR/plume.desktop"
-    echo "  desktop: $DESKTOP_DIR/plume.desktop"
-  fi
+  echo "  menu: $APPS_DIR/plume.desktop"
   command -v update-desktop-database >/dev/null && update-desktop-database "$APPS_DIR" 2>/dev/null || true
   command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true
 
@@ -116,7 +110,7 @@ EOF
   else
     # Compiling with ISCC installs nothing, so it leaves your desktop and menu alone.
     # Never run the generated setup.exe in this prefix: wine links the prefix's Desktop to
-    # your real one and would overwrite the Linux shortcut written above.
+    # your real one, and the setup would put a shortcut on it.
     # wine is chatty on both streams; keep its output in a log and show it only on failure.
     log="dist/iscc.log"
     if WINEPREFIX="$INNO_WINEPREFIX" WINEDEBUG=-all \
