@@ -242,6 +242,10 @@ there isn't one.
 | GPT | The OpenAI Responses API with your key |
 | Images | Google's Gemini API or OpenAI Image, with the matching key. Or choose "Placeholders only" and bring your own pictures |
 
+Plume asks your Claude Code or the Anthropic API which Claude models you can use,
+so new ones appear in the model picker without updating Plume. Without an answer
+it shows the ones it was built with.
+
 Connect them in **Settings › Providers**, or set `ANTHROPIC_API_KEY`,
 `OPENAI_API_KEY` and `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) in the environment.
 Keys typed in Settings are saved in an owner-only file in Plume's config folder.
@@ -418,7 +422,7 @@ browser.
 | Editor | `app.rs` (state, canvas, frame loop), `actions.rs`, `shortcuts.rs`, `snap.rs`, `panels.rs`, `sidebar.rs`, `varpanel.rs`, `tabs.rs`, `files.rs`, `theme.rs` |
 | Fonts and icons | `fonts.rs`, `fontui.rs`, `icons.rs` |
 | Export | `export.rs` (HTML with CSS or Tailwind, SVG) |
-| AI | `ai.rs` (providers and agents), `chat.rs`, `prompt_ui.rs`, `tools.rs` (the tool set shared by chat and MCP), `inspect.rs`, `guide.rs`, `skills.rs`, `agentfx.rs` (what agents do, shown on the canvas) |
+| AI | `ai.rs` (providers and agents), `claude_models.rs` (which Claude models the picker offers), `chat.rs`, `prompt_ui.rs`, `tools.rs` (the tool set shared by chat and MCP), `inspect.rs`, `guide.rs`, `skills.rs`, `agentfx.rs` (what agents do, shown on the canvas) |
 | MCP | `mcp.rs` |
 | Browser | `mirror.rs` (window mirror and HTTP server), `backend.rs` and `client.rs` (the two ends of the WebAssembly client), `wire.rs`, `sync.rs` (edits as id-keyed diffs) |
 

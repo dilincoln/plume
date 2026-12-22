@@ -12,6 +12,7 @@ mod tabs;
 mod ai;
 mod app;
 mod chat;
+mod claude_models;
 mod client;
 mod doc;
 mod export;

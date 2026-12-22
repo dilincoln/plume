@@ -495,6 +495,7 @@ impl App {
             "notice": [notice.0, notice.1],
             "settings": self.ai.settings.choices(),
             "has": has.json(),
+            "claude_models": self.ai.claude_models.json(),
             "skills": skills,
         });
         let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -770,6 +771,11 @@ mod tests {
         desk.ai.settings.google_key.clear();
         desk.ai.settings.theme = crate::ai::ThemeMode::Light;
         round(&mut desk, &mut web, &ctx);
+        // It offers the models the desktop app was told of.
+        desk.ai.claude_models.take_json(&json!([{"id": "claude-opus-9", "name": "Claude Opus 9"}]));
+        round(&mut desk, &mut web, &ctx);
+        assert_eq!(web.ai.claude_models.list, desk.ai.claude_models.list);
+        assert_eq!(web.ai.claude_models.list[0].id, "claude-opus-9");
         // The client knows a key is there, not what it is.
         assert!(web.ai.settings.openai_key.is_empty() && web.ai.settings.openai_key().is_some());
         let around = desk.mirror.server.as_ref().unwrap().shared.lock().desk.clone().unwrap();

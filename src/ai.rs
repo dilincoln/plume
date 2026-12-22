@@ -45,23 +45,6 @@ const fn m(id: &'static str, name: &'static str, note: &'static str) -> ModelInf
     ModelInfo { id, name, note }
 }
 
-/// Claude models, in the order the picker lists them, with Fable 5.2 at the top (person's request).
-pub const CLAUDE_MODELS: &[ModelInfo] = &[
-    m("claude-fable-5-2", "Claude Fable 5.2", "Deepest reasoning, highest cost"),
-    m("claude-fable-5-1", "Claude Fable 5.1", "Deepest reasoning, highest cost"),
-    m("claude-fable-5", "Claude Fable 5", "Deepest reasoning, highest cost"),
-    m("claude-opus-5-5", "Claude Opus 5.5", "Highly capable, moderate cost"),
-    m("claude-opus-5", "Claude Opus 5", "Highly capable, moderate cost"),
-    m("claude-opus-4-8", "Claude Opus 4.8", "Highly capable, moderate cost"),
-    m("claude-opus-4-7", "Claude Opus 4.7", "Highly capable, moderate cost"),
-    m("claude-opus-4-6", "Claude Opus 4.6", "Highly capable, moderate cost"),
-    m("claude-sonnet-5-5", "Claude Sonnet 5.5", "Fast, balanced performance"),
-    m("claude-sonnet-5", "Claude Sonnet 5", "Fast, balanced performance"),
-    m("claude-sonnet-4-6", "Claude Sonnet 4.6", "Fast, balanced performance"),
-    m("claude-haiku-5-5", "Claude Haiku 5.5", "Fastest, lowest cost"),
-    m("claude-haiku-4-5", "Claude Haiku 4.5", "Fastest, lowest cost"),
-];
-
 /// GPT models, in the order the picker lists them.
 pub const GPT_MODELS: &[ModelInfo] = &[
     m("gpt-6.1-sol", "GPT 6.1 Sol", ""),
@@ -77,7 +60,7 @@ pub const GPT_MODELS: &[ModelInfo] = &[
 ];
 
 /// Default models for Claude and GPT.
-pub const DEFAULT_CLAUDE: &str = "claude-opus-5-5";
+pub const DEFAULT_CLAUDE: &str = "claude-opus-5-6";
 pub const DEFAULT_GPT: &str = "gpt-5.6-terra";
 
 /// Effort levels per provider and their defaults.
@@ -125,7 +108,7 @@ pub fn provider_of(model: &str) -> Provider {
 }
 
 pub fn model_name(id: &str) -> String {
-    CLAUDE_MODELS.iter().chain(GPT_MODELS).find(|m| m.id == id).map(|m| m.name.to_string()).unwrap_or_else(|| id.to_string())
+    GPT_MODELS.iter().find(|m| m.id == id).map(|m| m.name.to_string()).unwrap_or_else(|| crate::claude_models::name_of(id))
 }
 
 pub struct ImageModel {
@@ -887,6 +870,8 @@ pub struct Ai {
     /// In a browser client: the desktop app's skills (name and description), its own files
     /// included. The client only lists and names them; the desktop app reads what they say.
     pub desk_skills: Option<Vec<(String, String)>>,
+    /// The Claude models the picker offers, as the provider lists them.
+    pub claude_models: crate::claude_models::ClaudeModels,
 }
 
 /// One tab's conversation: its chat, composer, agents and their channels. The open tab's lives
@@ -1313,6 +1298,7 @@ impl Ai {
             prompt_seq: 0,
             asks: None,
             desk_skills: None,
+            claude_models: crate::claude_models::ClaudeModels::new(),
         }
     }
 
@@ -1728,6 +1714,40 @@ pub fn tool_label(name: &str, input: &Value) -> String {
     }
 }
 
+/// Whether a 400 is about reasoning that was sent back in a changed conversation.
+#[cfg(not(target_arch = "wasm32"))]
+fn refuses_reasoning(status: u16, body: &Value) -> bool {
+    let msg = error_message(body).to_lowercase();
+    status == 400 && msg.contains("signature") && msg.contains("thinking")
+}
+
+/// Take Claude's reasoning out of the conversation; false when there was none.
+#[cfg(not(target_arch = "wasm32"))]
+fn drop_reasoning(history: &mut Vec<Value>) -> bool {
+    let mut dropped = false;
+    history.retain_mut(|m| {
+        let Some(content) = m.get_mut("content").and_then(|c| c.as_array_mut()) else { return true };
+        let before = content.len();
+        content.retain(|b| !matches!(str_at(b, "/type"), "thinking" | "redacted_thinking"));
+        dropped |= content.len() != before;
+        !content.is_empty()
+    });
+    dropped
+}
+
+/// Keep only a conversation that ends with a whole answer from Claude, so the next request is
+/// valid: not with the person's message, nor with tool calls that were never answered.
+#[cfg(not(target_arch = "wasm32"))]
+fn trim_history(history: &mut Vec<Value>) {
+    let whole = |m: &Value| {
+        let calls = m.get("content").and_then(|c| c.as_array()).is_some_and(|c| c.iter().any(|b| str_at(b, "/type") == "tool_use"));
+        str_at(m, "/role") == "assistant" && !calls
+    };
+    while history.last().is_some_and(|m| !whole(m)) {
+        history.pop();
+    }
+}
+
 /// The chat agent over the Anthropic Messages API: tool use in a loop until Claude stops asking
 /// for tools. Answers stream (`stream: true`), so text, reasoning and tool input show as they
 /// arrive. Effort and adaptive thinking are sent as `effort` and `thinking: {type: "adaptive"}`;
@@ -1775,6 +1795,12 @@ fn run_anthropic(settings: &AiSettings, mut history: Vec<Value>, job: &Job, tool
         let status = resp.status().as_u16();
         if status >= 400 {
             let v = read_json(&mut resp)?;
+            // Newer models only take their reasoning back in the very conversation it came from,
+            // and turning pictures or parallel agents on or off changes the instructions or the
+            // tools. Then the conversation goes on without the earlier reasoning.
+            if refuses_reasoning(status, &v) && drop_reasoning(&mut history) {
+                continue;
+            }
             if extras && rejects(status, &v, &["effort", "output_config", "thinking", "adaptive"]) {
                 extras = false;
                 continue;
@@ -1845,6 +1871,11 @@ fn run_anthropic(settings: &AiSettings, mut history: Vec<Value>, job: &Job, tool
         if cancel.load(Ordering::SeqCst) {
             break;
         }
+        if stop == "refusal" {
+            // Nothing it asked for is run, and the turn isn't kept: sent back, it would be refused again.
+            out.item(ChatItem::Error(format!("{} declined this request. Rephrase it, or pick another model.", model_name(&settings.model))));
+            break;
+        }
         // Empty text blocks aren't accepted back in the conversation.
         blocks.retain(|b| !(str_at(b, "/type") == "text" && str_at(b, "/text").trim().is_empty()) && b.get("type").is_some());
         history.push(json!({"role": "assistant", "content": blocks}));
@@ -1881,10 +1912,7 @@ fn run_anthropic(settings: &AiSettings, mut history: Vec<Value>, job: &Job, tool
         }
         history.push(json!({"role": "user", "content": results}));
     }
-    // Keep only a conversation that ends with Claude speaking, so the next request is valid.
-    while history.last().map(|m| m.get("role").and_then(|r| r.as_str()) != Some("assistant")).unwrap_or(false) {
-        history.pop();
-    }
+    trim_history(&mut history);
     out.send(AgentMsg::History(history));
     Ok(())
 }
@@ -2210,7 +2238,7 @@ fn run_claude_code(
 /// Start `cmd` and hand it `input` on standard input. It's written on its own thread so a long
 /// message can't block on a full pipe, and the pipe is closed after it so the program knows the
 /// message is complete.
-fn spawn_with_input(cmd: &mut Command, input: &str) -> std::io::Result<Child> {
+pub fn spawn_with_input(cmd: &mut Command, input: &str) -> std::io::Result<Child> {
     let mut child = cmd.stdin(Stdio::piped()).spawn()?;
     if let Some(mut stdin) = child.stdin.take() {
         let input = input.to_string();
@@ -2492,6 +2520,34 @@ mod tests {
     }
 
     #[test]
+    fn a_conversation_goes_on_without_reasoning_the_model_wont_take_back() {
+        let refused = json!({"error": {"message": "messages.1.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation."}});
+        assert!(refuses_reasoning(400, &refused));
+        assert!(!refuses_reasoning(400, &json!({"error": {"message": "thinking: adaptive is not supported"}})));
+        let user = json!({"role": "user", "content": [{"type": "text", "text": "hi"}]});
+        let mut h = vec![
+            user.clone(),
+            json!({"role": "assistant", "content": [{"type": "thinking", "thinking": "", "signature": "s"}, {"type": "text", "text": "hello"}]}),
+            json!({"role": "assistant", "content": [{"type": "redacted_thinking", "data": "x"}]}),
+        ];
+        assert!(drop_reasoning(&mut h));
+        assert_eq!(h, vec![user, json!({"role": "assistant", "content": [{"type": "text", "text": "hello"}]})]);
+        assert!(!drop_reasoning(&mut h), "nothing left to drop, so no endless retry");
+    }
+
+    #[test]
+    fn a_stopped_conversation_ends_with_a_whole_answer() {
+        let say = |role: &str, block: Value| json!({"role": role, "content": [block]});
+        let whole = vec![say("user", json!({"type": "text", "text": "hi"})), say("assistant", json!({"type": "text", "text": "hello"}))];
+        let mut h = whole.clone();
+        h.push(say("user", json!({"type": "text", "text": "a page"})));
+        h.push(say("assistant", json!({"type": "tool_use", "id": "t", "name": "get_nodes", "input": {}})));
+        h.push(say("user", json!({"type": "tool_result", "tool_use_id": "t", "content": "ok"})));
+        trim_history(&mut h);
+        assert_eq!(h, whole);
+    }
+
+    #[test]
     fn models_map_to_their_provider_and_effort() {
         let mut s = AiSettings::default();
         assert_eq!(provider_of("claude-opus-5-5"), Provider::Anthropic);
@@ -2501,7 +2557,8 @@ mod tests {
         assert_eq!(s.effort(), "medium");
         assert_eq!(image_model("nano_banana").name, "Nano Banana 2.1");
         assert_eq!(effort_label("xhigh"), "Very high");
-        assert_eq!(CLAUDE_MODELS[0].id, "claude-fable-5-2");
+        assert_eq!(model_name("claude-opus-5-6"), "Claude Opus 5.6");
+        assert_eq!(model_name("gpt-6-sol"), "GPT 6 Sol");
         assert_eq!(provider_of("claude-fable-5-2"), Provider::Anthropic);
     }
 }

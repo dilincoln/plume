@@ -5,7 +5,7 @@
 //! thread.
 
 use crate::ai::{
-    self, AgentMsg, Attachment, ChatItem, ToolState, ClaudeVia, Cook, IterateMode, Job, ParallelMode, Provider, CLAUDE_EFFORTS, CLAUDE_MODELS, GPT_EFFORTS, GPT_MODELS, IMAGE_MODELS,
+    self, AgentMsg, Attachment, ChatItem, ToolState, ClaudeVia, Cook, IterateMode, Job, ParallelMode, Provider, CLAUDE_EFFORTS, GPT_EFFORTS, GPT_MODELS, IMAGE_MODELS,
     MAX_PARALLEL, MAX_VARIANTS,
 };
 use crate::app::App;
@@ -49,6 +49,8 @@ impl App {
     pub fn pump_ai(&mut self, ctx: &egui::Context) {
         let now = App::now(ctx);
         let mut changed = false;
+        #[cfg(not(target_arch = "wasm32"))]
+        self.ai.claude_models.refresh(&self.ai.settings, ctx);
         // Messages first, so a streamed tool's preview exists before its real call replaces it.
         let mut finished_group = false;
         while let Ok(m) = self.ai.msg_rx.try_recv() {
@@ -1144,8 +1146,10 @@ fn model_picker(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, t: &crate
         egui::ScrollArea::vertical().max_height((ctx.content_rect().height() * 0.42).max(160.0)).show(ui, |ui| {
             ui.set_width(ui.available_width());
             let mut any = false;
-            for (provider, list) in [(Provider::Anthropic, CLAUDE_MODELS), (Provider::OpenAi, GPT_MODELS)] {
-                let rows: Vec<&ai::ModelInfo> = list.iter().filter(|m| q.is_empty() || m.name.to_lowercase().contains(&q)).collect();
+            let claude: Vec<(String, String, &str)> = app.ai.claude_models.list.iter().map(|m| (m.id.clone(), m.name.clone(), m.note())).collect();
+            let gpt = GPT_MODELS.iter().map(|m| (m.id.to_string(), m.name.to_string(), m.note)).collect();
+            for (provider, list) in [(Provider::Anthropic, claude), (Provider::OpenAi, gpt)] {
+                let rows: Vec<_> = list.into_iter().filter(|(_, name, _)| q.is_empty() || name.to_lowercase().contains(&q)).collect();
                 if rows.is_empty() {
                     continue;
                 }
@@ -1155,12 +1159,12 @@ fn model_picker(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, t: &crate
                 if !ready && pu::menu_item(ui, &t, Some(Icon::Plus), &format!("Connect {}", provider.name()), None, Some("Settings"), false, true).clicked() {
                     open_settings = true;
                 }
-                for m in rows {
-                    let selected = app.ai.settings.model == m.id;
-                    let r = pu::menu_item(ui, &t, None, m.name, None, None, selected, ready);
-                    let r = if m.note.is_empty() { r } else { r.on_hover_text(m.note) };
+                for (id, name, note) in rows {
+                    let selected = crate::claude_models::same_model(&app.ai.settings.model, &id);
+                    let r = pu::menu_item(ui, &t, None, &name, None, None, selected, ready);
+                    let r = if note.is_empty() { r } else { r.on_hover_text(note) };
                     if r.clicked() && !selected {
-                        app.ai.settings.model = m.id.to_string();
+                        app.ai.settings.model = id;
                         changed = true;
                     }
                 }

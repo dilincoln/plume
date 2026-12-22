@@ -334,6 +334,9 @@ impl App {
         if let Some(h) = v.get("has") {
             self.ai.settings.desk = Some(crate::ai::DeskHas::from_json(h));
         }
+        if let Some(list) = v.get("claude_models") {
+            self.ai.claude_models.take_json(list);
+        }
         if let Some(list) = v.get("skills").and_then(|s| s.as_array()) {
             self.ai.desk_skills = Some(list.iter().filter_map(|s| Some((text(s, "name")?, text(s, "description").unwrap_or_default()))).collect());
         }
