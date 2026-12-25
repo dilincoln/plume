@@ -888,7 +888,6 @@ dependencies = [
  "egui-winit",
  "egui_glow",
  "egui_system_font_provider",
- "glow",
  "glutin",
  "glutin-winit",
  "image",
@@ -1004,20 +1003,6 @@ dependencies = [
  "skrifa",
  "sys-locale",
  "unicode-script",
-]
-
-[[package]]
-name = "ehttp"
-version = "0.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4d1c51126a4e8242c5b3bcd4c5b350ed3540f0c13c10e0c3c840a3833fa3474c"
-dependencies = [
- "document-features",
- "js-sys",
- "ureq",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
 ]
 
 [[package]]
@@ -2911,7 +2896,6 @@ dependencies = [
  "ab_glyph",
  "base64 0.22.1",
  "eframe",
- "ehttp",
  "image",
  "libc",
  "oxc_allocator",
@@ -2920,10 +2904,6 @@ dependencies = [
  "oxc_span",
  "serde_json",
  "ureq",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
- "web-time",
  "winit",
  "wuff",
 ]

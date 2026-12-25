@@ -38,9 +38,7 @@ pub fn handle(app: &mut App, ctx: &egui::Context) {
             }
             Event::Key { key, pressed: true, modifiers: m, repeat, .. } => {
                 let cmd = m.command || m.ctrl;
-                // File and tab shortcuts work even while a field has focus. (In a browser
-                // client they ask the desktop app; the browser keeps some of these keys for
-                // itself, Ctrl+N, Ctrl+W and Ctrl+Tab among them.)
+                // File and tab shortcuts work even while a field has focus.
                 {
                     if cmd && !m.shift && key == Key::S {
                         crate::files::save(app, ctx);

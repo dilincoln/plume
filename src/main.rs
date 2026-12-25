@@ -13,7 +13,6 @@ mod ai;
 mod app;
 mod chat;
 mod claude_models;
-mod client;
 mod doc;
 mod export;
 mod files;
@@ -28,11 +27,6 @@ mod guide;
 mod layout;
 mod links;
 mod mcp;
-#[cfg(not(target_arch = "wasm32"))]
-mod backend;
-#[cfg(not(target_arch = "wasm32"))]
-mod mirror;
-#[cfg(not(target_arch = "wasm32"))]
 mod registry;
 mod model;
 mod panels;
@@ -47,28 +41,7 @@ mod theme;
 mod varpanel;
 mod vars;
 mod tools;
-mod sync;
-mod wire;
 
-/// In a browser (see `client`): the page has one canvas, and Plume runs in it as a client of
-/// the desktop app the page came from.
-#[cfg(target_arch = "wasm32")]
-fn main() {
-    use wasm_bindgen::JsCast;
-    let canvas = web_sys::window()
-        .and_then(|w| w.document())
-        .and_then(|d| d.get_element_by_id("plume"))
-        .and_then(|e| e.dyn_into::<web_sys::HtmlCanvasElement>().ok())
-        .expect("the page has a canvas with the id plume");
-    wasm_bindgen_futures::spawn_local(async move {
-        let started = eframe::WebRunner::new().start(canvas, eframe::WebOptions::default(), Box::new(|cc| Ok(Box::new(app::App::new_client(cc))))).await;
-        if let Err(e) = started {
-            web_sys::console::error_1(&e);
-        }
-    });
-}
-
-#[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result<()> {
     use eframe::egui;
     use std::path::PathBuf;

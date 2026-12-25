@@ -51,7 +51,6 @@ pub struct ImageCache {
 }
 
 impl ImageCache {
-    #[cfg(not(target_arch = "wasm32"))]
     pub fn get(&mut self, ctx: &egui::Context, url: &str) -> Option<TextureHandle> {
         if let Some(t) = self.textures.get(url) {
             return t.clone();
@@ -61,26 +60,6 @@ impl ImageCache {
         tex
     }
 
-    /// In the browser client the desktop app reads the file: nothing is drawn until it arrives,
-    /// and only an answer (the picture, or that there is none) is remembered.
-    #[cfg(target_arch = "wasm32")]
-    pub fn get(&mut self, ctx: &egui::Context, url: &str) -> Option<TextureHandle> {
-        if let Some(t) = self.textures.get(url) {
-            return t.clone();
-        }
-        if url.starts_with("http:") || url.starts_with("https:") || url.starts_with("data:") {
-            return None;
-        }
-        let tex = match crate::client::picture(ctx, url) {
-            crate::client::Picture::Waiting => return None,
-            crate::client::Picture::Ready(img) => Some(ctx.load_texture(url, (*img).clone(), egui::TextureOptions::LINEAR)),
-            crate::client::Picture::Missing => None,
-        };
-        self.textures.insert(url.to_string(), tex.clone());
-        tex
-    }
-
-    #[cfg(not(target_arch = "wasm32"))]
     fn load(&self, ctx: &egui::Context, url: &str) -> Option<TextureHandle> {
         if url.starts_with("http:") || url.starts_with("https:") || url.starts_with("data:") {
             return None;

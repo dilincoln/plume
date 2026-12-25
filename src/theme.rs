@@ -90,7 +90,6 @@ pub fn apply(ctx: &egui::Context, p: &Palette) {
 
 /// The interface font's file for a weight (400, 500 or 700): Noto Sans from the system, when
 /// it is installed.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn ui_font_file(weight: u16) -> Option<Vec<u8>> {
     let file = match weight {
         400 => "NotoSans-Regular.ttf",
@@ -138,30 +137,6 @@ pub fn font_definitions(regular: Option<Vec<u8>>, medium: Option<Vec<u8>>, bold:
 }
 
 /// Load Noto Sans weights from the system when present; otherwise the built-in font serves every weight.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn install_fonts(ctx: &egui::Context) {
     crate::fonts::install(ctx, font_definitions(ui_font_file(400), ui_font_file(500), ui_font_file(700)));
-}
-
-/// In the browser client: start with the built-in font, then take the interface fonts the
-/// desktop app uses, so text without a family of its own is drawn (and measured) the same.
-#[cfg(target_arch = "wasm32")]
-pub fn install_fonts(ctx: &egui::Context) {
-    use std::sync::{Arc, Mutex};
-    crate::fonts::install(ctx, font_definitions(None, None, None));
-    crate::fonts::expect_interface_fonts();
-    let got: Arc<Mutex<Vec<(u16, Option<Vec<u8>>)>>> = Default::default();
-    for weight in [400u16, 500, 700] {
-        let got = got.clone();
-        crate::client::get(&format!("uifont?weight={weight}"), move |r| {
-            let bytes = r.ok().filter(|f| f.status == 200).map(|f| f.bytes);
-            let Ok(mut got) = got.lock() else { return };
-            got.push((weight, bytes));
-            if got.len() == 3 {
-                let mut take = |w: u16| got.iter_mut().find(|(x, _)| *x == w).and_then(|(_, b)| b.take());
-                let (a, b, c) = (take(400), take(500), take(700));
-                crate::fonts::rebase(font_definitions(a, b, c));
-            }
-        });
-    }
 }

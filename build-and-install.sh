@@ -6,9 +6,6 @@
 #   ./build-and-install.sh --linux      Linux only
 #   ./build-and-install.sh --windows    Windows only
 #
-# Both carry the browser client (./build-web.sh, run first). When its tools are missing the
-# script says so and goes on: that Plume then offers the whole-window mirror only.
-#
 # Windows needs: rustup target x86_64-pc-windows-msvc, cargo-xwin, wine, and Inno Setup
 # installed in $INNO_WINEPREFIX (default ~/.local/share/plume-build/wineprefix). The script
 # says how to set up whatever is missing and never installs anything into wine by itself.
@@ -25,23 +22,13 @@ case "${1:-}" in
   "") ;;
   --linux) do_windows=0 ;;
   --windows) do_linux=0 ;;
-  -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *) echo "unknown option: $1 (try --help)" >&2; exit 2 ;;
 esac
 
 VERSION="$(sed -n 's/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)"
 step() { printf '\n\033[1;35m==> %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33mwarning:\033[0m %s\n' "$*" >&2; }
-
-# --------------------------------------------------------------------------- Browser client
-# The desktop app serves it (Settings › Web), so it is built first and both builds below embed it.
-if ! ./build-web.sh; then
-  if [[ -f web-dist/plume.js && -f web-dist/plume_bg.wasm.gz ]]; then
-    warn "the browser client didn't build: this Plume carries the one built before"
-  else
-    warn "the browser client didn't build: this Plume will offer the whole-window mirror only (Settings › Web)"
-  fi
-fi
 
 # --------------------------------------------------------------------------- Linux
 if (( do_linux )); then

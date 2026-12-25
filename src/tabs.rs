@@ -102,7 +102,6 @@ fn draft_file(dir: &std::path::Path, id: u64) -> PathBuf {
 
 /// Where tab `id`'s draft is read from: `draft_file`, or the `.pen` one a version of Plume from
 /// before it had its own extension left there.
-#[cfg(not(target_arch = "wasm32"))]
 fn draft_to_read(dir: &std::path::Path, id: u64) -> PathBuf {
     let own = draft_file(dir, id);
     let old = dir.join(format!("draft-{id}.pen"));
@@ -148,7 +147,7 @@ fn read_chats(key: &str) -> Option<Value> {
 }
 
 fn new_id() -> u64 {
-    let t = web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map(|d| d.as_micros() as u64).unwrap_or(0);
+    let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_micros() as u64).unwrap_or(0);
     // Two tabs made in the same microsecond still differ.
     static BUMP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     t + BUMP.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
@@ -255,16 +254,13 @@ impl App {
         (1..).find(|n| !used.contains(n)).unwrap_or(1)
     }
 
+    /// Which tab is open.
+    pub fn active_tab(&self) -> usize {
+        self.tabs.active
+    }
+
     /// Open tab `i`.
     pub fn switch_tab(&mut self, ctx: &egui::Context, i: usize) {
-        if let Some(c) = self.client.as_mut() {
-            // In a browser client the tabs are the desktop's: it opens the tab, and its
-            // design arrives.
-            if let Some(id) = c.tabs.get(i).filter(|_| i != c.active).map(|t| t.id.clone()) {
-                c.ask(json!({"cmd": "tab.open", "id": id}));
-            }
-            return;
-        }
         if i == self.tabs.active || i >= self.tabs.slots.len() {
             return;
         }
@@ -279,7 +275,7 @@ impl App {
 
     /// The next (or previous) tab, wrapping around.
     pub fn cycle_tab(&mut self, ctx: &egui::Context, forward: bool) {
-        let n = self.client.as_ref().map_or(self.tabs.slots.len(), |c| c.tabs.len());
+        let n = self.tabs.slots.len();
         if n > 1 {
             let at = self.active_tab();
             let i = if forward { (at + 1) % n } else { (at + n - 1) % n };
@@ -361,12 +357,6 @@ impl App {
     /// Close tab `i`. Its work is kept in memory: Ctrl+Shift+T (File → Reopen closed tab) brings
     /// it back. The last tab is replaced by a blank one.
     pub fn close_tab(&mut self, ctx: &egui::Context, i: usize) {
-        if let Some(c) = self.client.as_mut() {
-            if let Some(id) = c.tabs.get(i).map(|t| t.id.clone()) {
-                c.ask(json!({"cmd": "tab.close", "id": id}));
-            }
-            return;
-        }
         if i >= self.tabs.slots.len() {
             return;
         }
@@ -420,14 +410,11 @@ impl App {
     }
 
     pub fn can_reopen_tab(&self) -> bool {
-        self.client.as_ref().map_or(!self.tabs.closed.is_empty(), |c| c.reopen)
+        !self.tabs.closed.is_empty()
     }
 
     /// Bring back the tab closed last.
     pub fn reopen_closed_tab(&mut self, ctx: &egui::Context) {
-        if self.asked(|| json!({"cmd": "tab.reopen"})) {
-            return;
-        }
         let Some((mut slot, state)) = self.tabs.closed.pop() else { return };
         if self.active_is_blank() && self.tabs.slots.len() == 1 {
             // Replace the blank tab the last close left behind.
@@ -458,9 +445,6 @@ impl App {
 
     /// Each tab's label, whether it has unsaved changes, and its file (for a tooltip).
     pub fn tab_rows(&self) -> Vec<(String, bool, Option<PathBuf>)> {
-        if let Some(c) = &self.client {
-            return c.tabs.iter().map(|t| (t.label.clone(), t.modified, t.path.as_ref().map(PathBuf::from))).collect();
-        }
         self.tabs
             .slots
             .iter()
@@ -478,26 +462,12 @@ impl App {
 
     /// The open tab's label ("Untitled 2", "landing").
     pub fn active_label(&self) -> String {
-        if let Some(c) = &self.client {
-            return c.name.clone();
-        }
         self.tabs.slots.get(self.tabs.active).map(|s| self.label_of(s, &self.doc)).unwrap_or_else(|| self.doc.file_name())
-    }
-
-    /// (Tests) One tab holding the document the app was made around, and nothing kept on disk.
-    #[cfg(test)]
-    pub fn tabs_for_test(&mut self) {
-        let id = new_id();
-        self.tabs.slots = vec![Slot { id, untitled_no: 1, parked: None }];
-        self.tabs.active = 0;
-        self.tabs.persist = false;
-        self.ai.route = id;
     }
 
     /// Set up the tabs at start: restore the last session (unless this is a screenshot run), then
     /// open `file` (given on the command line) in its tab. With no session and no file, the
     /// document `App::new` made stays as the only tab.
-    #[cfg(not(target_arch = "wasm32"))]
     pub fn start_tabs(&mut self, file: Option<&std::path::Path>, ctx: &egui::Context) {
         // Screenshot runs leave the session alone, unless a test asks (PLUME_SHOT_SESSION=1).
         self.tabs.persist = self.screenshot_path.is_none() || std::env::var("PLUME_SHOT_SESSION").as_deref() == Ok("1");
@@ -527,7 +497,6 @@ impl App {
 
     /// Read the session written last time. Returns false when there is none (or nothing in it
     /// could be opened), leaving the start-up document as it is.
-    #[cfg(not(target_arch = "wasm32"))]
     fn restore_session(&mut self) -> bool {
         let Some(dir) = session_dir() else { return false };
         let Ok(text) = std::fs::read_to_string(dir.join("session.json")) else { return false };
@@ -678,9 +647,6 @@ impl App {
 
     /// Whether tab `i`'s agents are working (shown on its tab).
     pub fn tab_working(&self, i: usize) -> bool {
-        if let Some(c) = &self.client {
-            return c.tabs.get(i).is_some_and(|t| t.working);
-        }
         if i == self.tabs.active {
             self.ai.running()
         } else {

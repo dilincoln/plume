@@ -2,7 +2,6 @@
 //! document format and the way it expects designs to be built. Returned by the `read_guide` tool
 //! and used as the chat agent's system prompt.
 
-#[cfg(not(target_arch = "wasm32"))]
 pub const INSTRUCTIONS: &str = "This MCP server edits the design document open in Plume, a design canvas whose layers export to HTML and CSS. \
 Call get_app_state first, then read_guide once, then build with insert_nodes / update_nodes / delete_nodes. \
 The person may be watching Plume rather than your own chat: each of your calls shows in Plume's chat as a step, and the optional `note` on every tool (one short sentence in the language you speak with the person) shows as your words there, so give one at each new stage of the work. \
@@ -49,7 +48,6 @@ Wherever a photo, avatar, illustration or background picture belongs, leave a ta
 }
 
 /// The MCP server's instructions when agents leave picture placeholders.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn instructions_no_images(why: NoImages) -> String {
     let reason = match why {
         NoImages::NoProvider => "no image provider is connected in Plume",

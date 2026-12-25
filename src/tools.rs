@@ -14,7 +14,6 @@ pub const PENDING_PREFIX: &str = "plume:pending-image-";
 
 /// (name, description, JSON schema of the input), in the order the server registers its tools:
 /// style and skill readers, get_app_state, the editing tools, save last.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn definitions() -> Vec<(&'static str, &'static str, Value)> {
     vec![
         (
@@ -213,7 +212,6 @@ pub const OUTSIDE_ONLY: [&str; 2] = ["send_prompt", "get_prompt_status"];
 /// The longest get_prompt_status wait, kept under the bridge's 62 s answer limit.
 pub const MAX_PROMPT_WAIT: f64 = 55.0;
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn offered(spawn: bool, subagent: bool, images: bool) -> Vec<(&'static str, &'static str, Value)> {
     definitions()
         .into_iter()
@@ -223,7 +221,6 @@ pub fn offered(spawn: bool, subagent: bool, images: bool) -> Vec<(&'static str, 
 }
 
 /// The definitions in the Anthropic Messages API form.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn anthropic_tools(spawn: bool, subagent: bool, images: bool) -> Value {
     Value::Array(
         offered(spawn, subagent, images)
@@ -234,7 +231,6 @@ pub fn anthropic_tools(spawn: bool, subagent: bool, images: bool) -> Value {
 }
 
 /// The definitions in the OpenAI Responses API form.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn openai_tools(spawn: bool, subagent: bool, images: bool) -> Value {
     Value::Array(
         offered(spawn, subagent, images)
@@ -247,7 +243,6 @@ pub fn openai_tools(spawn: bool, subagent: bool, images: bool) -> Value {
 /// MCP annotations: (title, readOnlyHint, destructiveHint, idempotentHint, openWorldHint).
 /// get_app_state is read-only, idempotent and closed world; save_document writes but is not
 /// destructive and is idempotent; the rest follow the same rule for what they do.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn annotations(name: &str) -> (&'static str, bool, bool, bool, bool) {
     match name {
         "get_app_state" => ("Get Plume app state", true, false, true, false),
@@ -280,7 +275,6 @@ pub fn annotations(name: &str) -> (&'static str, bool, bool, bool, bool) {
 /// started by Plume) adds send_prompt and get_prompt_status. `disable_save` leaves out
 /// save_document and `enable_spawn` adds spawn_agents (the `--disable_save_tool` and
 /// `--enable_spawn_agents` flags of `plume --mcp`).
-#[cfg(not(target_arch = "wasm32"))]
 pub fn mcp_tools(disable_save: bool, enable_spawn: bool, images: bool, outside: bool) -> Value {
     let mut list = offered(enable_spawn, false, images);
     if outside {
@@ -311,7 +305,6 @@ pub fn mcp_tools(disable_save: bool, enable_spawn: bool, images: bool, outside: 
 
 /// The text an agent sees when a tool fails. Two tools put a fixed prefix before the error:
 /// "could not read the app state" and "could not save the design".
-#[cfg(not(target_arch = "wasm32"))]
 pub fn failure_text(name: &str, error: &str) -> String {
     match name {
         "get_app_state" => format!("could not read the app state: {error}"),
@@ -322,7 +315,6 @@ pub fn failure_text(name: &str, error: &str) -> String {
 
 /// The optional `note` every tool offers outside agents (see `mcp_tools`): one sentence on what
 /// the step is doing, shown in Plume's chat.
-#[cfg(not(target_arch = "wasm32"))]
 const NOTE_DESCRIPTION: &str = "Optional: one short sentence, in the language you speak with the person, on what this step does \
 (e.g. \"Header done; now the stats row\"). Plume shows it in its chat so the person can follow along there; it doesn't change the design. \
 Give one at each new stage of the work, not on every call.";

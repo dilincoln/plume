@@ -8,25 +8,19 @@
 //! Until the answer comes, or when there is none (offline, a refused key, a gateway without the
 //! endpoint, an older Claude Code), the picker shows `BUILT_IN`.
 
-#[cfg(any(test, not(target_arch = "wasm32")))]
 use serde_json::json;
 use serde_json::Value;
 
-#[cfg(not(target_arch = "wasm32"))]
 use crate::ai::{AiSettings, ClaudeVia};
-#[cfg(not(target_arch = "wasm32"))]
 use std::{
     sync::mpsc::{self, Receiver, TryRecvError},
     time::{Duration, Instant},
 };
 
 /// How long a list is good for, and how soon to ask again when there was no answer.
-#[cfg(not(target_arch = "wasm32"))]
 const FRESH: Duration = Duration::from_secs(6 * 3600);
-#[cfg(not(target_arch = "wasm32"))]
 const RETRY: Duration = Duration::from_secs(5 * 60);
 /// The longest wait for an answer.
-#[cfg(not(target_arch = "wasm32"))]
 const PATIENCE: Duration = Duration::from_secs(30);
 
 /// Model families in the order the picker lists them, with what each is for.
@@ -108,7 +102,6 @@ pub fn name_of(id: &str) -> String {
 
 /// Put a provider's list in the picker's order (by family, newest first), each model once.
 /// What isn't a Claude model (a gateway may serve others) comes last, in the order given.
-#[cfg(not(target_arch = "wasm32"))]
 fn arrange(models: Vec<ClaudeModel>) -> Vec<ClaudeModel> {
     let mut list: Vec<ClaudeModel> = vec![];
     for m in models {
@@ -126,7 +119,6 @@ fn arrange(models: Vec<ClaudeModel>) -> Vec<ClaudeModel> {
 }
 
 /// The models in a Models API answer.
-#[cfg(not(target_arch = "wasm32"))]
 fn from_api(v: &Value) -> Vec<ClaudeModel> {
     let text = |m: &Value, k: &str| m.get(k).and_then(|t| t.as_str()).filter(|t| !t.is_empty()).map(String::from);
     let list = v.get("data").and_then(|d| d.as_array()).map(|a| a.as_slice()).unwrap_or(&[]);
@@ -136,7 +128,6 @@ fn from_api(v: &Value) -> Vec<ClaudeModel> {
 /// The models in Claude Code's answer to `initialize`. Its entries can be aliases ("opus") that
 /// move to newer models; the model each stands for now is what's kept. Entries that don't say,
 /// and variants such as `[1m]` that only Claude Code understands, are left out.
-#[cfg(not(target_arch = "wasm32"))]
 fn from_claude_code(v: &Value) -> Vec<ClaudeModel> {
     let list = v.pointer("/response/response/models").and_then(|m| m.as_array()).map(|a| a.as_slice()).unwrap_or(&[]);
     arrange(
@@ -148,14 +139,12 @@ fn from_claude_code(v: &Value) -> Vec<ClaudeModel> {
     )
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn ask_api(url: &str, key: &str) -> Option<Vec<ClaudeModel>> {
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(PATIENCE)).build().into();
     let mut resp = agent.get(url).header("x-api-key", key).header("anthropic-version", "2023-06-01").call().ok()?;
     Some(from_api(&resp.body_mut().read_json().ok()?))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn ask_claude_code() -> Option<Vec<ClaudeModel>> {
     use std::io::{BufRead, BufReader};
     use std::process::{Command, Stdio};
@@ -190,7 +179,6 @@ fn ask_claude_code() -> Option<Vec<ClaudeModel>> {
 }
 
 /// Where a list comes from. Another key or address can offer other models.
-#[cfg(not(target_arch = "wasm32"))]
 #[derive(Clone, PartialEq)]
 enum Source {
     ClaudeCode,
@@ -200,11 +188,8 @@ enum Source {
 /// The list the picker shows, and the asking behind it.
 pub struct ClaudeModels {
     pub list: Vec<ClaudeModel>,
-    #[cfg(not(target_arch = "wasm32"))]
     source: Option<Source>,
-    #[cfg(not(target_arch = "wasm32"))]
     ask_again: Option<Instant>,
-    #[cfg(not(target_arch = "wasm32"))]
     answer: Option<Receiver<Vec<ClaudeModel>>>,
 }
 
@@ -212,21 +197,17 @@ impl ClaudeModels {
     pub fn new() -> Self {
         ClaudeModels {
             list: built_in(),
-            #[cfg(not(target_arch = "wasm32"))]
             source: None,
-            #[cfg(not(target_arch = "wasm32"))]
             ask_again: None,
-            #[cfg(not(target_arch = "wasm32"))]
             answer: None,
         }
     }
 
-    /// Once a frame in the desktop app: ask on a background thread when the way to Claude
+    /// Once a frame: ask on a background thread when the way to Claude
     /// changed or the list is old, and take the answer when it comes.
-    #[cfg(not(target_arch = "wasm32"))]
     pub fn refresh(&mut self, settings: &AiSettings, ctx: &eframe::egui::Context) {
         // A test never reaches for the person's account.
-        if cfg!(test) || settings.desk.is_some() {
+        if cfg!(test) {
             return;
         }
         let source = match settings.claude_via {
@@ -260,21 +241,6 @@ impl ClaudeModels {
             let _ = tx.send(list.unwrap_or_default());
             ctx.request_repaint();
         });
-    }
-
-    /// The list as a browser client is told it.
-    #[cfg(not(target_arch = "wasm32"))]
-    pub fn json(&self) -> Value {
-        self.list.iter().map(|m| json!({"id": m.id, "name": m.name})).collect()
-    }
-
-    /// In a browser client: show the desktop app's list.
-    pub fn take_json(&mut self, v: &Value) {
-        let text = |m: &Value, k: &str| m.get(k).and_then(|t| t.as_str()).map(String::from);
-        let list: Vec<ClaudeModel> = v.as_array().map(|a| a.iter().filter_map(|m| Some(ClaudeModel { id: text(m, "id")?, name: text(m, "name")? })).collect()).unwrap_or_default();
-        if !list.is_empty() {
-            self.list = list;
-        }
     }
 }
 

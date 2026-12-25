@@ -36,9 +36,6 @@ pub fn push_recent(list: &mut Vec<PathBuf>, p: &Path) {
 }
 
 pub fn clear_recent(app: &mut App) {
-    if app.asked(|| serde_json::json!({"cmd": "recent.clear"})) {
-        return;
-    }
     app.recent.clear();
     if let Some(d) = config_dir() {
         let _ = std::fs::write(d.join("recent.json"), "[]");
@@ -46,11 +43,6 @@ pub fn clear_recent(app: &mut App) {
 }
 
 fn start_dir(app: &App) -> PathBuf {
-    if app.client.is_some() {
-        // In a browser client the folders are the desktop's: it says where its own dialog
-        // would start (`client::folder` with no folder named).
-        return PathBuf::new();
-    }
     app.doc
         .path
         .as_ref()
@@ -62,18 +54,12 @@ fn start_dir(app: &App) -> PathBuf {
 
 /// A new blank design in its own tab.
 pub fn new_document(app: &mut App) {
-    if app.asked(|| serde_json::json!({"cmd": "tab.new"})) {
-        return;
-    }
     let Some(ctx) = app.egui_ctx.clone() else { return };
     // A new tab opens on the welcome sample (fitted to the canvas), never on an empty page.
     app.add_tab(&ctx, App::new_tab_document(), false);
 }
 
 pub fn open_path(app: &mut App, ctx: &egui::Context, p: &Path) {
-    if app.asked(|| serde_json::json!({"cmd": "open", "path": p.display().to_string()})) {
-        return;
-    }
     match Document::load(p) {
         Ok(d) => {
             app.open_in_tab(ctx, d);
@@ -93,7 +79,7 @@ pub fn open_attach_dialog(app: &mut App) {
 }
 
 pub fn open_save_dialog(app: &mut App) {
-    let name = app.client.as_ref().map_or_else(|| app.doc.file_name(), |c| c.file.clone());
+    let name = app.doc.file_name();
     app.dialog = Some(FileDialog { kind: DialogKind::SaveDoc, dir: start_dir(app), name, error: None });
 }
 
@@ -103,7 +89,7 @@ pub fn open_export_dialog(app: &mut App, kind: ExportKind) {
         .first()
         .and_then(|id| app.rnode(id))
         .map(|n| n.name.clone())
-        .unwrap_or_else(|| crate::doc::stem(&app.client.as_ref().map_or_else(|| app.doc.file_name(), |c| c.file.clone())).to_string());
+        .unwrap_or_else(|| crate::doc::stem(&app.doc.file_name()).to_string());
     let safe: String = base.chars().map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '-' }).collect();
     // As drawn unless the sidebar's Export section sets a scale right after.
     app.shot_scale = 0.0;
@@ -111,14 +97,6 @@ pub fn open_export_dialog(app: &mut App, kind: ExportKind) {
 }
 
 pub fn save(app: &mut App, ctx: &egui::Context) {
-    if let Some(c) = app.client.as_mut() {
-        // In a browser client the file is on the desktop's disk: it saves it, or is asked
-        // where to once the person has said (the dialog lists its folders).
-        return match c.path {
-            Some(_) => c.ask(serde_json::json!({"cmd": "save"})),
-            None => open_save_dialog(app),
-        };
-    }
     match app.doc.path.clone() {
         Some(p) => save_to(app, ctx, &p),
         None => open_save_dialog(app),
@@ -278,9 +256,6 @@ pub fn crop_image(img: &ColorImage, rect: Rect, ppp: f32) -> Result<ColorImage, 
 
 /// Copy the selection (or every layer) to the clipboard as a PNG picture, drawn like an export.
 pub fn copy_png(app: &mut App) {
-    if app.desktop_only() {
-        return;
-    }
     if app.selection.is_empty() {
         app.selection = app.tree.iter().filter_map(|n| n.doc_id.clone()).collect();
     }

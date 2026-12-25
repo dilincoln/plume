@@ -17,14 +17,12 @@ use crate::ai::write_private;
 use crate::ai::ToolCall;
 use eframe::egui;
 use serde_json::{json, Value};
-#[cfg(not(target_arch = "wasm32"))]
 use std::io::Read;
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Sender};
 use std::time::Duration;
 
-#[cfg(not(target_arch = "wasm32"))]
 const PROTOCOL_VERSION: &str = "2025-06-18";
 /// Message separator on the bridge (byte 12).
 const FORM_FEED: u8 = 0x0c;
@@ -43,7 +41,6 @@ pub struct Bridge {
 }
 
 /// `~/.plume/socket/plume-<app>.sock`; fails with "failed to get home directory" without a home.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn socket_path(app: &str) -> Result<PathBuf, String> {
     let home = std::env::var_os("HOME").filter(|h| !h.is_empty()).ok_or("failed to get home directory")?;
     Ok(PathBuf::from(home).join(".plume").join("socket").join(format!("plume-{app}.sock")))
@@ -61,7 +58,7 @@ pub(crate) fn random_hex(words: u64) -> String {
     for i in 0..words {
         let mut h = RandomState::new().build_hasher();
         h.write_u64(i);
-        h.write_u128(web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
+        h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
         h.write_u32(std::process::id());
         out.push_str(&format!("{:016x}", h.finish()));
     }
@@ -69,7 +66,6 @@ pub(crate) fn random_hex(words: u64) -> String {
 }
 
 /// A version-4 UUID for `request_id` (SendRequest calls uuid.NewRandom).
-#[cfg(not(target_arch = "wasm32"))]
 fn new_request_id() -> String {
     let h = random_hex(2);
     let b = h.as_bytes();
@@ -173,7 +169,6 @@ pub fn start_bridge(tool_tx: Sender<ToolCall>, ctx: egui::Context, app: &str) ->
 }
 
 /// Remove this window's socket when it closes.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn stop_bridge(b: &Bridge) {
     if b.token.is_none() {
         let _ = std::fs::remove_file(&b.endpoint);
@@ -217,7 +212,6 @@ fn serve_connection(mut input: impl BufRead, mut out: impl Write, tool_tx: &Send
 
 /// Options of `plume --mcp`: `app`, `agent`, `route`, `enable_spawn_agents`, `disable_save_tool`.
 #[derive(Default, Clone)]
-#[cfg(not(target_arch = "wasm32"))]
 pub struct ServerOptions {
     pub app: String,
     pub agent: Option<String>,
@@ -227,7 +221,6 @@ pub struct ServerOptions {
     pub enable_spawn_agents: bool,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 impl ServerOptions {
     pub fn parse(args: &[String]) -> Self {
         let mut o = ServerOptions { app: DEFAULT_APP.into(), ..Default::default() };
@@ -252,13 +245,11 @@ impl ServerOptions {
 }
 
 /// One connection to the window, opened on the first tool call and kept for the session.
-#[cfg(not(target_arch = "wasm32"))]
 struct Client {
     opts: ServerOptions,
     conn: Option<(Box<dyn BufRead>, Box<dyn Write>, Option<String>)>,
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 impl Client {
     fn connect(&mut self) -> Result<(), String> {
         if self.conn.is_some() {
@@ -303,7 +294,6 @@ impl Client {
         Ok(())
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
     fn call(&mut self, name: &str, arguments: &Value) -> Result<Value, String> {
         self.connect()?;
         let request_id = new_request_id();
@@ -334,7 +324,6 @@ impl Client {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn handle(client: &mut Client, msg: &Value) -> Option<Value> {
     let id = msg.get("id").cloned();
     let method = msg.get("method").and_then(|m| m.as_str()).unwrap_or("");
@@ -390,7 +379,6 @@ fn handle(client: &mut Client, msg: &Value) -> Option<Value> {
 
 /// `plume --mcp [--app NAME] [--agent NAME] [--disable_save_tool]`: serve MCP on stdin/stdout
 /// until stdin closes.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn run_stdio_server(args: &[String]) {
     let mut client = Client { opts: ServerOptions::parse(args), conn: None };
     let stdin = std::io::stdin();
@@ -426,7 +414,6 @@ pub fn run_stdio_server(args: &[String]) {
 
 /// Whether Plume can make pictures now (an image provider is connected in its settings, read
 /// fresh each time so connecting one in the open window counts at the next tools/list).
-#[cfg(not(target_arch = "wasm32"))]
 fn images_ready() -> bool {
     crate::ai::AiSettings::load().images_on()
 }

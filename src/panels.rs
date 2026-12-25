@@ -162,9 +162,6 @@ pub fn top_bar(app: &mut App, ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
         // (The left sidebar toggle lives at the top of the tool island.)
         ui.add_space(4.0);
-        // A browser client shows the same bar; what it can't do from where it is (setting up
-        // other apps on the desktop computer, the first-run setup) is left out.
-        let client = app.client.is_some();
         egui::MenuBar::new().ui(ui, |ui| {
             ui.menu_button("File", |ui| {
                 if ui.add(egui::Button::new("New file").shortcut_text("Ctrl+N")).clicked() {
@@ -189,7 +186,7 @@ pub fn top_bar(app: &mut App, ui: &mut egui::Ui) {
                         crate::files::clear_recent(app);
                     }
                 });
-                if ui.button("Open the welcome sample").clicked() && !app.asked(|| json!({"cmd": "open.sample"})) {
+                if ui.button("Open the welcome sample").clicked() {
                     if let Ok(d) = doc::Document::from_str(crate::sample::WELCOME) {
                         app.open_in_tab(&ctx, d);
                     }
@@ -308,7 +305,7 @@ pub fn top_bar(app: &mut App, ui: &mut egui::Ui) {
                 if ui.button("Keyboard shortcuts").clicked() {
                     app.show_shortcuts = true;
                 }
-                if !client && ui.button("Welcome setup…").clicked() {
+                if ui.button("Welcome setup…").clicked() {
                     app.open_onboarding();
                 }
             });
@@ -542,8 +539,7 @@ fn canvas_menu_items(app: &mut App, ui: &mut egui::Ui, t: &crate::prompt_ui::Ton
             pu::menu_separator(ui, &t);
             pu::menu_heading(ui, &t, "Copy as");
         }
-        // (Pictures and files are made by the desktop app: not offered in a browser client.)
-        if app.client.is_none() && pu::menu_item(ui, &t, None, "PNG picture", None, None, false, true).clicked() {
+        if pu::menu_item(ui, &t, None, "PNG picture", None, None, false, true).clicked() {
             crate::files::copy_png(app);
             ui.close();
         }
@@ -888,8 +884,7 @@ fn export_menu(app: &mut App, ui: &mut egui::Ui) {
         }
     }
     ui.separator();
-    // (A picture is drawn by the desktop app, whose clipboard is another computer's.)
-    if app.client.is_none() && ui.button("Copy as PNG").clicked() {
+    if ui.button("Copy as PNG").clicked() {
         crate::files::copy_png(app);
         ui.close();
     }
@@ -1112,28 +1107,16 @@ fn file_dialog(app: &mut App, ctx: &egui::Context) {
             "Export",
         ),
     };
-    // The folder shown: this computer's, or in a browser client the desktop's, which the
-    // desktop app lists (and says where to start, before any folder is named).
-    let remote = app.client.is_some();
-    let folder: Option<std::sync::Arc<crate::client::Folder>> = if remote {
-        let asked = crate::client::folder(ctx, &d.dir.to_string_lossy(), &exts);
-        if let Some(f) = asked.as_ref().filter(|f| d.dir.as_os_str().is_empty() && !f.dir.is_empty()) {
-            d.dir = std::path::PathBuf::from(&f.dir);
-        }
-        asked
-    } else {
-        let entries = crate::files::list_dir(&d.dir, &exts).into_iter().map(|(name, is_dir)| (d.dir.join(&name).display().to_string(), name, is_dir)).map(|(path, name, is_dir)| (name, is_dir, path)).collect();
-        Some(std::sync::Arc::new(crate::client::Folder { dir: d.dir.display().to_string(), parent: d.dir.parent().map(|p| p.display().to_string()), entries, error: None }))
-    };
+    let entries = crate::files::list_dir(&d.dir, &exts);
     let mut open = true;
-    // The file chosen: its folder and name (a client names it to the desktop app that way).
+    // The name of the file chosen.
     let mut go: Option<String> = None;
     let mut cancel = false;
     egui::Window::new(title).order(egui::Order::Foreground).open(&mut open).collapsible(false).resizable(false).default_width(480.0).anchor(Align2::CENTER_CENTER, vec2(0.0, 0.0)).show(ctx, |ui| {
         ui.horizontal(|ui| {
             if ui.button("⬆ Up").clicked() {
-                if let Some(p) = folder.as_ref().and_then(|f| f.parent.as_ref()) {
-                    d.dir = std::path::PathBuf::from(p);
+                if let Some(p) = d.dir.parent() {
+                    d.dir = p.to_path_buf();
                 }
             }
             let mut s = d.dir.display().to_string();
@@ -1141,25 +1124,18 @@ fn file_dialog(app: &mut App, ctx: &egui::Context) {
                 d.dir = std::path::PathBuf::from(s);
             }
         });
-        if remote {
-            ui.label(RichText::new("The folders of the computer Plume is open on.").small().weak());
-        }
         ui.add_space(4.0);
         egui::Frame::new().stroke(Stroke::new(1.0, ui.visuals().widgets.noninteractive.bg_stroke.color)).corner_radius(6).inner_margin(4).show(ui, |ui| {
             egui::ScrollArea::vertical().max_height(260.0).min_scrolled_height(260.0).auto_shrink([false, false]).show(ui, |ui| {
-                let Some(f) = folder.as_ref() else {
-                    ui.label(RichText::new("Asking Plume on the desktop…").weak());
-                    return;
-                };
-                if f.entries.is_empty() {
-                    ui.label(RichText::new(f.error.as_deref().unwrap_or("Nothing here")).weak());
+                if entries.is_empty() {
+                    ui.label(RichText::new("Nothing here").weak());
                 }
-                for (name, is_dir, path) in &f.entries {
+                for (name, is_dir) in &entries {
                     let label = if *is_dir { format!("📁 {name}") } else { format!("📄 {name}") };
                     let r = ui.selectable_label(!is_dir && d.name == *name, label);
                     if r.clicked() {
                         if *is_dir {
-                            d.dir = std::path::PathBuf::from(path);
+                            d.dir = d.dir.join(name);
                         } else {
                             d.name = name.clone();
                         }
@@ -1194,9 +1170,6 @@ fn file_dialog(app: &mut App, ctx: &egui::Context) {
     if !open || cancel {
         app.dialog = None;
         return;
-    }
-    if let (Some(name), true) = (go.clone(), remote) {
-        return remote_file_chosen(app, ctx, &name, folder.as_deref());
     }
     if let Some(path) = go.map(|name| d.dir.join(name)) {
         let kind = match &app.dialog.as_ref().unwrap().kind {
@@ -1251,43 +1224,6 @@ fn file_dialog(app: &mut App, ctx: &egui::Context) {
             }
         }
     }
-}
-
-/// In a browser client: the person chose `name` in the desktop's folder the dialog shows.
-/// The desktop app is asked to open it, save there or export there; a file for the chat is
-/// noted by where it is, and read there when the message is sent.
-fn remote_file_chosen(app: &mut App, ctx: &egui::Context, name: &str, folder: Option<&crate::client::Folder>) {
-    let Some(d) = app.dialog.take() else { return };
-    let dir = d.dir.display().to_string();
-    match &d.kind {
-        DialogKind::Open => {
-            app.asked(|| json!({"cmd": "open", "dir": dir, "name": name}));
-        }
-        DialogKind::SaveDoc => {
-            app.asked(|| json!({"cmd": "save_as", "dir": dir, "name": name}));
-        }
-        DialogKind::Attach | DialogKind::FontFile(_) => {
-            // Only a file the desktop app listed: where it is comes with the listing.
-            match folder.and_then(|f| f.entries.iter().find(|(n, is_dir, _)| n == name && !is_dir)) {
-                Some((_, _, path)) if matches!(d.kind, DialogKind::Attach) => app.attach(std::path::Path::new(path)),
-                Some(_) => {}
-                None => app.dialog = Some(crate::app::FileDialog { error: Some("That file doesn't exist".into()), ..d }),
-            }
-        }
-        DialogKind::Export(k @ (ExportKind::Svg | ExportKind::Html)) => {
-            // Text the client writes itself, with its own code settings; the desktop app
-            // puts it in the file.
-            let text = if *k == ExportKind::Svg { crate::export::to_svg(&crate::files::export_nodes(app)) } else { crate::files::export_html(app, true, app.code_flavor) };
-            app.asked(|| json!({"cmd": "export.text", "dir": dir, "name": name, "ext": k.ext(), "text": text}));
-        }
-        DialogKind::Export(k) => {
-            // A picture is drawn by the desktop app, of the layers selected here.
-            let kind = if *k == ExportKind::Jpeg { "jpeg" } else { "png" };
-            let cmd = json!({"cmd": "export.picture", "dir": dir, "name": name, "kind": kind, "ids": app.selection, "scale": app.shot_scale});
-            app.asked(|| cmd);
-        }
-    }
-    let _ = ctx;
 }
 
 pub fn toast(app: &mut App, ctx: &egui::Context) {

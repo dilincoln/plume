@@ -22,13 +22,11 @@ use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex};
-#[cfg(not(target_arch = "wasm32"))]
 use std::time::Duration;
 
 /// Width of the chat sidebar.
 pub const SIDEBAR_WIDTH: f32 = 378.0;
 /// Most model turns one request may take.
-#[cfg(not(target_arch = "wasm32"))]
 const MAX_TURNS: usize = 500;
 /// Most parallel agents.
 pub const MAX_PARALLEL: u8 = 6;
@@ -117,10 +115,8 @@ pub struct ImageModel {
     pub provider: Provider,
     /// The provider's model id Plume asks for first. When the provider doesn't know it, Plume
     /// picks the closest image model the key can use (see `resolve_image_model`).
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub api_model: &'static str,
     /// Words that pick the closest model when `api_model` isn't available.
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     pub hint: &'static str,
 }
 
@@ -230,16 +226,6 @@ pub struct AiSettings {
     /// The person brings their own pictures: agents leave tagged placeholders such as
     /// `<background_image>` and never generate, even with an image provider connected.
     pub placeholders_only: bool,
-    /// The web mirror (Settings › Web): on or off, whether only this computer may open it, the
-    /// port it asks for, and the key its link carries (made the first time it is turned on).
-    pub mirror: bool,
-    pub mirror_local_only: bool,
-    pub mirror_port: u16,
-    pub mirror_key: String,
-    /// In a browser client (None in the desktop app): what the desktop app has to design
-    /// with. "Is there a key" and "is Claude Code installed" are then answered for the
-    /// desktop, where the agents run.
-    pub desk: Option<DeskHas>,
 }
 
 impl Default for AiSettings {
@@ -263,11 +249,6 @@ impl Default for AiSettings {
             theme: ThemeMode::System,
             onboarded: false,
             placeholders_only: false,
-            mirror: false,
-            mirror_local_only: true,
-            mirror_port: crate::wire::DEFAULT_PORT,
-            mirror_key: String::new(),
-            desk: None,
         }
     }
 }
@@ -288,7 +269,6 @@ pub const DEFAULT_OPENAI_URL: &str = "https://api.openai.com/v1";
 pub const DEFAULT_GOOGLE_URL: &str = "https://generativelanguage.googleapis.com";
 
 /// `path` under the custom base URL, or under `default` when none is set.
-#[cfg(not(target_arch = "wasm32"))]
 fn endpoint(custom: &str, default: &str, path: &str) -> String {
     let base = Some(custom.trim()).filter(|u| !u.is_empty()).unwrap_or(default);
     format!("{}{path}", base.trim_end_matches('/'))
@@ -298,53 +278,20 @@ fn own_or_env(own: &str, vars: &[&str]) -> Option<String> {
     Some(own.trim().to_string()).filter(|k| !k.is_empty()).or_else(|| vars.iter().find_map(|v| env_key(v)))
 }
 
-/// What the desktop app has to design with, as a browser client is told: the keys stay there,
-/// and the client only learns which of them exist.
-#[derive(Clone, Default, PartialEq, Debug)]
-pub struct DeskHas {
-    /// Where Claude Code is on the desktop, when it is installed there.
-    pub claude: Option<String>,
-    pub anthropic: bool,
-    pub openai: bool,
-    pub google: bool,
-}
-
-impl DeskHas {
-    #[cfg(not(target_arch = "wasm32"))]
-    pub fn json(&self) -> Value {
-        json!({"claude": self.claude, "anthropic": self.anthropic, "openai": self.openai, "google": self.google})
-    }
-
-    pub fn from_json(v: &Value) -> DeskHas {
-        let flag = |k: &str| v.get(k).and_then(|b| b.as_bool()).unwrap_or(false);
-        DeskHas { claude: v.get("claude").and_then(|c| c.as_str()).map(String::from), anthropic: flag("anthropic"), openai: flag("openai"), google: flag("google") }
-    }
-}
-
-/// Stands for a key the desktop app keeps, in a browser client (which never sees the key).
-const KEPT_ON_DESKTOP: &str = "kept by the desktop app";
-
 impl AiSettings {
     pub fn load() -> Self {
         let mut s = AiSettings::default();
         let Some(v) = settings_path().and_then(|p| std::fs::read_to_string(p).ok()).and_then(|t| serde_json::from_str::<Value>(&t).ok()) else {
             return s;
         };
-        let get = |k: &str| v.get(k).and_then(|x| x.as_str()).map(String::from).filter(|x| !x.is_empty());
         s.apply_choices(&v);
         // Settings saved before the setup existed get the setup once too.
         s.onboarded = v.get("onboarded").and_then(|b| b.as_bool()).unwrap_or(false);
-        s.mirror = v.get("mirror").and_then(|b| b.as_bool()).unwrap_or(false);
-        // Anything but an explicit `false` keeps the mirror to this computer.
-        s.mirror_local_only = v.get("mirror_local_only").and_then(|b| b.as_bool()).unwrap_or(true);
-        s.mirror_port = v.get("mirror_port").and_then(|p| p.as_u64()).and_then(|p| u16::try_from(p).ok()).filter(|p| *p >= 1024).unwrap_or(crate::wire::DEFAULT_PORT);
-        s.mirror_key = get("mirror_key").unwrap_or_default();
         s
     }
 
-    /// Take the choices `v` names (the settings file, or what a browser client changed): the
-    /// way to Claude, the keys, the chat's choices and the theme. What it doesn't name stays.
-    /// Not the first-run flag nor the web mirror's settings, which only the file sets.
+    /// Take the choices `v` names (from the settings file): the way to Claude, the keys,
+    /// the chat's choices and the theme. What it doesn't name stays. Not the first-run flag.
     pub fn apply_choices(&mut self, v: &Value) {
         let get = |k: &str| v.get(k).and_then(|x| x.as_str()).map(String::from).filter(|x| !x.is_empty());
         // "backend" is the name an earlier Plume used.
@@ -358,8 +305,7 @@ impl AiSettings {
                 *key = k.trim().to_string();
             }
         }
-        // Unlike the keys, a URL is told to a browser client, and an empty one (back to the
-        // default) is a choice too.
+        // An empty URL (back to the default) is a choice too.
         for (name, url) in [("anthropic_url", &mut self.anthropic_url), ("openai_url", &mut self.openai_url), ("google_url", &mut self.google_url)] {
             if let Some(u) = v.get(name).and_then(|u| u.as_str()) {
                 *url = u.trim().to_string();
@@ -405,8 +351,7 @@ impl AiSettings {
         }
     }
 
-    /// The choices a browser client is told (and tells back when it changes one): everything
-    /// `apply_choices` reads but the keys, which never leave this computer.
+    /// Everything `apply_choices` reads but the keys (`save` adds those).
     pub fn choices(&self) -> Value {
         json!({
             "claude_via": match self.claude_via { ClaudeVia::ClaudeCode => "claude_code", ClaudeVia::ApiKey => "api_key" },
@@ -426,23 +371,10 @@ impl AiSettings {
         })
     }
 
-    /// Which keys this computer has to design with (see `DeskHas`; where Claude Code is, the
-    /// caller fills in).
-    #[cfg(not(target_arch = "wasm32"))]
-    pub fn has_keys(&self) -> DeskHas {
-        DeskHas {
-            claude: None,
-            anthropic: self.anthropic_key().is_some(),
-            openai: self.openai_key().is_some(),
-            google: self.google_key().is_some(),
-        }
-    }
-
     /// Saved in the person's own config folder, readable only by them.
     pub fn save(&self) -> Result<(), String> {
-        // A browser client keeps no settings of its own: what changes there is sent to the
-        // desktop app (`client`), which saves it. (And a test never writes the person's.)
-        if self.desk.is_some() || cfg!(target_arch = "wasm32") || cfg!(test) {
+        // A test never writes the person's.
+        if cfg!(test) {
             return Ok(());
         }
         let p = settings_path().ok_or("no config folder")?;
@@ -455,10 +387,6 @@ impl AiSettings {
             ("openai_key", json!(self.openai_key.trim())),
             ("google_key", json!(self.google_key.trim())),
             ("onboarded", json!(self.onboarded)),
-            ("mirror", json!(self.mirror)),
-            ("mirror_local_only", json!(self.mirror_local_only)),
-            ("mirror_port", json!(self.mirror_port)),
-            ("mirror_key", json!(self.mirror_key)),
         ] {
             v[k] = x;
         }
@@ -466,41 +394,29 @@ impl AiSettings {
     }
 
     pub fn anthropic_key(&self) -> Option<String> {
-        own_or_env(&self.anthropic_key, &["ANTHROPIC_API_KEY"]).or_else(|| self.kept(|d| d.anthropic))
+        own_or_env(&self.anthropic_key, &["ANTHROPIC_API_KEY"])
     }
     pub fn openai_key(&self) -> Option<String> {
-        own_or_env(&self.openai_key, &["OPENAI_API_KEY"]).or_else(|| self.kept(|d| d.openai))
+        own_or_env(&self.openai_key, &["OPENAI_API_KEY"])
     }
     pub fn google_key(&self) -> Option<String> {
-        own_or_env(&self.google_key, &["GEMINI_API_KEY", "GOOGLE_API_KEY"]).or_else(|| self.kept(|d| d.google))
+        own_or_env(&self.google_key, &["GEMINI_API_KEY", "GOOGLE_API_KEY"])
     }
 
     /// The address of `path` on each provider's API (the custom URL, or the provider's own).
-    #[cfg(not(target_arch = "wasm32"))]
     pub fn anthropic_endpoint(&self, path: &str) -> String {
         endpoint(&self.anthropic_url, DEFAULT_ANTHROPIC_URL, path)
     }
-    #[cfg(not(target_arch = "wasm32"))]
     pub fn openai_endpoint(&self, path: &str) -> String {
         endpoint(&self.openai_url, DEFAULT_OPENAI_URL, path)
     }
-    #[cfg(not(target_arch = "wasm32"))]
     pub fn google_endpoint(&self, path: &str) -> String {
         endpoint(&self.google_url, DEFAULT_GOOGLE_URL, path)
     }
 
-    /// In a browser client: a stand-in for a key the desktop app says it has.
-    fn kept(&self, which: impl Fn(&DeskHas) -> bool) -> Option<String> {
-        self.desk.as_ref().filter(|d| which(d)).map(|_| KEPT_ON_DESKTOP.to_string())
-    }
-
-    /// Where Claude Code is on the computer that runs the agents: this one, or in a browser
-    /// client the desktop's.
+    /// Where Claude Code is on this computer.
     pub fn claude(&self) -> Option<PathBuf> {
-        match &self.desk {
-            Some(d) => d.claude.as_ref().map(PathBuf::from),
-            None => find_claude(),
-        }
+        find_claude()
     }
 
     pub fn key_for(&self, p: Provider) -> Option<String> {
@@ -705,12 +621,10 @@ pub struct Entry {
 pub enum AgentMsg {
     Item(Option<String>, ChatItem),
     /// The full Anthropic API conversation after a finished request (main agent only).
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     History(Vec<Value>),
     /// The Claude Code session to resume next time (main agent only).
     Session(String),
     /// The OpenAI response to continue from next time (main agent only).
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     Response(String),
     Finished { who: Option<String>, ok: bool },
     /// More answer text as it streams.
@@ -866,12 +780,6 @@ pub struct Ai {
     pub prompts: Vec<PromptRun>,
     pub prompt_waits: Vec<PromptWait>,
     pub prompt_seq: u64,
-    /// In a browser client (Some there): what the chat asks the desktop app to do, where the
-    /// conversations and the agents are. `client` sends it on.
-    pub asks: Option<Vec<Value>>,
-    /// In a browser client: the desktop app's skills (name and description), its own files
-    /// included. The client only lists and names them; the desktop app reads what they say.
-    pub desk_skills: Option<Vec<(String, String)>>,
     /// The Claude models the picker offers, as the provider lists them.
     pub claude_models: crate::claude_models::ClaudeModels,
 }
@@ -927,13 +835,13 @@ pub struct SavedChat {
 }
 
 fn now_secs() -> u64 {
-    web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
 /// A conversation id (microseconds; two made at once still differ).
 pub fn new_chat_id() -> u64 {
     static BUMP: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-    web_time::SystemTime::now().duration_since(web_time::UNIX_EPOCH).map(|d| d.as_micros() as u64).unwrap_or(0) + BUMP.fetch_add(1, Ordering::Relaxed)
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_micros() as u64).unwrap_or(0) + BUMP.fetch_add(1, Ordering::Relaxed)
 }
 
 /// A conversation's name: its first message, shortened.
@@ -1009,20 +917,6 @@ fn entry_from(v: &Value) -> Option<Entry> {
         _ => ChatItem::Note(text),
     };
     Some(Entry { who: v.get("who").and_then(|w| w.as_str()).map(String::from), key: v.get("key").and_then(|k| k.as_str()).map(String::from), item })
-}
-
-/// A chat line as a browser client is shown it: as it is kept, plus what only matters while
-/// it is live (the key streamed text is found by, a tool still running).
-#[cfg(not(target_arch = "wasm32"))]
-fn entry_wire(e: &Entry) -> Value {
-    let mut v = entry_json(e);
-    if let Some(k) = &e.key {
-        v["key"] = json!(k);
-    }
-    if matches!(e.item, ChatItem::Tool { state: ToolState::Running, .. }) {
-        v["state"] = json!("running");
-    }
-    v
 }
 
 fn saved_json(c: &SavedChat) -> Value {
@@ -1106,74 +1000,6 @@ impl Ai {
     /// Nothing said in any conversation.
     pub fn no_chats(&self) -> bool {
         self.items.is_empty() && self.chats.is_empty()
-    }
-
-    /// The open tab's chat as a browser client is shown it: the open conversation's lines, how
-    /// many agents and pictures are on the way, and the other conversations by name.
-    #[cfg(not(target_arch = "wasm32"))]
-    pub fn chat_wire(&self) -> Value {
-        json!({
-            "id": self.chat_id.to_string(),
-            "items": self.items.iter().map(entry_wire).collect::<Vec<_>>(),
-            "running": self.running,
-            "images": self.pending_images,
-            "chats": self.chats.iter().map(|c| json!({"id": c.id.to_string(), "title": c.title, "updated": c.updated})).collect::<Vec<_>>(),
-        })
-    }
-
-    /// In a browser client: show the chat the desktop app sent (`chat_wire`).
-    pub fn take_chat_wire(&mut self, v: &Value) {
-        let id = |v: &Value| v.get("id").and_then(|i| i.as_str()).and_then(|i| i.parse::<u64>().ok());
-        let count = |k: &str| v.get(k).and_then(|n| n.as_u64()).unwrap_or(0) as usize;
-        self.chat_id = id(v).unwrap_or(self.chat_id);
-        self.items = v.get("items").and_then(|i| i.as_array()).map(|a| a.iter().filter_map(entry_from).collect()).unwrap_or_default();
-        self.running = count("running");
-        self.pending_images = count("images");
-        self.chats = v
-            .get("chats")
-            .and_then(|c| c.as_array())
-            .map(|a| {
-                a.iter()
-                    .filter_map(|c| {
-                        Some(SavedChat {
-                            id: id(c)?,
-                            title: c.get("title").and_then(|t| t.as_str()).unwrap_or("New conversation").to_string(),
-                            updated: c.get("updated").and_then(|u| u.as_u64()).unwrap_or(0),
-                            items: vec![],
-                            history: vec![],
-                            session: None,
-                            response: None,
-                            convo_model: None,
-                        })
-                    })
-                    .collect()
-            })
-            .unwrap_or_default();
-    }
-
-    /// Changes whenever `chat_wire` would say something else, without writing it out: text only
-    /// grows while it streams, so its length stands for it.
-    #[cfg(not(target_arch = "wasm32"))]
-    pub fn chat_stamp(&self) -> u64 {
-        use std::hash::{Hash, Hasher};
-        let mut h = std::collections::hash_map::DefaultHasher::new();
-        (self.chat_id, self.running, self.pending_images, self.items.len()).hash(&mut h);
-        for e in &self.items {
-            e.who.hash(&mut h);
-            match &e.item {
-                ChatItem::User(t) => (0u8, t.len()).hash(&mut h),
-                ChatItem::Assistant(t) => (1u8, t.len()).hash(&mut h),
-                ChatItem::Tool { text, state } => (2u8, text, *state as u8).hash(&mut h),
-                ChatItem::Thinking(t) => (3u8, t.len()).hash(&mut h),
-                ChatItem::Error(t) => (4u8, t.len()).hash(&mut h),
-                ChatItem::Note(t) => (5u8, t).hash(&mut h),
-                ChatItem::Nodes(n) => (6u8, n).hash(&mut h),
-            }
-        }
-        for c in &self.chats {
-            (c.id, &c.title, c.updated).hash(&mut h);
-        }
-        h.finish()
     }
 }
 
@@ -1298,28 +1124,7 @@ impl Ai {
             prompts: vec![],
             prompt_waits: vec![],
             prompt_seq: 0,
-            asks: None,
-            desk_skills: None,
             claude_models: crate::claude_models::ClaudeModels::new(),
-        }
-    }
-
-    /// The skills to pick from: this computer's, or in a browser client the desktop's.
-    pub fn skill_list(&self) -> Vec<crate::skills::Skill> {
-        match &self.desk_skills {
-            Some(list) => list.iter().map(|(name, description)| crate::skills::Skill { name: name.clone(), description: description.clone(), body: String::new() }).collect(),
-            None => crate::skills::all(),
-        }
-    }
-
-    /// In a browser client: hand `cmd` to the desktop app and answer true.
-    fn ask(&mut self, cmd: Value) -> bool {
-        match self.asks.as_mut() {
-            Some(q) => {
-                q.push(cmd);
-                true
-            }
-            None => false,
         }
     }
 
@@ -1408,9 +1213,6 @@ impl Ai {
     }
 
     pub fn stop(&mut self) {
-        if self.asks.is_some() && self.ask(json!({"cmd": "chat.stop"})) {
-            return;
-        }
         self.cancel.store(true, Ordering::SeqCst);
         self.cook = None;
         if let Ok(mut ch) = self.children.lock() {
@@ -1422,9 +1224,6 @@ impl Ai {
 
     /// Start a new conversation; the open one (if anything was said) joins the project's list.
     pub fn new_chat(&mut self) {
-        if self.asks.is_some() && self.ask(json!({"cmd": "chat.new"})) {
-            return;
-        }
         self.stop();
         self.shelve_current();
         self.clear_current();
@@ -1460,10 +1259,6 @@ impl Ai {
         if id == self.chat_id {
             return;
         }
-        // (Ids travel as text: a browser's numbers don't hold all of a u64.)
-        if self.asks.is_some() && self.ask(json!({"cmd": "chat.open", "id": id.to_string()})) {
-            return;
-        }
         let Some(i) = self.chats.iter().position(|s| s.id == id) else { return };
         self.stop();
         self.shelve_current();
@@ -1480,9 +1275,6 @@ impl Ai {
 
     /// Forget a conversation (the open one leaves an empty one in its place).
     pub fn delete_chat(&mut self, id: u64) {
-        if self.asks.is_some() && self.ask(json!({"cmd": "chat.delete", "id": id.to_string()})) {
-            return;
-        }
         if id == self.chat_id {
             self.stop();
             self.clear_current();
@@ -1585,7 +1377,6 @@ impl Out {
     }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn http() -> ureq::Agent {
     ureq::Agent::config_builder()
         .http_status_as_error(false)
@@ -1594,37 +1385,14 @@ fn http() -> ureq::Agent {
         .into()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn read_json(resp: &mut ureq::http::Response<ureq::Body>) -> Result<Value, String> {
     resp.body_mut().with_config().limit(96 * 1024 * 1024).read_json::<Value>().map_err(|e| format!("Unreadable answer: {e}"))
 }
 
-/// In the browser client the agents and the image models run in the desktop app, which holds
-/// the keys; these stand in until the chat is carried over to it.
-#[cfg(target_arch = "wasm32")]
-const ONLY_ON_DESKTOP: &str = "The chat isn't available from the browser yet. Use it in Plume on the desktop.";
-
-#[cfg(target_arch = "wasm32")]
-fn run_anthropic(_: &AiSettings, _: Vec<Value>, _: &Job, _: &Sender<ToolCall>, _: &Out, _: &AtomicBool) -> Result<(), String> {
-    Err(ONLY_ON_DESKTOP.into())
-}
-
-#[cfg(target_arch = "wasm32")]
-fn run_openai(_: &AiSettings, _: Option<String>, _: &Job, _: &Sender<ToolCall>, _: &Out, _: &AtomicBool) -> Result<(), String> {
-    Err(ONLY_ON_DESKTOP.into())
-}
-
-#[cfg(target_arch = "wasm32")]
-pub fn generate_image(_: &AiSettings, _: &str, _: f32) -> Result<Vec<u8>, String> {
-    Err(ONLY_ON_DESKTOP.into())
-}
-
-#[cfg(not(target_arch = "wasm32"))]
 fn error_message(body: &Value) -> String {
     body.pointer("/error/message").and_then(|m| m.as_str()).unwrap_or("no details").to_string()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn api_error(service: &str, status: u16, body: &Value) -> String {
     let msg = error_message(body);
     let key_problem = status == 401 || status == 403 || (status == 400 && msg.to_lowercase().contains("api key"));
@@ -1636,14 +1404,12 @@ fn api_error(service: &str, status: u16, body: &Value) -> String {
 }
 
 /// Whether a 400 is about one of these request fields (then the request is retried without them).
-#[cfg(not(target_arch = "wasm32"))]
 fn rejects(status: u16, body: &Value, words: &[&str]) -> bool {
     let msg = error_message(body).to_lowercase();
     status == 400 && words.iter().any(|w| msg.contains(w))
 }
 
 /// Ask the interface thread to run a tool and wait for its answer.
-#[cfg(not(target_arch = "wasm32"))]
 fn call_tool(tool_tx: &Sender<ToolCall>, out: &Out, name: &str, input: Value, preview: &str) -> Result<Value, String> {
     let ctx = &out.ctx;
     let (tx, rx) = mpsc::channel();
@@ -1652,7 +1418,6 @@ fn call_tool(tool_tx: &Sender<ToolCall>, out: &Out, name: &str, input: Value, pr
     rx.recv_timeout(crate::mcp::REQUEST_TIMEOUT).map_err(|_| "The editor didn't answer in time".to_string())?
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn tool_text(r: &Result<Value, String>, name: &str) -> (String, bool) {
     match r {
         Ok(Value::String(s)) => (s.clone(), false),
@@ -1662,7 +1427,6 @@ fn tool_text(r: &Result<Value, String>, name: &str) -> (String, bool) {
 }
 
 /// Read a server-sent event stream, handing each `data:` JSON to `f` until it returns false.
-#[cfg(not(target_arch = "wasm32"))]
 fn read_sse(resp: ureq::http::Response<ureq::Body>, cancel: &AtomicBool, mut f: impl FnMut(Value) -> Result<bool, String>) -> Result<(), String> {
     let reader = BufReader::new(resp.into_body().into_reader());
     for line in reader.lines() {
@@ -1717,14 +1481,12 @@ pub fn tool_label(name: &str, input: &Value) -> String {
 }
 
 /// Whether a 400 is about reasoning that was sent back in a changed conversation.
-#[cfg(not(target_arch = "wasm32"))]
 fn refuses_reasoning(status: u16, body: &Value) -> bool {
     let msg = error_message(body).to_lowercase();
     status == 400 && msg.contains("signature") && msg.contains("thinking")
 }
 
 /// Take Claude's reasoning out of the conversation; false when there was none.
-#[cfg(not(target_arch = "wasm32"))]
 fn drop_reasoning(history: &mut Vec<Value>) -> bool {
     let mut dropped = false;
     history.retain_mut(|m| {
@@ -1739,7 +1501,6 @@ fn drop_reasoning(history: &mut Vec<Value>) -> bool {
 
 /// Keep only a conversation that ends with a whole answer from Claude, so the next request is
 /// valid: not with the person's message, nor with tool calls that were never answered.
-#[cfg(not(target_arch = "wasm32"))]
 fn trim_history(history: &mut Vec<Value>) {
     let whole = |m: &Value| {
         let calls = m.get("content").and_then(|c| c.as_array()).is_some_and(|c| c.iter().any(|b| str_at(b, "/type") == "tool_use"));
@@ -1754,7 +1515,6 @@ fn trim_history(history: &mut Vec<Value>) {
 /// for tools. Answers stream (`stream: true`), so text, reasoning and tool input show as they
 /// arrive. Effort and adaptive thinking are sent as `effort` and `thinking: {type: "adaptive"}`;
 /// a model that refuses them gets the request without them.
-#[cfg(not(target_arch = "wasm32"))]
 fn run_anthropic(settings: &AiSettings, mut history: Vec<Value>, job: &Job, tool_tx: &Sender<ToolCall>, out: &Out, cancel: &AtomicBool) -> Result<(), String> {
     let key = settings.anthropic_key().ok_or("No Anthropic API key")?;
     let agent = http();
@@ -1922,7 +1682,6 @@ fn run_anthropic(settings: &AiSettings, mut history: Vec<Value>, job: &Job, tool
 /// The chat agent over the OpenAI Responses API with function tools, continuing the conversation
 /// with `previous_response_id`. Effort goes in `reasoning.effort`. Answers stream, so text and
 /// tool arguments show as they arrive.
-#[cfg(not(target_arch = "wasm32"))]
 fn run_openai(settings: &AiSettings, previous: Option<String>, job: &Job, tool_tx: &Sender<ToolCall>, out: &Out, cancel: &AtomicBool) -> Result<(), String> {
     let key = settings.openai_key().ok_or("No OpenAI API key")?;
     let agent = http();
@@ -2262,7 +2021,6 @@ fn signed_out(err: &str) -> bool {
 // ------------------------------------------------------------------ images
 
 /// OpenAI's sizes closest to a node's shape.
-#[cfg(not(target_arch = "wasm32"))]
 fn openai_size(aspect: f32) -> &'static str {
     if aspect > 1.2 {
         "1536x1024"
@@ -2274,7 +2032,6 @@ fn openai_size(aspect: f32) -> &'static str {
 }
 
 /// The Gemini aspect ratio closest to a node's shape.
-#[cfg(not(target_arch = "wasm32"))]
 fn gemini_aspect(aspect: f32) -> &'static str {
     const RATIOS: [(&str, f32); 10] = [
         ("21:9", 21.0 / 9.0),
@@ -2292,7 +2049,6 @@ fn gemini_aspect(aspect: f32) -> &'static str {
     RATIOS.iter().min_by(|x, y| (x.1.ln() - a).abs().total_cmp(&(y.1.ln() - a).abs())).map(|r| r.0).unwrap_or("1:1")
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn model_missing(status: u16, body: &Value) -> bool {
     let msg = error_message(body).to_lowercase();
     status == 404 || ((status == 400 || status == 403) && (msg.contains("model") && (msg.contains("not found") || msg.contains("does not exist") || msg.contains("not supported") || msg.contains("invalid"))))
@@ -2300,7 +2056,6 @@ fn model_missing(status: u16, body: &Value) -> bool {
 
 /// The closest image model this key can use, when the preferred one isn't offered: Gemini models
 /// with "image" in their name, or OpenAI's "gpt-image" models, preferring the hint, newest first.
-#[cfg(not(target_arch = "wasm32"))]
 fn resolve_image_model(settings: &AiSettings, provider: Provider, key: &str, hint: &str) -> Option<String> {
     let agent = http();
     let mut resp = match provider {
@@ -2324,7 +2079,6 @@ fn resolve_image_model(settings: &AiSettings, provider: Provider, key: &str, hin
 }
 
 /// Generate one picture and return its bytes, with the image model picked in the chat.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn generate_image(settings: &AiSettings, prompt: &str, aspect: f32) -> Result<Vec<u8>, String> {
     let m = image_model(&settings.image_model);
     let key = settings.key_for(m.provider).ok_or_else(|| settings.image_not_ready().unwrap_or_default())?;
@@ -2346,7 +2100,6 @@ pub fn generate_image(settings: &AiSettings, prompt: &str, aspect: f32) -> Resul
 }
 
 /// Err((model_missing, message)).
-#[cfg(not(target_arch = "wasm32"))]
 fn openai_image(settings: &AiSettings, key: &str, model: &str, prompt: &str, aspect: f32) -> Result<Vec<u8>, (bool, String)> {
     use base64::Engine;
     let agent = http();
@@ -2374,7 +2127,6 @@ fn openai_image(settings: &AiSettings, key: &str, model: &str, prompt: &str, asp
 }
 
 /// Nano Banana: Gemini `generateContent` asking for an image in the node's aspect ratio.
-#[cfg(not(target_arch = "wasm32"))]
 fn gemini_image(settings: &AiSettings, key: &str, model: &str, prompt: &str, aspect: f32) -> Result<Vec<u8>, (bool, String)> {
     use base64::Engine;
     let agent = http();
@@ -2446,7 +2198,7 @@ mod tests {
         assert_eq!(s.anthropic_endpoint("/v1/messages"), "https://proxy.example/anthropic/v1/messages");
         assert_eq!(s.openai_endpoint("/images/generations"), "http://localhost:11434/v1/images/generations");
         assert_eq!(s.google_endpoint("/v1beta/models/m:generateContent"), "https://gw.example/v1beta/models/m:generateContent");
-        // A browser client is told the URLs, and clearing one goes back to the default.
+        // The URLs are kept with the choices, and clearing one goes back to the default.
         let mut other = AiSettings::default();
         other.apply_choices(&s.choices());
         assert_eq!(other.openai_url, "http://localhost:11434/v1");

@@ -60,7 +60,6 @@ https://github.com/user-attachments/assets/1cfd0aab-9a09-4aa3-9803-004017edc24c
 - [Handing the prototype to your coding agent](#handing-the-prototype-to-your-coding-agent)
 - [Working on the canvas by hand](#working-on-the-canvas-by-hand)
 - [Playing the prototype](#playing-the-prototype)
-- [Reaching Plume from a browser](#reaching-plume-from-a-browser)
 - [The document format](#the-document-format)
 - [How the code is organised](#how-the-code-is-organised)
 - [Status and known gaps](#status-and-known-gaps)
@@ -200,22 +199,6 @@ This builds a release binary and installs it for the current user: the program
 in `~/.local/bin/plume`, its icon, and a menu and desktop shortcut. It deletes
 nothing; every output is written over in place.
 
-### The browser client (optional)
-
-The desktop app can serve a copy of itself compiled for the browser. That copy
-is built separately and embedded into the desktop binary:
-
-```bash
-rustup target add wasm32-unknown-unknown
-cargo install wasm-bindgen-cli --version <the wasm-bindgen version in Cargo.lock> --locked
-./build-web.sh           # writes web-dist/
-cargo build --release    # picks web-dist/ up
-```
-
-`build-web.sh` checks both tools and prints the exact install command when one is
-missing or has the wrong version. `build-and-install.sh` runs it first. Without
-it Plume still builds; Settings › Web then offers the whole-window mirror only.
-
 ### Windows
 
 `./build-and-install.sh --windows` cross-compiles from Linux with
@@ -331,8 +314,6 @@ flowchart LR
     A["Claude Code, Codex,<br/>Cursor, ..."] -- "MCP over stdio" --> B["plume --mcp"]
     B -- "local socket" --> C["Plume window<br/>(the open design)"]
     D["Built-in chat agent"] --> C
-    C -- "document feed" --> E["Browser client<br/>(WebAssembly)"]
-    E -- "changes, by layer id" --> C
 ```
 
 On Linux and macOS the server talks to the window over a Unix socket in
@@ -401,23 +382,6 @@ Agents wire what they draw, so "a three-step checkout with a confirm dialog" is
 ready to play. The interactions run in Plume only: the HTML export is still
 static markup, and `view_nodes` gives them to agents as `data-interactions`.
 
-## Reaching Plume from a browser
-
-Turn on **Settings › Web** and the open Plume serves two pages from port 7586:
-
-- **Live canvas** (`/app/`): Plume itself, compiled to WebAssembly, running as a
-  client of the desktop app. It draws and edits its own copy of the document, so
-  panning, zooming and dragging never wait for the network. What it changes
-  travels to the desktop as a short list of edits keyed by layer id, and the
-  desktop's copy, which is the one that counts, comes back on a feed. Tabs, the
-  chat, open and save work from the browser too. API keys are never sent to it.
-- **Whole window** (`/`): a mirror of the desktop window as pictures, with the
-  pointer and keyboard sent back.
-
-By default only this computer can connect. Clearing "Only on this computer"
-opens the port to your network. The link carries a key and the port answers
-nothing without it, so treat the link like a password.
-
 ## The document format
 
 A design is one JSON file (`.plm`) that round-trips with every property intact:
@@ -454,8 +418,7 @@ JSON, and saves them back under their own name.
 ## How the code is organised
 
 One crate, one binary. The interface is [egui](https://github.com/emilk/egui)
-(through eframe), which is what lets the same program run natively and in a
-browser.
+(through eframe).
 
 | Area | Files |
 |---|---|
@@ -466,7 +429,6 @@ browser.
 | Export | `export.rs` (HTML with CSS or Tailwind, SVG) |
 | AI | `ai.rs` (providers and agents), `claude_models.rs` (which Claude models the picker offers), `chat.rs`, `prompt_ui.rs`, `tools.rs` (the tool set shared by chat and MCP), `inspect.rs`, `guide.rs`, `skills.rs`, `agentfx.rs` (what agents do, shown on the canvas) |
 | MCP | `mcp.rs` |
-| Browser | `mirror.rs` (window mirror and HTTP server), `backend.rs` and `client.rs` (the two ends of the WebAssembly client), `wire.rs`, `sync.rs` (edits as id-keyed diffs) |
 
 Every source file opens with a comment that says what it is for and how it works.
 

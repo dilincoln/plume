@@ -354,12 +354,6 @@ pub struct App {
     pub show_links: bool,
     /// The zoom the last picture was taken at (for view_nodes' caption).
     shot_zoom: f32,
-    /// The web mirror (Settings › Web), when it is on.
-    #[cfg(not(target_arch = "wasm32"))]
-    pub mirror: crate::mirror::Mirror,
-    /// Set when this Plume runs in a browser as a client of the desktop app (see `client`):
-    /// it works on the desktop's document, and what it changes goes back there.
-    pub client: Option<crate::client::Client>,
 }
 
 impl App {
@@ -436,9 +430,6 @@ impl App {
         link_pick: None,
         show_links: true,
         shot_zoom: 1.0,
-        #[cfg(not(target_arch = "wasm32"))]
-        mirror: Default::default(),
-        client: None,
         egui_ctx: Some(ctx.clone()),
         ai: crate::ai::Ai::new(),
         fx: Default::default(),
@@ -460,7 +451,6 @@ impl App {
         app
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
     pub fn new(cc: &eframe::CreationContext<'_>, file: Option<PathBuf>, screenshot: Option<PathBuf>) -> Self {
         theme::install_fonts(&cc.egui_ctx);
         let mut toast = None;
@@ -479,8 +469,6 @@ impl App {
         app.start_tabs(file.as_deref(), &cc.egui_ctx);
         app.ensure_bridge(&cc.egui_ctx);
         app.follow_theme(&cc.egui_ctx);
-        #[cfg(not(target_arch = "wasm32"))]
-        app.apply_mirror(&cc.egui_ctx);
         if !app.ai.settings.onboarded && app.screenshot_path.is_none() {
             app.open_onboarding();
         }
@@ -559,40 +547,6 @@ impl App {
         app
     }
 
-    /// Plume in a browser: an empty canvas until the desktop app's document arrives, and a
-    /// chat that asks the desktop app for everything it does.
-    #[cfg(target_arch = "wasm32")]
-    pub fn new_client(cc: &eframe::CreationContext<'_>) -> Self {
-        theme::install_fonts(&cc.egui_ctx);
-        let mut app = App::from_parts(Document::empty(), &cc.egui_ctx, None, None);
-        app.reset_theme_selection();
-        app.ai.asks = Some(Vec::new());
-        app.client = Some(crate::client::Client::connect(&cc.egui_ctx));
-        app
-    }
-
-    /// Make the web mirror match the settings: start it, stop it, or move it between this
-    /// computer only and the network. The link's key is made the first time it is needed.
-    #[cfg(not(target_arch = "wasm32"))]
-    pub fn apply_mirror(&mut self, ctx: &egui::Context) {
-        // A screenshot run leaves the port to the Plume the person has open; PLUME_SHOT_MIRROR=1
-        // starts it anyway (to try the mirror against a window that never takes the focus).
-        if self.screenshot_path.is_some() && std::env::var_os("PLUME_SHOT_MIRROR").is_none() {
-            return;
-        }
-        let s = &mut self.ai.settings;
-        if s.mirror && s.mirror_key.is_empty() {
-            s.mirror_key = crate::mirror::new_token();
-            if let Err(e) = s.save() {
-                self.mirror.stop();
-                self.mirror.error = Some(format!("Couldn't save the link's key: {e}"));
-                return;
-            }
-        }
-        let s = &self.ai.settings;
-        self.mirror.apply(ctx, s.mirror, s.mirror_local_only, s.mirror_port, &s.mirror_key);
-    }
-
     pub fn reset_theme_selection(&mut self) {
         self.theme_sel.clear();
         for (axis, vals) in self.doc.themes() {
@@ -629,39 +583,21 @@ impl App {
         let merge = !key.is_empty() && self.last_checkpoint.0 == key && now - self.last_checkpoint.1 < 1.0;
         self.last_checkpoint = (key.to_string(), now);
         if !merge {
-            if let Some(c) = self.client.as_mut() {
-                // In a browser client the history is the desktop's: it is told a step begins.
-                c.begin_step();
-            } else {
-                self.undo.push(Snapshot { json: self.doc.json.clone(), selection: self.selection.clone() });
-                if self.undo.len() > 300 {
-                    self.undo.remove(0);
-                }
-                self.redo.clear();
+            self.undo.push(Snapshot { json: self.doc.json.clone(), selection: self.selection.clone() });
+            if self.undo.len() > 300 {
+                self.undo.remove(0);
             }
+            self.redo.clear();
         }
         self.touch();
     }
 
-    /// In a browser client, say that this needs the desktop app and answer true: the few
-    /// things that can't be asked of it from a browser (a picture for the clipboard, font
-    /// files to bring into the design).
-    pub fn desktop_only(&mut self) -> bool {
-        if self.client.is_none() {
-            return false;
-        }
-        if let Some(ctx) = self.egui_ctx.clone() {
-            self.notify(&ctx, "That's done in the desktop app for now");
-        }
-        true
-    }
-
     pub fn can_undo(&self) -> bool {
-        self.client.as_ref().map_or(!self.undo.is_empty(), |c| c.can_undo)
+        !self.undo.is_empty()
     }
 
     pub fn can_redo(&self) -> bool {
-        self.client.as_ref().map_or(!self.redo.is_empty(), |c| c.can_redo)
+        !self.redo.is_empty()
     }
 
     /// Whether the pointer is busy moving, sizing or drawing something on the canvas.
@@ -674,9 +610,6 @@ impl App {
     }
 
     pub fn undo(&mut self) {
-        if let Some(c) = self.client.as_mut() {
-            return c.ask(serde_json::json!({"cmd": "undo"}));
-        }
         if let Some(s) = self.undo.pop() {
             self.redo.push(Snapshot { json: self.doc.json.clone(), selection: self.selection.clone() });
             self.doc.json = s.json;
@@ -687,9 +620,6 @@ impl App {
     }
 
     pub fn redo(&mut self) {
-        if let Some(c) = self.client.as_mut() {
-            return c.ask(serde_json::json!({"cmd": "redo"}));
-        }
         if let Some(s) = self.redo.pop() {
             self.undo.push(Snapshot { json: self.doc.json.clone(), selection: self.selection.clone() });
             self.doc.json = s.json;
@@ -1189,10 +1119,7 @@ impl App {
     pub fn set_theme_mode(&mut self, ctx: &egui::Context, mode: crate::ai::ThemeMode) {
         self.ai.settings.theme = mode;
         let _ = self.ai.settings.save();
-        // (A browser client turns light or dark when the desktop app, told of the choice, does.)
-        if self.client.is_none() {
-            self.follow_theme(ctx);
-        }
+        self.follow_theme(ctx);
     }
 
     pub fn open_onboarding(&mut self) {
@@ -2928,25 +2855,14 @@ impl App {
 
     pub fn frame(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        // In a browser, as a client of the desktop app (see `client`): the same canvas, tools
-        // and panels on the document the desktop app sent. Its tabs, chat and settings are
-        // shown here and changed by asking it; the agents and the files stay there.
-        let client = self.client.is_some();
-        if client {
-            self.pump_client(&ctx);
-        }
         self.apply_theme(&ctx);
         self.frame_count += 1;
         crate::fonts::frame(&ctx, &self.doc);
         self.ensure_tree(&ctx);
-        if !client {
-            #[cfg(not(target_arch = "wasm32"))]
-            self.apply_client_edits(&ctx);
-            self.route_mcp_calls();
-            self.pump_background(&ctx);
-            self.pump_ai(&ctx);
-            self.ensure_tree(&ctx);
-        }
+        self.route_mcp_calls();
+        self.pump_background(&ctx);
+        self.pump_ai(&ctx);
+        self.ensure_tree(&ctx);
         if self.play.is_none() {
             crate::shortcuts::handle(self, &ctx);
         }
@@ -2997,21 +2913,11 @@ impl App {
                 crate::panels::zoom_island(self, ui);
                 crate::sidebar::show_panel_button(self, ui);
             }
-            if client {
-                self.client_status(ui);
-            }
         });
         if crate::fontui::custom_requested(&ctx) {
             crate::fontui::open_custom(self);
         }
         crate::panels::dialogs(self, &ctx);
-        if client {
-            // The settings are the desktop's, changed from here; it also decides light or
-            // dark, and keeps the session and the conversations.
-            crate::chat::settings_window(self, &ctx);
-            crate::panels::toast(self, &ctx);
-            return self.flush_client(&ctx);
-        }
         self.follow_theme(&ctx);
         crate::chat::settings_window(self, &ctx);
         crate::chat::onboarding_window(self, &ctx);
@@ -3027,11 +2933,6 @@ impl App {
             ctx.request_repaint_after(std::time::Duration::from_millis(1200));
         }
         ctx.send_viewport_cmd(egui::ViewportCommand::Title(title));
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            self.mirror.note_cursor(&ctx);
-            self.publish_to_clients();
-        }
 
         self.screenshot_tick(&ctx);
     }
@@ -3402,8 +3303,8 @@ impl App {
         {
             use std::sync::atomic::{AtomicU64, Ordering};
             static LAST_BUSY: AtomicU64 = AtomicU64::new(0);
-            static WAIT: std::sync::OnceLock<web_time::Instant> = std::sync::OnceLock::new();
-            let started = WAIT.get_or_init(web_time::Instant::now);
+            static WAIT: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
+            let started = WAIT.get_or_init(std::time::Instant::now);
             if (crate::fonts::busy() || crate::icons::busy()) && started.elapsed() < std::time::Duration::from_secs(30) {
                 LAST_BUSY.store(self.frame_count as u64, Ordering::Relaxed);
             }
@@ -3416,9 +3317,9 @@ impl App {
         }
         // PLUME_SHOT_HOVER: wait out the fields' name delay (sidebar::TIP_DELAY) and a little more.
         if std::env::var_os("PLUME_SHOT_HOVER").is_some() {
-            static HOVER_FROM: std::sync::OnceLock<web_time::Instant> = std::sync::OnceLock::new();
+            static HOVER_FROM: std::sync::OnceLock<std::time::Instant> = std::sync::OnceLock::new();
             if self.frame_count >= 20 {
-                let from = HOVER_FROM.get_or_init(web_time::Instant::now);
+                let from = HOVER_FROM.get_or_init(std::time::Instant::now);
                 if from.elapsed().as_secs_f64() < crate::sidebar::TIP_DELAY + 2.0 {
                     ctx.request_repaint();
                     return;
@@ -3543,15 +3444,10 @@ impl eframe::App for App {
         self.frame(ui);
     }
 
-    /// Input added to what the window system reports: the web mirror's, and a test hook for
-    /// screenshot runs (PLUME_SHOT_WHEEL=ctrl|shift|plain sends one mouse-wheel notch over the
+    /// Input added to what the window system reports, a test hook for screenshot runs
+    /// (PLUME_SHOT_WHEEL=ctrl|shift|plain sends one mouse-wheel notch over the
     /// canvas with that key held, then prints the zoom and pan it caused).
-    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        // What a browser on the web mirror did since the last frame joins this window's input.
-        #[cfg(not(target_arch = "wasm32"))]
-        self.mirror.inject(ctx, raw);
-        #[cfg(target_arch = "wasm32")]
-        let _ = ctx;
+    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw: &mut egui::RawInput) {
         if self.screenshot_path.is_none() {
             return;
         }
@@ -3615,9 +3511,7 @@ impl eframe::App for App {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
     fn on_exit(&mut self) {
-        self.mirror.stop();
         // Take this window's socket away so the next Plume can listen there.
         if let Some(b) = &self.ai.bridge {
             crate::mcp::stop_bridge(b);

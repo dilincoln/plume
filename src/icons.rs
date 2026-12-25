@@ -157,21 +157,8 @@ fn font_bytes(st: &mut Store, fam: &'static str, ctx: &egui::Context) -> Option<
         });
         ctx.request_repaint();
     };
-    #[cfg(not(target_arch = "wasm32"))]
     std::thread::spawn(move || done(crate::fonts::url_file(url)));
-    // In the browser the desktop app has (or downloads) the file.
-    #[cfg(target_arch = "wasm32")]
-    {
-        let _ = url;
-        crate::client::get(&format!("iconfont?family={}", crate::wire::pct_encode(fam)), move |r| done(r.map(|r| r.bytes)));
-    }
     None
-}
-
-/// An icon family's font file for a browser client, waiting for a download when needed.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn font_file(family: &str) -> Option<Arc<Vec<u8>>> {
-    font_bytes_now(canonical(family)?)
 }
 
 /// What an icon looks like now.

@@ -1,7 +1,7 @@
 //! Play: the prototype running. It draws one screen of the open document at a time and carries
 //! out the `interactions` of its layers (see `flow`). Nothing it does changes the document: what
 //! is open, shown or scrolled lives here and is gone when Play ends. The document can change
-//! meanwhile (an agent at work, another person in the browser client) and the screen follows.
+//! meanwhile (an agent at work) and the screen follows.
 
 use crate::app::{hit_layers, App};
 use crate::flow::{self, Action, Interaction, Place, Transition, Trigger};
@@ -667,8 +667,7 @@ impl App {
         painter.text(bar.center(), Align2::CENTER_CENTER, &scene.screen.name, FontId::new(13.0, egui::FontFamily::Name("w500".into())), pal.text);
         side(ui, egui::Layout::right_to_left(egui::Align::Center), &mut |ui| {
             exit |= bar_button(ui, "x", "Stop playing (Esc)", true);
-            // A page in a browser can't make its own window full screen from here.
-            if self.client.is_none() && bar_button(ui, if p.fullscreen { "minimize" } else { "maximize" }, "Full screen (F)", true) {
+            if bar_button(ui, if p.fullscreen { "minimize" } else { "maximize" }, "Full screen (F)", true) {
                 p.set_fullscreen(&ctx, !p.fullscreen);
             }
             let label = if p.actual_size { "100%" } else { "Fit" };

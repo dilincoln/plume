@@ -49,7 +49,6 @@ impl App {
     pub fn pump_ai(&mut self, ctx: &egui::Context) {
         let now = App::now(ctx);
         let mut changed = false;
-        #[cfg(not(target_arch = "wasm32"))]
         self.ai.claude_models.refresh(&self.ai.settings, ctx);
         // Messages first, so a streamed tool's preview exists before its real call replaces it.
         let mut finished_group = false;
@@ -233,13 +232,6 @@ impl App {
         let text = text.trim().to_string();
         if self.ai.running() || text.is_empty() {
             return;
-        }
-        if let Some(c) = self.client.as_mut() {
-            // In a browser client the agents are the desktop's: it gets the message with what
-            // goes with it (the skills picked, the files to attach from its disk, the layers
-            // selected here) and the chat it sends back shows the rest.
-            let files: Vec<String> = std::mem::take(&mut self.ai.attachments).iter().map(|a| a.path.display().to_string()).collect();
-            return c.ask(serde_json::json!({"cmd": "chat.send", "text": text, "skills": std::mem::take(&mut self.ai.skills), "files": files, "ids": self.selection}));
         }
         let skills: Vec<crate::skills::Skill> = self.ai.skills.iter().filter_map(|s| crate::skills::find(s)).collect();
         let attachments = std::mem::take(&mut self.ai.attachments);
@@ -538,14 +530,6 @@ the earlier versions."
 
     /// Attach a file to the next message.
     pub fn attach(&mut self, path: &std::path::Path) {
-        if self.client.is_some() {
-            // A file of the desktop's disk: it is read there, when the message is sent.
-            let name = path.to_string_lossy().rsplit(['/', '\\']).next().unwrap_or("file").to_string();
-            if !self.ai.attachments.iter().any(|x| x.path == path) {
-                self.ai.attachments.push(Attachment { path: path.to_path_buf(), name, text: None, image: None });
-            }
-            return;
-        }
         match Attachment::load(path) {
             Ok(a) => {
                 if !self.ai.attachments.iter().any(|x| x.path == a.path) {
@@ -629,13 +613,9 @@ pub fn chat_panel(app: &mut App, ui: &mut egui::Ui) {
     });
 
     // Files dropped on the window while the chat is open are attached to the next message.
-    // (A file dropped on a browser has no place on the desktop's disk, where attachments are
-    // read: a browser client attaches with +.)
     let dropped: Vec<std::path::PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).filter(|p| !p.as_os_str().is_empty()).collect());
     for p in dropped {
-        if app.client.is_none() {
-            app.attach(&p);
-        }
+        app.attach(&p);
     }
 
     let mut send: Option<String> = None;
@@ -925,7 +905,7 @@ fn skill_picker(app: &mut App, edit: &egui::Response, tab: bool) {
         return;
     }
     let q = word.trim_start_matches('/').to_lowercase();
-    let matches: Vec<crate::skills::Skill> = app.ai.skill_list().into_iter().filter(|s| s.name.contains(&q) || s.description.to_lowercase().contains(&q)).collect();
+    let matches: Vec<crate::skills::Skill> = crate::skills::all().into_iter().filter(|s| s.name.contains(&q) || s.description.to_lowercase().contains(&q)).collect();
     let mut picked = None;
     egui::Popup::from_response(edit).open(true).align(RectAlign::TOP_START).width(edit.rect.width()).show(|ui| {
         section_label(ui, "Skills");
@@ -1326,8 +1306,7 @@ fn url_field(ui: &mut egui::Ui, t: &pu::Tone, url: &mut String, default: &str) {
 }
 
 /// The providers part of Settings and of the first-run setup: one card per provider.
-/// (`client`: in a browser, where the keys are the desktop's and never shown.)
-fn providers_form(ui: &mut egui::Ui, t: &pu::Tone, d: &mut ai::AiSettings, client: bool) {
+fn providers_form(ui: &mut egui::Ui, t: &pu::Tone, d: &mut ai::AiSettings) {
     let claude_found = d.claude();
     ui.spacing_mut().item_spacing.y = 8.0;
     card(ui, t, |ui| {
@@ -1337,7 +1316,7 @@ fn providers_form(ui: &mut egui::Ui, t: &pu::Tone, d: &mut ai::AiSettings, clien
         };
         card_head(ui, t, "Anthropic", "Claude models for the chat", |ui| status_pill(ui, t, ok, "Connected", "Not connected"));
         ui.add_space(4.0);
-        pu::segmented(ui, t, &mut d.claude_via, &[(ClaudeVia::ClaudeCode, if client { "Claude Code on the desktop" } else { "Claude Code on this computer" }), (ClaudeVia::ApiKey, "Anthropic API key")], true);
+        pu::segmented(ui, t, &mut d.claude_via, &[(ClaudeVia::ClaudeCode, "Claude Code on this computer"), (ClaudeVia::ApiKey, "Anthropic API key")], true);
         match d.claude_via {
             ClaudeVia::ClaudeCode => {
                 let s = match &claude_found {
@@ -1364,12 +1343,7 @@ fn providers_form(ui: &mut egui::Ui, t: &pu::Tone, d: &mut ai::AiSettings, clien
         key_field(ui, t, &mut d.google_key, "AIza…", &["GEMINI_API_KEY", "GOOGLE_API_KEY"]);
         url_field(ui, t, &mut d.google_url, ai::DEFAULT_GOOGLE_URL);
     });
-    let kept = if client {
-        "🔒 Keys are kept by Plume on the desktop and never sent back here: a field left empty keeps the key it has. A key typed here travels to it once."
-    } else {
-        "🔒 Keys stay on this computer, in a file only you can read."
-    };
-    ui.label(RichText::new(kept).size(11.5).color(t.muted_fg));
+    ui.label(RichText::new("🔒 Keys stay on this computer, in a file only you can read.").size(11.5).color(t.muted_fg));
 }
 
 /// Copy the provider fields of a draft into the settings and save them.
@@ -1512,163 +1486,6 @@ fn mcp_installer(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, t: &pu::
     ui.label(RichText::new("Plume must be open for those apps to reach the canvas. Each changed settings file is first saved beside itself as .plume-backup.").size(11.5).color(t.muted_fg));
 }
 
-/// A shadcn Switch: a 36 × 20 px track whose knob sits right when on. True when it was flipped.
-#[cfg(not(target_arch = "wasm32"))]
-fn switch(ui: &mut egui::Ui, t: &pu::Tone, on: &mut bool, name: &str) -> bool {
-    let (rect, r) = ui.allocate_exact_size(vec2(36.0, 20.0), egui::Sense::click());
-    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::Switch, true, *on, name));
-    if r.clicked() {
-        *on = !*on;
-    }
-    let p = ui.painter();
-    p.rect_filled(rect, 10.0, if *on { t.primary } else { t.pressed });
-    let x = if *on { rect.right() - 10.0 } else { rect.left() + 10.0 };
-    p.circle_filled(egui::pos2(x, rect.center().y), 8.0, if *on { t.primary_fg } else { t.card });
-    if r.hovered() {
-        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
-    }
-    r.clicked()
-}
-
-/// A shadcn Checkbox with its label and a muted line under it. True when it was flipped.
-#[cfg(not(target_arch = "wasm32"))]
-fn check_row(ui: &mut egui::Ui, t: &pu::Tone, on: &mut bool, label: &str, sub: &str) -> bool {
-    let r = ui
-        .horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 10.0;
-            let (rect, _) = ui.allocate_exact_size(vec2(16.0, 18.0), egui::Sense::hover());
-            let b = egui::Rect::from_center_size(rect.center(), vec2(16.0, 16.0));
-            let p = ui.painter();
-            if *on {
-                p.rect_filled(b, 4.0, t.primary);
-                p.text(b.center(), egui::Align2::CENTER_CENTER, "✓", egui::FontId::proportional(11.0), t.primary_fg);
-            } else {
-                p.rect_filled(b, 4.0, t.card);
-                p.rect_stroke(b, 4.0, Stroke::new(1.0, t.ring), egui::StrokeKind::Inside);
-            }
-            ui.vertical(|ui| {
-                ui.spacing_mut().item_spacing.y = 1.0;
-                ui.label(RichText::new(label).size(13.5).color(t.fg));
-                ui.label(RichText::new(sub).size(12.0).color(t.muted_fg));
-            });
-        })
-        .response
-        .interact(egui::Sense::click());
-    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, *on, label));
-    if r.hovered() {
-        ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
-    }
-    if r.clicked() {
-        *on = !*on;
-    }
-    r.clicked()
-}
-
-/// One of the mirror's links in a read-only field, with Copy and (for this computer's) Open.
-#[cfg(not(target_arch = "wasm32"))]
-fn link_row(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, t: &pu::Tone, label: &str, link: &str, open: bool) {
-    if !label.is_empty() {
-        ui.label(RichText::new(label).size(12.0).color(t.muted_fg));
-    }
-    ui.horizontal(|ui| {
-        let w = ui.available_width() - if open { 132.0 } else { 68.0 };
-        egui::Frame::new().fill(t.card).stroke(Stroke::new(1.0, t.border)).corner_radius(8).inner_margin(egui::Margin::symmetric(10, 7)).show(ui, |ui| {
-            let mut shown = link.to_string();
-            ui.add(egui::TextEdit::singleline(&mut shown).frame(egui::Frame::NONE).desired_width(w - 22.0).font(egui::FontId::monospace(12.5)));
-        });
-        if button(ui, t, "Copy", false, true).clicked() {
-            ctx.copy_text(link.to_string());
-            app.notify(ctx, "Link copied");
-        }
-        if open && button(ui, t, "Open", false, true).clicked() {
-            ctx.open_url(egui::OpenUrl::new_tab(link));
-        }
-    });
-}
-
-/// The Web tab of Settings: the mirror's switch, who may reach it, and its links.
-#[cfg(not(target_arch = "wasm32"))]
-fn web_mirror_form(app: &mut App, ui: &mut egui::Ui, ctx: &egui::Context, t: &pu::Tone) {
-    ui.spacing_mut().item_spacing.y = 8.0;
-    let mut changed = false;
-    let mut new_key = false;
-    card(ui, t, |ui| {
-        let mut on = app.ai.settings.mirror;
-        card_head(ui, t, "Mirror on the web", "Lets a browser reach this Plume while it is open", |ui| {
-            changed |= switch(ui, t, &mut on, "Mirror on the web");
-        });
-        app.ai.settings.mirror = on;
-        ui.add_space(6.0);
-        let y = ui.cursor().top();
-        ui.painter().hline(ui.max_rect().x_range(), y, Stroke::new(1.0, t.border));
-        ui.add_space(6.0);
-        let mut local = app.ai.settings.mirror_local_only;
-        changed |= check_row(ui, t, &mut local, "Only on this computer (localhost)", "Other devices can't reach it. Clear this to open it to your network.");
-        app.ai.settings.mirror_local_only = local;
-    });
-    if changed {
-        if let Err(e) = app.ai.settings.save() {
-            app.notify(ctx, format!("Couldn't save the settings: {e}"));
-        }
-        app.apply_mirror(ctx);
-    }
-    if let Some(e) = app.mirror.error.clone() {
-        ui.label(RichText::new(format!("✕ {e}")).size(12.0).color(RED));
-    }
-    let links = app.mirror.links();
-    if !links.is_empty() {
-        card(ui, t, |ui| {
-            let port = app.mirror.server.as_ref().map(|s| s.addr.port()).unwrap_or(0);
-            card_head(ui, t, "Links", &format!("Listening on port {port}"), |ui| status_pill(ui, t, app.mirror.watched(), "A browser is connected", "No browser connected"));
-            ui.add_space(4.0);
-            // Two ways in, each with its own link: the design drawn by the browser itself, and
-            // this window sent as pictures.
-            let live = app.mirror.client_links();
-            let ways = [("Live canvas", "Plume running in the browser itself, so nothing waits: the design, the tabs, the chat and the files of this computer. The agents work here.", live), ("Whole window", "This window sent as pictures: everything in it, with a short delay.", links.clone())];
-            let both = !ways[0].2.is_empty();
-            for (name, about, links) in ways {
-                let Some(first) = links.first() else { continue };
-                // The heading stands in for the first link's label when there are two ways in.
-                if both {
-                    ui.label(RichText::new(name).size(13.0).strong().color(t.fg));
-                    ui.label(RichText::new(about).size(12.0).color(t.muted_fg));
-                }
-                link_row(app, ui, ctx, t, if both && links.len() == 1 { "" } else { "On this computer" }, first, true);
-                if let Some(l) = links.get(1) {
-                    link_row(app, ui, ctx, t, "From other devices on your network", l, false);
-                }
-                ui.add_space(4.0);
-            }
-            if links.len() < 2 && !app.ai.settings.mirror_local_only {
-                ui.label(RichText::new("This computer has no network address right now.").size(12.0).color(t.muted_fg));
-            }
-            if port != app.ai.settings.mirror_port {
-                ui.label(RichText::new(format!("Port {} was taken (another Plume window?), so this window uses {port}.", app.ai.settings.mirror_port)).size(12.0).color(AMBER));
-            }
-            ui.add_space(2.0);
-            ui.horizontal(|ui| {
-                if button(ui, t, "New link", false, true).clicked() {
-                    new_key = true;
-                }
-                ui.label(RichText::new("Makes a new key. The old links stop working.").size(12.0).color(t.muted_fg));
-            });
-        });
-        if !app.ai.settings.mirror_local_only {
-            ui.label(RichText::new("⚠ Anyone on your network who has the link can use this Plume, and through it open and save files on this computer. The link isn't encrypted on the way: use it on networks you trust.").size(12.0).color(AMBER));
-        }
-        // The pill follows browsers coming and going.
-        ctx.request_repaint_after(std::time::Duration::from_millis(1000));
-    }
-    if new_key {
-        app.ai.settings.mirror_key = crate::mirror::new_token();
-        if let Err(e) = app.ai.settings.save() {
-            app.notify(ctx, format!("Couldn't save the settings: {e}"));
-        }
-        app.apply_mirror(ctx);
-    }
-    ui.label(RichText::new("🔒 The link carries a key: without it the port answers nothing. Keep it like a password.").size(11.5).color(t.muted_fg));
-}
-
 /// The first-run setup (also Help → Welcome setup…): theme, AI providers, MCP in other agent apps.
 pub fn onboarding_window(app: &mut App, ctx: &egui::Context) {
     let Some(mut o) = app.ai.onboarding.take() else { return };
@@ -1705,7 +1522,7 @@ pub fn onboarding_window(app: &mut App, ctx: &egui::Context) {
                 ui.label(RichText::new("Connect your AI").strong().size(16.0));
                 ui.label(RichText::new("The chat designs on the canvas with Claude or GPT, and makes pictures with Nano Banana or OpenAI Image. Connect at least one; the model is picked in the chat.").color(pal.muted));
                 ui.add_space(8.0);
-                providers_form(ui, &t, &mut o.draft, false);
+                providers_form(ui, &t, &mut o.draft);
                 ui.add_space(4.0);
                 let ready = match (o.draft.claude_via, o.draft.claude().is_some()) {
                     (ClaudeVia::ClaudeCode, true) => true,
@@ -1764,7 +1581,7 @@ pub fn onboarding_window(app: &mut App, ctx: &egui::Context) {
 }
 
 /// The tabs of Settings, in order.
-const SETTINGS_TABS: [&str; 4] = ["Providers", "Appearance", "MCP", "Web"];
+const SETTINGS_TABS: [&str; 3] = ["Providers", "Appearance", "MCP"];
 
 /// Which Settings tab is open (kept in egui's memory; `PLUME_SHOT_POPUP=settings<n>` picks one).
 pub fn settings_tab_id() -> egui::Id {
@@ -1772,17 +1589,13 @@ pub fn settings_tab_id() -> egui::Id {
 }
 
 /// Settings: a window with a tab per part (providers and their keys, the theme, connecting other
-/// agents through MCP, the web mirror). The model, effort and image model are chosen in the chat.
-/// Provider changes wait for Save; the theme, MCP installs and the web mirror apply at once.
+/// agents through MCP). The model, effort and image model are chosen in the chat.
+/// Provider changes wait for Save; the theme and MCP installs apply at once.
 pub fn settings_window(app: &mut App, ctx: &egui::Context) {
     let Some(mut d) = app.ai.draft.take() else { return };
     let pal = app.palette();
     let t = pu::tone(&pal);
-    // A browser client sets what is the desktop's to choose from anywhere: providers and
-    // the theme. Connecting other apps and the web link itself are set where they are.
-    let client = app.client.is_some();
-    let tabs: &[&str] = if client { &SETTINGS_TABS[..2] } else { &SETTINGS_TABS };
-    let mut tab = ctx.data(|m| m.get_temp::<u8>(settings_tab_id())).unwrap_or(0).min(tabs.len() as u8 - 1);
+    let mut tab = ctx.data(|m| m.get_temp::<u8>(settings_tab_id())).unwrap_or(0).min(SETTINGS_TABS.len() as u8 - 1);
     let mut save = false;
     let mut cancel = ctx.input(|i| i.key_pressed(egui::Key::Escape));
     let frame = egui::Frame::new()
@@ -1813,7 +1626,7 @@ pub fn settings_window(app: &mut App, ctx: &egui::Context) {
             ui.add_space(14.0);
             // The tab bar (shadcn Tabs): a muted track, the open tab raised.
             let mut picked = tab;
-            let options: Vec<(u8, &str)> = tabs.iter().enumerate().map(|(i, name)| (i as u8, *name)).collect();
+            let options: Vec<(u8, &str)> = SETTINGS_TABS.iter().enumerate().map(|(i, name)| (i as u8, *name)).collect();
             pu::segmented(ui, &t, &mut picked, &options, false);
             tab = picked;
             ui.add_space(14.0);
@@ -1823,22 +1636,17 @@ pub fn settings_window(app: &mut App, ctx: &egui::Context) {
                 match tab {
                     0 => {
                         section_intro(ui, &t, "AI providers", "Plume designs with Claude or GPT and makes pictures with Nano Banana or OpenAI Image. Connect at least one; the model is picked in the chat.");
-                        providers_form(ui, &t, &mut d, client);
+                        providers_form(ui, &t, &mut d);
                     }
                     1 => {
-                        section_intro(ui, &t, "Theme", if client { "Applies to Plume on the desktop and here." } else { "Applies to the panels and the canvas right away." });
+                        section_intro(ui, &t, "Theme", "Applies to the panels and the canvas right away.");
                         theme_cards(app, ui, ctx, &t);
                     }
-                    2 => {
+                    _ => {
                         section_intro(ui, &t, "Use Plume from other AI apps", "Install Plume's MCP server and Claude Code, Codex, Cursor and other agents can read and edit the open design.");
                         let mut results = std::mem::take(&mut app.ai.mcp_results);
                         mcp_installer(app, ui, ctx, &t, &mut results);
                         app.ai.mcp_results = results;
-                    }
-                    _ => {
-                        section_intro(ui, &t, "Use Plume from a browser", "Leave Plume open here and reach it from a browser: work on the design there, or in this same window from there.");
-                        #[cfg(not(target_arch = "wasm32"))]
-                        web_mirror_form(app, ui, ctx, &t);
                     }
                 }
             });
@@ -1848,7 +1656,6 @@ pub fn settings_window(app: &mut App, ctx: &egui::Context) {
             ui.add_space(12.0);
             ui.horizontal(|ui| {
                 ui.label(RichText::new("Provider changes are kept when you save. Everything else applies at once.").size(11.5).color(t.muted_fg));
-                let _ = client;
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if button(ui, &t, "  Save  ", true, true).clicked() {
                         save = true;

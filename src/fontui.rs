@@ -204,9 +204,6 @@ pub struct CustomFonts {
 }
 
 pub fn open_custom(app: &mut App) {
-    if app.desktop_only() {
-        return;
-    }
     let mut rows = Vec::new();
     for f in app.doc.json.get("fonts").and_then(|v| v.as_array()).into_iter().flatten() {
         let name = f.get("name").and_then(|n| n.as_str()).unwrap_or("").to_string();

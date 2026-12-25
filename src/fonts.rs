@@ -72,9 +72,7 @@ pub struct FaceInfo {
 #[derive(Clone, Debug)]
 struct SysFace {
     info: FaceInfo,
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     path: PathBuf,
-    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
     index: u32,
 }
 
@@ -88,7 +86,6 @@ struct DocStyle {
 }
 
 #[derive(Clone, Debug)]
-#[cfg(not(target_arch = "wasm32"))]
 enum Load {
     Google { family: String, weight: u16, italic: bool },
     File { path: PathBuf, index: u32, weight: u16 },
@@ -96,7 +93,6 @@ enum Load {
 }
 
 #[derive(Clone, Debug)]
-#[cfg(not(target_arch = "wasm32"))]
 struct Choice {
     key: String,
     load: Load,
@@ -127,8 +123,6 @@ struct Reg {
     doc_key: String,
     resolved: HashMap<Want, Res>,
     wanted: HashSet<Want>,
-    /// In the browser client: styles the desktop app has been asked for and hasn't answered yet.
-    asked: HashSet<Want>,
     jobs: HashSet<String>,
     loaded: HashSet<String>,
     failed: HashMap<String, String>,
@@ -199,7 +193,6 @@ pub fn install(ctx: &egui::Context, defs: FontDefinitions) {
     r.fallback = defs.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     r.defs = Some(defs.clone());
     r.ctx = Some(ctx.clone());
-    #[cfg(not(target_arch = "wasm32"))]
     if r.sys_rx.is_none() && r.system.is_none() {
         let (tx, rx) = mpsc::channel();
         r.sys_rx = Some(rx);
@@ -209,51 +202,8 @@ pub fn install(ctx: &egui::Context, defs: FontDefinitions) {
             c.request_repaint();
         });
     }
-    // A browser has no fonts to scan: the desktop app answers for its own (see `frame`).
-    #[cfg(target_arch = "wasm32")]
-    if r.system.is_none() {
-        r.system = Some(Vec::new());
-    }
     drop(r);
     ctx.set_fonts(defs);
-}
-
-/// In the browser client the interface fonts arrive after the first frame (`rebase`): until
-/// then text counts as waiting for its font, so the canvas keeps its loading cover.
-#[cfg(target_arch = "wasm32")]
-pub fn expect_interface_fonts() {
-    lock().asked.insert(interface_fonts());
-}
-
-#[cfg(target_arch = "wasm32")]
-fn interface_fonts() -> Want {
-    ("\u{0}interface".to_string(), 0, false)
-}
-
-/// Swap the base font set for another, keeping every face loaded since (each follows the new
-/// fallback chain), and lay text out again.
-#[cfg(target_arch = "wasm32")]
-pub fn rebase(mut defs: FontDefinitions) {
-    let mut r = lock();
-    let fallback = defs.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
-    if let Some(old) = &r.defs {
-        for key in r.loaded.iter() {
-            if let Some(data) = old.font_data.get(key) {
-                defs.font_data.insert(key.clone(), data.clone());
-                let mut list = vec![key.clone()];
-                list.extend(fallback.iter().cloned());
-                defs.families.insert(FontFamily::Name(key.as_str().into()), list);
-            }
-        }
-    }
-    r.fallback = fallback;
-    r.defs = Some(defs);
-    r.dirty = true;
-    r.asked.remove(&interface_fonts());
-    r.generation += 1;
-    if let Some(ctx) = &r.ctx {
-        ctx.request_repaint();
-    }
 }
 
 /// The family (and whether to slant it by hand) for a text style. Asks for the face when it
@@ -301,7 +251,7 @@ pub fn generation() -> u64 {
 /// Faces are still being found or downloaded.
 pub fn busy() -> bool {
     let r = lock();
-    r.system.is_none() || !r.jobs.is_empty() || !r.wanted.is_empty() || !r.asked.is_empty()
+    r.system.is_none() || !r.jobs.is_empty() || !r.wanted.is_empty()
 }
 
 /// Text on screen is still waiting for its font: asked for but not looked up yet, or found
@@ -309,7 +259,6 @@ pub fn busy() -> bool {
 pub fn text_waiting() -> bool {
     let r = lock();
     !r.wanted.is_empty()
-        || !r.asked.is_empty()
         || r.resolved.values().any(|v| match v {
             Res::Face { key, .. } => !r.active.contains(key) && !r.failed.contains_key(key),
             Res::Default => false,
@@ -359,18 +308,7 @@ pub fn frame(ctx: &egui::Context, doc: &crate::doc::Document) {
             }
         }
     }
-    // In the browser the desktop app chooses and sends the file (`remote_face_done` takes it in).
-    #[cfg(target_arch = "wasm32")]
-    {
-        let wanted: Vec<Want> = r.wanted.drain().collect();
-        for w in wanted {
-            if !r.resolved.contains_key(&w) && r.asked.insert(w.clone()) {
-                crate::client::fetch_face(w);
-            }
-        }
-    }
     // New requests (once the computer's fonts are known, so an installed copy wins).
-    #[cfg(not(target_arch = "wasm32"))]
     if r.system.is_some() && !r.wanted.is_empty() {
         let wanted: Vec<Want> = r.wanted.drain().collect();
         for w in wanted {
@@ -408,70 +346,8 @@ pub fn frame(ctx: &egui::Context, doc: &crate::doc::Document) {
         r.active = now;
         r.generation += 1;
     }
-    if r.system.is_none() || !r.jobs.is_empty() || !r.wanted.is_empty() || !r.asked.is_empty() {
+    if r.system.is_none() || !r.jobs.is_empty() || !r.wanted.is_empty() {
         ctx.request_repaint_after(std::time::Duration::from_millis(120));
-    }
-}
-
-/// A font file as the desktop app hands it to a browser client: what `choose` picked for a
-/// style, read (or downloaded) the way a text layer's face is.
-#[cfg(not(target_arch = "wasm32"))]
-pub struct FaceFile {
-    pub key: String,
-    pub fake_italic: bool,
-    pub index: u32,
-    pub weight: u16,
-    pub bytes: Arc<Vec<u8>>,
-}
-
-/// The font file for a text style, or None when no source has the family (the built-in font
-/// stands in). Waits for the scan of the computer's fonts and for a download.
-#[cfg(not(target_arch = "wasm32"))]
-pub fn face_file(family: &str, weight: u32, italic: bool) -> Result<Option<FaceFile>, String> {
-    ensure_system();
-    let choice = {
-        let r = lock();
-        choose(&r, &family.trim().to_lowercase(), weight.clamp(1, 1000) as u16, italic)
-    };
-    let Some(c) = choice else { return Ok(None) };
-    let (bytes, index, weight) = load_bytes(&c.load)?;
-    Ok(Some(FaceFile { key: c.key, fake_italic: c.fake_italic, index, weight, bytes }))
-}
-
-/// In the browser client: the desktop app's answer for a style. `face` is the registry key,
-/// whether to slant by hand, the face's number in its file, the weight to set and the file.
-#[cfg(target_arch = "wasm32")]
-pub fn remote_face_done(want: (String, u16, bool), face: Result<Option<(String, bool, u32, u16, Vec<u8>)>, String>) {
-    let mut r = lock();
-    r.asked.remove(&want);
-    let res = match face {
-        Ok(Some((key, fake_italic, index, weight, bytes))) => {
-            if !r.loaded.contains(&key) && !r.jobs.contains(&key) && !r.failed.contains_key(&key) {
-                match make_face(Arc::new(bytes), index, weight) {
-                    Ok(data) => {
-                        r.jobs.insert(key.clone());
-                        if let Some(tx) = &r.tx {
-                            let _ = tx.send((key.clone(), Ok(data)));
-                        }
-                    }
-                    Err(e) => {
-                        r.failed.insert(key.clone(), e);
-                    }
-                }
-            }
-            Res::Face { key, fake_italic }
-        }
-        Ok(None) => Res::Default,
-        Err(e) => {
-            // The built-in font stands in; the style is asked for again with the next document.
-            r.failed.insert(format!("{} {}{}", want.0, want.1, if want.2 { " italic" } else { "" }), e);
-            Res::Default
-        }
-    };
-    r.resolved.insert(want, res);
-    r.generation += 1;
-    if let Some(ctx) = &r.ctx {
-        ctx.request_repaint();
     }
 }
 
@@ -520,7 +396,6 @@ fn nearest(styles: &[(u16, bool)], weight: u16, italic: bool) -> Option<(u16, bo
     })
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn choose(r: &Reg, family: &str, weight: u16, italic: bool) -> Option<Choice> {
     // 1. The document's fonts.
     let docs: Vec<&DocStyle> = r.doc.iter().filter(|d| d.family.to_lowercase() == family).collect();
@@ -569,7 +444,6 @@ fn choose(r: &Reg, family: &str, weight: u16, italic: bool) -> Option<Choice> {
     Some(Choice { key, load: Load::Google { family: name.clone(), weight: w, italic: it }, fake_italic: italic && !it })
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn spawn_load(key: String, load: Load, tx: Option<mpsc::Sender<(String, Result<FontData, String>)>>, ctx: egui::Context) {
     std::thread::spawn(move || {
         let res = load_bytes(&load).and_then(|(bytes, index, weight)| make_face(bytes, index, weight));
@@ -581,7 +455,6 @@ fn spawn_load(key: String, load: Load, tx: Option<mpsc::Sender<(String, Result<F
 }
 
 /// The font file a choice points at, its face number in that file and the weight wanted of it.
-#[cfg(not(target_arch = "wasm32"))]
 fn load_bytes(load: &Load) -> Result<(Arc<Vec<u8>>, u32, u16), String> {
     Ok(match load {
         Load::Google { family, weight, italic } => (google_file(family, *weight, *italic)?, 0, *weight),
@@ -613,7 +486,6 @@ fn face_parses(bytes: &[u8], index: u32) -> bool {
 }
 
 /// Font files are read once and shared between the weights cut from them.
-#[cfg(not(target_arch = "wasm32"))]
 fn read_shared(path: &Path) -> Result<Arc<Vec<u8>>, String> {
     static FILES: OnceLock<Mutex<HashMap<PathBuf, Arc<Vec<u8>>>>> = OnceLock::new();
     let m = FILES.get_or_init(|| Mutex::new(HashMap::new()));
@@ -637,7 +509,6 @@ pub fn to_sfnt(raw: Vec<u8>) -> Result<Vec<u8>, String> {
 
 // ------------------------------------------------------------------ downloads
 
-#[cfg(not(target_arch = "wasm32"))]
 pub fn cache_dir() -> Option<PathBuf> {
     if let Ok(x) = std::env::var("XDG_CACHE_HOME") {
         if !x.is_empty() {
@@ -654,12 +525,10 @@ pub fn cache_dir() -> Option<PathBuf> {
     Some(PathBuf::from(home).join(".cache").join("plume"))
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn http() -> ureq::Agent {
     ureq::Agent::config_builder().http_status_as_error(false).timeout_global(Some(std::time::Duration::from_secs(60))).build().into()
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn slug(s: &str) -> String {
     s.chars().map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '-' }).collect()
 }
@@ -667,7 +536,6 @@ fn slug(s: &str) -> String {
 /// One style of a Google family as a TrueType file, from the disk cache or downloaded into it.
 /// The CSS API answers an old browser with `.ttf` links (a newer one gets WOFF2), one static
 /// file per weight even for variable families.
-#[cfg(not(target_arch = "wasm32"))]
 fn google_file(family: &str, weight: u16, italic: bool) -> Result<Arc<Vec<u8>>, String> {
     let dir = cache_dir().ok_or("no cache folder")?.join("fonts").join("google").join(slug(family));
     let file = dir.join(format!("{weight}{}.ttf", if italic { "i" } else { "" }));
@@ -697,7 +565,6 @@ fn google_file(family: &str, weight: u16, italic: bool) -> Result<Arc<Vec<u8>>, 
 }
 
 /// A font a document points at on the web, cached by its address.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn url_file(url: &str) -> Result<Vec<u8>, String> {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
@@ -715,12 +582,6 @@ pub fn url_file(url: &str) -> Result<Vec<u8>, String> {
     let _ = std::fs::create_dir_all(&dir);
     let _ = std::fs::write(&file, &raw);
     to_sfnt(raw)
-}
-
-/// In the browser client font files come from the desktop app, which has the disk cache.
-#[cfg(target_arch = "wasm32")]
-pub fn url_file(_url: &str) -> Result<Vec<u8>, String> {
-    Err("font files are fetched by the desktop app".into())
 }
 
 // ------------------------------------------------------------------ the document's fonts
