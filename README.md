@@ -133,6 +133,11 @@ design's tokens, one block per theme:
   --accent-ink: #FFFFFF;
 }
 
+[data-mode="Light"] {
+  --accent: #1F6F54;
+  --accent-ink: #FFFFFF;
+}
+
 [data-mode="Dark"] {
   --accent: #5FC79E;
   --accent-ink: #0E1614;
@@ -314,7 +319,7 @@ spacing, and follow the context note on each layer.
 | `get_app_state`, `read_guide` | The open document and selection; Plume's guide to the format and to designing in it |
 | `get_nodes`, `find_nodes`, `view_nodes` | Exact structure with computed boxes, search by name or type, and a picture (or SVG / HTML) of any layers |
 | `insert_nodes`, `update_nodes`, `copy_nodes`, `move_node`, `delete_nodes` | Editing |
-| `get_flows` | How the prototype behaves: each screen, what every trigger on it does, where it leads, the notes on each link, and links or screens that lead nowhere |
+| `get_flows` | How the prototype behaves: each screen, what every trigger on it does, where it leads, the notes on each link, and links or screens that lead nowhere. What a component does is written once; `flow`, `ids` and `detail` read part of a big prototype |
 | `get_variables`, `set_variables` | Design variables and themes |
 | `find_fonts`, `find_icons`, `find_empty_space`, `select_nodes` | Exact font and icon names, free room on the canvas, the selection |
 | `save_document` | Save (leave it out with `--disable_save_tool`) |

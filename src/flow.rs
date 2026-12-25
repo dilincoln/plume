@@ -300,9 +300,16 @@ pub fn flow_name(node: &Value) -> Option<&str> {
     doc::get_str(node, "flow").map(str::trim).filter(|s| !s.is_empty())
 }
 
-/// A top-level frame that is a screen of the prototype: components are parts, not screens.
-fn is_screen(n: &RNode) -> bool {
-    n.kind == Kind::Frame && !n.reusable && n.doc_id.is_some()
+/// A frame narrower or lower than this isn't a screen by its looks: row titles, bars, badges.
+/// The smallest real screens, on watches, are larger.
+const SCREEN_MIN: f32 = 120.0;
+
+/// Screens with no links in or out are named together from this many on, in one problem.
+const GROUP_FROM: usize = 4;
+
+/// Whether a component's main copy is somewhere inside `n`: a board of parts.
+fn holds_components(n: &RNode) -> bool {
+    n.children.iter().any(|c| (c.reusable && c.doc_id.is_some()) || holds_components(c))
 }
 
 /// Every layer with interactions under `list`, instances' own included.
@@ -315,7 +322,66 @@ pub fn linked<'a>(list: &'a [RNode], out: &mut Vec<&'a RNode>) {
     }
 }
 
+/// The most characters get_flows answers with unasked. MCP clients cut a tool's answer off, or set
+/// it aside in a file, at around 25,000 tokens; ids and JSON run at about three characters a token.
+const FULL_LIMIT: usize = 60_000;
+
+/// What a screen or a component does, for get_flows.
+#[derive(Default)]
+struct Behaviour {
+    interactions: Vec<Value>,
+    /// The instances that do just what their component does.
+    uses: Vec<Value>,
+}
+
+impl Behaviour {
+    fn write(self, o: &mut Value) {
+        o["interactions"] = json!(self.interactions);
+        if !self.uses.is_empty() {
+            o["uses"] = json!(self.uses);
+        }
+    }
+}
+
+/// A path id as seen from inside `root`: `help1/q` is `q` in `help1`, and `None` is `root` itself.
+/// An id from elsewhere stays as it is.
+fn inside<'a>(root: &RNode, id: &'a str) -> Option<&'a str> {
+    match id.strip_prefix(root.path_id.as_str()) {
+        Some("") => None,
+        Some(rest) => Some(rest.strip_prefix('/').unwrap_or(id)),
+        None => Some(id),
+    }
+}
+
 impl App {
+    /// The path ids of every layer a link opens as a screen or an overlay.
+    fn opened(&self) -> HashSet<&str> {
+        let mut links = vec![];
+        linked(&self.tree, &mut links);
+        links
+            .iter()
+            .flat_map(|n| n.interactions.iter().map(move |i| (*n, i)))
+            .filter(|(_, i)| i.action.to_screen())
+            .filter_map(|(n, i)| Some(self.link_target(&n.path_id, i.target.as_deref()?)?.path_id.as_str()))
+            .collect()
+    }
+
+    /// Whether a top-level layer is a screen of the prototype. Components are parts, not screens,
+    /// and so are the boards that hold them and small frames that do nothing (titles, bars),
+    /// unless a link opens them or a flow starts there. `opened` is `self.opened()`.
+    fn is_screen(&self, n: &RNode, opened: &HashSet<&str>) -> bool {
+        let Some(id) = n.doc_id.as_deref().filter(|_| n.kind == Kind::Frame && !n.reusable) else { return false };
+        if opened.contains(n.path_id.as_str()) || self.doc.node_by_id(id).and_then(flow_name).is_some() {
+            return true;
+        }
+        let small = n.size.x.min(n.size.y) < SCREEN_MIN;
+        !holds_components(n) && !(small && {
+            let mut links = vec![];
+            linked(std::slice::from_ref(n), &mut links);
+            links.is_empty()
+        })
+    }
+
     /// The layer an interaction on `from` (a path id) points at.
     pub fn link_target(&self, from: &str, target: &str) -> Option<&RNode> {
         let node = |id: &str| self.rnode_path(id).map(|(n, _)| n);
@@ -337,10 +403,11 @@ impl App {
                 .collect()
         };
         let (overlays, screens) = (targets(Action::Overlay), targets(Action::Navigate));
+        let opened = self.opened();
         let mut list: Vec<&RNode> = self
             .tree
             .iter()
-            .filter(|n| is_screen(n) && n.visible && n.bounds.is_finite())
+            .filter(|n| self.is_screen(n, &opened) && n.visible && n.bounds.is_finite())
             .filter(|n| n.doc_id.as_deref().is_some_and(|id| !overlays.contains(id) || screens.contains(id)))
             .collect();
         list.sort_by(|a, b| a.bounds.min.y.total_cmp(&b.bounds.min.y));
@@ -359,7 +426,8 @@ impl App {
     /// Where Play starts: the screen holding the selection, else the first flow, else the
     /// first screen.
     pub fn play_from(&self) -> Option<String> {
-        let selected = self.selection.first().and_then(|id| self.index.get(id)).and_then(|p| self.tree.get(*p.first()?)).filter(|n| is_screen(n));
+        let opened = self.opened();
+        let selected = self.selection.first().and_then(|id| self.index.get(id)).and_then(|p| self.tree.get(*p.first()?)).filter(|n| self.is_screen(n, &opened));
         if let Some(id) = selected.and_then(|n| n.doc_id.clone()) {
             return Some(id);
         }
@@ -369,9 +437,14 @@ impl App {
 
     /// The get_flows tool: every screen with what happens on it, the flows from their starting
     /// screens, and what doesn't add up (links to nowhere, screens nothing leads to).
-    pub fn flows(&self) -> Value {
+    ///
+    /// What instances do is written once, under `components`. `flow` or `ids` narrow the answer to
+    /// some screens; `detail` picks `full` or `summary`, and without it an answer over
+    /// `FULL_LIMIT` comes as its summary, saying so.
+    pub fn flows(&self, args: &Value) -> Result<Value, String> {
         // Screens are the top-level frames, and any nested frame a link opens as one.
-        let mut screens: Vec<&RNode> = self.tree.iter().filter(|n| is_screen(n)).collect();
+        let opened = self.opened();
+        let mut screens: Vec<&RNode> = self.tree.iter().filter(|n| self.is_screen(n, &opened)).collect();
         let mut all = vec![];
         linked(&self.tree, &mut all);
         for n in &all {
@@ -385,40 +458,31 @@ impl App {
         }
         let mut reached: HashMap<&str, Vec<&str>> = HashMap::new();
         let mut leads: HashMap<&str, Vec<&str>> = HashMap::new();
-        let mut rows = vec![];
-        let mut count = 0;
+        let mut counts: HashMap<&str, usize> = HashMap::new();
         for s in &screens {
             let mut links = vec![];
             linked(std::slice::from_ref(*s), &mut links);
-            let mut does = vec![];
             for n in links {
                 for i in &n.interactions {
-                    count += 1;
+                    *counts.entry(&s.path_id).or_default() += 1;
                     let target = i.target.as_deref().and_then(|t| self.link_target(&n.path_id, t));
                     if let (true, Some(t)) = (i.action.to_screen(), target) {
                         let from = reached.entry(&t.path_id).or_default();
                         if !from.contains(&s.path_id.as_str()) {
                             from.push(&s.path_id);
                         }
-                        leads.entry(&s.path_id).or_default().push(&t.path_id);
+                        let to = leads.entry(&s.path_id).or_default();
+                        if !to.contains(&t.path_id.as_str()) {
+                            to.push(&t.path_id);
+                        }
                     }
-                    let mut o = json!({"layer": n.path_id, "layer_name": n.name});
-                    if let (Some(o), Value::Object(d)) = (o.as_object_mut(), describe(i)) {
-                        o.extend(d);
-                    }
-                    if let Some(t) = target {
-                        o["target"] = json!(t.path_id);
-                        o["target_name"] = json!(t.name);
-                    }
-                    does.push(o);
                 }
             }
-            rows.push((*s, does));
         }
         let flow_of = |n: &RNode| n.doc_id.as_deref().and_then(|id| self.doc.node_by_id(id)).and_then(flow_name);
-        let name_of = |id: &str| screens.iter().find(|s| s.path_id == id).map(|s| s.name.clone()).unwrap_or_default();
         let mut in_flow: HashSet<&str> = HashSet::new();
-        let mut flows = vec![];
+        // Each flow's name and its screens in the order they are reached, the starting one first.
+        let mut flows: Vec<(&str, Vec<&str>)> = vec![];
         for s in &screens {
             let Some(name) = flow_of(s) else { continue };
             let mut seen: Vec<&str> = vec![&s.path_id];
@@ -432,33 +496,177 @@ impl App {
                 }
             }
             in_flow.extend(seen.iter().copied());
-            flows.push(json!({"name": name, "starts_on": s.path_id, "screens": seen.iter().map(|id| json!({"id": id, "name": name_of(id)})).collect::<Vec<_>>()}));
+            flows.push((name, seen));
         }
-        let mut problems: Vec<String> = self.doc.children().iter().flat_map(|n| warnings(&self.doc, n)).collect();
-        if count > 0 {
-            for s in &screens {
-                if s.visible && !reached.contains_key(s.path_id.as_str()) && !in_flow.contains(s.path_id.as_str()) {
-                    problems.push(format!("{} (\"{}\"): nothing leads to this screen and no flow starts on it", s.path_id, s.name));
+        // Each problem with the top-level node it is in.
+        let mut problems: Vec<(&str, String)> = self.doc.children().iter().flat_map(|n| warnings(&self.doc, n).into_iter().map(move |w| (doc::node_id(n), w))).collect();
+
+        // What was asked for.
+        let flow = args.get("flow").and_then(|v| v.as_str()).map(str::trim).filter(|f| !f.is_empty());
+        let ids: Vec<&str> = args.get("ids").and_then(|v| v.as_array()).into_iter().flatten().filter_map(|v| v.as_str()).collect();
+        let detail = args.get("detail").and_then(|v| v.as_str());
+        if let Some(d) = detail.filter(|d| !["full", "summary"].contains(d)) {
+            return Err(format!("no detail called {d}: use full or summary"));
+        }
+        let narrowed = flow.is_some() || !ids.is_empty();
+        match flow {
+            Some(_) if !ids.is_empty() => return Err("give `flow` or `ids`, not both".into()),
+            Some(f) => {
+                let Some(found) = flows.iter().find(|(name, seen)| seen[0] == f || name.to_lowercase() == f.to_lowercase()).cloned() else {
+                    let names: Vec<String> = flows.iter().map(|(name, seen)| format!("\"{name}\" ({})", seen[0])).collect();
+                    return Err(format!("no flow called {f}. {}", if names.is_empty() { "This document has no named flows.".into() } else { format!("The flows are: {}", names.join(", ")) }));
+                };
+                screens.retain(|s| found.1.contains(&s.path_id.as_str()));
+                flows = vec![found];
+            }
+            None if !ids.is_empty() => {
+                if let Some(id) = ids.iter().find(|id| !screens.iter().any(|s| s.path_id == **id)) {
+                    return Err(format!("{id} is not a screen; call get_flows with detail \"summary\" for the list"));
                 }
+                screens.retain(|s| ids.contains(&s.path_id.as_str()));
+                flows.retain(|(_, seen)| seen.iter().any(|s| ids.contains(s)));
+            }
+            None => {}
+        }
+
+        let count: usize = screens.iter().filter_map(|s| counts.get(s.path_id.as_str())).sum();
+        let flows: Vec<Value> = flows.iter().map(|(name, seen)| json!({"name": name, "starts_on": seen[0], "screens": seen})).collect();
+        let mut rows = vec![];
+        let mut used: Vec<&RNode> = vec![];
+        for s in &screens {
+            let mut o = json!({"id": s.path_id, "name": s.name});
+            if let Some(c) = &s.context {
+                o["context"] = json!(c);
+            }
+            if let Some(f) = flow_of(s) {
+                o["flow"] = json!(f);
+            }
+            if let Some(from) = reached.get(s.path_id.as_str()) {
+                o["reached_from"] = json!(from);
+            }
+            self.behaviour(s, None, &mut used).write(&mut o);
+            rows.push(o);
+        }
+        // Components can show others: the list grows while it is read.
+        let mut components = Map::new();
+        let mut at = 0;
+        while at < used.len() {
+            let c = used[at];
+            let mut o = json!({"name": c.name});
+            self.behaviour(c, Some(c), &mut used).write(&mut o);
+            components.insert(c.path_id.clone(), o);
+            at += 1;
+        }
+        if narrowed {
+            // A component's own problem counts too, where the screens asked for show it.
+            let mut roots: HashSet<&str> = screens.iter().map(|s| s.path_id.as_str()).collect();
+            let tops = screens.iter().chain(&used).filter_map(|n| self.index.get(&n.path_id)).filter_map(|p| self.tree.get(*p.first()?)?.doc_id.as_deref());
+            roots.extend(tops);
+            problems.retain(|(root, _)| roots.contains(root));
+        }
+        let mut problems: Vec<String> = problems.into_iter().map(|(_, p)| p).collect();
+        if !counts.is_empty() {
+            let lost = screens.iter().filter(|s| s.visible && !reached.contains_key(s.path_id.as_str()) && !in_flow.contains(s.path_id.as_str()));
+            // Screens nobody linked yet are one thing to know, however many they are.
+            let (alone, half): (Vec<&RNode>, Vec<&RNode>) = lost.copied().partition(|s| !counts.contains_key(s.path_id.as_str()));
+            let name = |s: &RNode| format!("{} (\"{}\")", s.path_id, s.name);
+            let (alone, one_by_one) = if alone.len() >= GROUP_FROM { (alone, vec![]) } else { (vec![], alone) };
+            problems.extend(half.into_iter().chain(one_by_one).map(|s| format!("{}: nothing leads to this screen and no flow starts on it", name(s))));
+            if !alone.is_empty() {
+                problems.push(format!("{} screens have no links in or out and no flow starts on them: {}", alone.len(), alone.iter().map(|s| name(s)).collect::<Vec<_>>().join(", ")));
             }
         }
-        let rows: Vec<Value> = rows
-            .into_iter()
-            .map(|(s, does)| {
-                let mut o = json!({"id": s.path_id, "name": s.name, "interactions": does});
-                if let Some(c) = &s.context {
-                    o["context"] = json!(c);
+        let full = json!({"flows": flows, "screens": rows, "components": components, "interaction_count": count, "problems": problems});
+        let size = || serde_json::to_string_pretty(&full).map(|t| t.chars().count()).unwrap_or(0);
+        if detail == Some("full") || (detail.is_none() && size() <= FULL_LIMIT) {
+            return Ok(full);
+        }
+        let rows: Vec<Value> = screens
+            .iter()
+            .map(|s| {
+                let mut o = json!({"id": s.path_id, "name": s.name});
+                if let Some(n) = counts.get(s.path_id.as_str()) {
+                    o["interactions"] = json!(n);
                 }
-                if let Some(f) = flow_of(s) {
-                    o["flow"] = json!(f);
-                }
-                if let Some(from) = reached.get(s.path_id.as_str()) {
-                    o["reached_from"] = json!(from);
+                if let Some(to) = leads.get(s.path_id.as_str()) {
+                    // One line: a list of ids takes a line each in what agents read.
+                    o["leads_to"] = json!(to.join(", "));
                 }
                 o
             })
             .collect();
-        json!({"flows": flows, "screens": rows, "interaction_count": count, "problems": problems})
+        let mut out = json!({"detail": "summary", "flows": flows, "screens": rows, "interaction_count": count, "problems": problems});
+        if detail.is_none() {
+            out["note"] = json!(format!(
+                "The full answer is {} characters, too long for one read, so this is the summary: no triggers, notes or context. Read the screens you need in full with `ids` (a few at a time){}; `detail`: \"full\" gives everything asked for at any length.",
+                size(),
+                if flow.is_none() && !flows.is_empty() { " or `flow`" } else { "" }
+            ));
+        }
+        Ok(out)
+    }
+
+    /// What `n` and the layers inside it do. An instance that behaves as its component does is
+    /// only named, and its component added to `used`. Inside a component (`within`), ids are
+    /// written as they come after an instance's own: `q` for `help1/q`.
+    fn behaviour<'a>(&'a self, n: &'a RNode, within: Option<&'a RNode>, used: &mut Vec<&'a RNode>) -> Behaviour {
+        let mut out = Behaviour::default();
+        self.add_behaviour(n, within, used, &mut out);
+        out
+    }
+
+    fn add_behaviour<'a>(&'a self, n: &'a RNode, within: Option<&'a RNode>, used: &mut Vec<&'a RNode>, out: &mut Behaviour) {
+        let id_in = |id: &str| within.map_or(id.to_string(), |c| inside(c, id).unwrap_or(&c.path_id).to_string());
+        if within.is_none_or(|c| c.path_id != n.path_id) {
+            let main = match &n.component {
+                Some(c) => self.rnode_path(c).map(|(m, _)| m),
+                None => Some(n).filter(|n| n.reusable),
+            };
+            if let Some(main) = main {
+                let does = self.does(n);
+                if does.is_empty() {
+                    return;
+                }
+                if does == self.does(main) {
+                    if !used.iter().any(|u| u.path_id == main.path_id) {
+                        used.push(main);
+                    }
+                    out.uses.push(json!({"layer": id_in(&n.path_id), "layer_name": n.name, "component": main.path_id}));
+                    return;
+                }
+            }
+        }
+        for i in &n.interactions {
+            let mut o = json!({"layer": id_in(&n.path_id), "layer_name": n.name});
+            if let (Some(o), Value::Object(d)) = (o.as_object_mut(), describe(i)) {
+                o.extend(d);
+            }
+            if let Some(t) = i.target.as_deref().and_then(|t| self.link_target(&n.path_id, t)) {
+                o["target"] = json!(id_in(&t.path_id));
+                o["target_name"] = json!(t.name);
+            }
+            out.interactions.push(o);
+        }
+        for c in &n.children {
+            self.add_behaviour(c, within, used, out);
+        }
+    }
+
+    /// Every interaction in `root`, by ids that read the same in a component and its instances.
+    fn does(&self, root: &RNode) -> Vec<(Option<String>, Value)> {
+        let mut links = vec![];
+        linked(std::slice::from_ref(root), &mut links);
+        let mut out = vec![];
+        for n in links {
+            for i in &n.interactions {
+                let mut d = describe(i);
+                if let Some(t) = i.target.as_deref().and_then(|t| self.link_target(&n.path_id, t)) {
+                    d["target"] = json!(inside(root, &t.path_id));
+                }
+                out.push((inside(root, &n.path_id).map(String::from), d));
+            }
+        }
+        out
     }
 
     /// What get_app_state says about flows: enough to know there is something to read.
@@ -469,7 +677,7 @@ impl App {
         json!({
             "interactions": links.iter().map(|n| n.interactions.len()).sum::<usize>(),
             "flows": flows,
-            "read_with": "get_flows (each screen, what every trigger on it does and where it leads)"
+            "read_with": "get_flows (each screen, what every trigger on it does and where it leads; `flow` or `ids` for part of it)"
         })
     }
 }
@@ -594,18 +802,127 @@ pub mod tests {
 
     #[test]
     fn flows_say_where_everything_leads_and_what_is_left_out() {
-        let f = shop().flows();
+        let f = shop().flows(&json!({})).unwrap();
         assert_eq!(f["flows"][0]["name"], "Checkout");
-        let ids: Vec<&str> = f["flows"][0]["screens"].as_array().unwrap().iter().map(|s| s["id"].as_str().unwrap()).collect();
+        let ids: Vec<&str> = f["flows"][0]["screens"].as_array().unwrap().iter().map(|s| s.as_str().unwrap()).collect();
         assert_eq!(ids, ["cart", "done", "sure"]);
         let cart = &f["screens"][0];
         let pay = &cart["interactions"][0];
         assert_eq!((pay["layer"].as_str(), pay["target_name"].as_str(), pay["note"].as_str()), (Some("pay"), Some("Done"), Some("Only when the card is valid")));
-        // An instance's behaviour is its component's, on its own copies of the layers.
-        assert_eq!((cart["interactions"][2]["layer"].as_str(), cart["interactions"][2]["target"].as_str()), (Some("help1/q"), Some("help1/tip")));
+        // An instance's behaviour is its component's, written once with the component's own ids.
+        assert_eq!(cart["interactions"].as_array().unwrap().len(), 2);
+        assert_eq!(cart["uses"], json!([{"layer": "help1", "layer_name": "Help", "component": "help"}]));
+        let help = &f["components"]["help"]["interactions"];
+        assert_eq!((help[0]["layer"].as_str(), help[0]["target"].as_str()), (Some("q"), Some("tip")));
+        assert_eq!(f["interaction_count"], json!(5), "an instance's interactions still count");
         assert_eq!(f["screens"][1]["reached_from"], json!(["cart"]));
         let problems = f["problems"].as_array().unwrap();
         assert!(problems.len() == 1 && problems[0].as_str().unwrap().contains("Lost"), "{problems:?}");
+    }
+
+    #[test]
+    fn an_instance_that_does_something_else_is_written_out() {
+        let mut a = shop();
+        a.run_tool("update_nodes", &json!({"updates": [{"id": "help1/q", "properties": {"interactions": [{"target": "done"}]}}]}), 0.0).unwrap();
+        let f = a.flows(&json!({"ids": ["cart"]})).unwrap();
+        let cart = &f["screens"][0];
+        assert!(cart.get("uses").is_none() && f["components"].as_object().unwrap().is_empty(), "{f}");
+        assert_eq!((cart["interactions"][2]["layer"].as_str(), cart["interactions"][2]["target"].as_str()), (Some("help1/q"), Some("done")));
+    }
+
+    #[test]
+    fn components_that_show_others_are_followed() {
+        let doc = json!({"version": "2.22", "children": [
+            {"type": "frame", "id": "s1", "name": "One", "flow": "Main", "width": 100, "height": 100, "children": [{"type": "ref", "id": "b1", "ref": "bar"}]},
+            {"type": "frame", "id": "s2", "name": "Two", "width": 100, "height": 100, "children": [{"type": "ref", "id": "b2", "ref": "bar"}]},
+            {"type": "frame", "id": "bar", "name": "Bar", "reusable": true, "width": 50, "height": 20, "children": [{"type": "ref", "id": "t", "ref": "tab"}]},
+            {"type": "frame", "id": "tab", "name": "Tab", "reusable": true, "width": 20, "height": 20, "interactions": [{"target": "s2"}]}
+        ]});
+        let f = App::for_test(Document::from_str(&doc.to_string()).unwrap()).flows(&json!({})).unwrap();
+        assert_eq!(f["screens"][1]["uses"][0], json!({"layer": "b2", "layer_name": "Bar", "component": "bar"}));
+        assert_eq!(f["components"]["bar"]["uses"][0], json!({"layer": "t", "layer_name": "Tab", "component": "tab"}));
+        let tab = &f["components"]["tab"]["interactions"][0];
+        assert_eq!((tab["layer"].as_str(), tab["target"].as_str()), (Some("tab"), Some("s2")));
+        assert_eq!(f["flows"][0]["screens"], json!(["s1", "s2"]), "links inside components still join the screens");
+    }
+
+    #[test]
+    fn flows_can_be_read_in_part() {
+        let a = shop();
+        let names = |f: &Value| f["screens"].as_array().unwrap().iter().map(|s| s["id"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+        let f = a.flows(&json!({"flow": "checkout"})).unwrap();
+        assert_eq!(names(&f), ["cart", "done", "sure"]);
+        assert_eq!(f["problems"], json!([]), "the stray screen isn't in this flow");
+        let f = a.flows(&json!({"ids": ["lost"]})).unwrap();
+        assert_eq!((names(&f), f["problems"].as_array().unwrap().len(), f["flows"].as_array().unwrap().len()), (vec!["lost".to_string()], 1, 0));
+        assert!(a.flows(&json!({"flow": "Signup"})).unwrap_err().contains("\"Checkout\" (cart)"));
+        assert!(a.flows(&json!({"ids": ["pay"]})).unwrap_err().contains("pay is not a screen"));
+        assert!(a.flows(&json!({"ids": ["cart"], "flow": "Checkout"})).is_err());
+        assert!(a.flows(&json!({"detail": "all"})).is_err());
+        let s = a.flows(&json!({"detail": "summary"})).unwrap();
+        assert_eq!(s["screens"][0], json!({"id": "cart", "name": "Cart", "interactions": 3, "leads_to": "done, sure"}));
+        assert!(s.get("note").is_none() && s.get("components").is_none(), "asked for, it needs no explaining");
+    }
+
+    /// A document with a two-screen flow, and `more` beside it.
+    fn beside_a_flow(more: Value) -> App {
+        let mut children = vec![
+            json!({"type": "frame", "id": "s1", "name": "One", "flow": "Main", "width": 400, "height": 300, "children": [
+                {"type": "rectangle", "id": "go", "width": 10, "height": 10, "interactions": [{"target": "s2"}]}]}),
+            json!({"type": "frame", "id": "s2", "name": "Two", "x": 500, "width": 400, "height": 300}),
+        ];
+        children.extend(more.as_array().unwrap().iter().cloned());
+        App::for_test(Document::from_str(&json!({"version": "2.22", "children": children}).to_string()).unwrap())
+    }
+
+    #[test]
+    fn titles_bars_and_component_boards_are_not_screens() {
+        let mut a = beside_a_flow(json!([
+            {"type": "frame", "id": "title", "name": "Row title", "y": 500, "children": [{"type": "text", "id": "t", "content": "Access"}]},
+            {"type": "frame", "id": "bar", "name": "Status bar", "y": 600, "width": 1920, "height": 28},
+            {"type": "frame", "id": "board", "name": "Components", "y": 700, "width": 900, "height": 900, "children": [
+                {"type": "frame", "id": "part", "name": "Part", "reusable": true, "width": 200, "height": 200,
+                 "interactions": [{"target": "s1"}]}]}
+        ]));
+        let f = a.flows(&json!({})).unwrap();
+        assert_eq!((f["screens"].as_array().unwrap().len(), &f["problems"]), (2, &json!([])), "{f}");
+        assert_eq!(a.screens(), ["s1", "s2"], "Play doesn't stop on them either");
+        a.selection = vec!["t".into()];
+        assert_eq!(a.play_from().as_deref(), Some("s1"));
+        // A link to one, or something it does, makes it a screen again.
+        a.run_tool("update_nodes", &json!({"updates": [
+            {"id": "s2", "properties": {"interactions": [{"target": "bar"}]}},
+            {"id": "title", "properties": {"interactions": [{"target": "s1"}]}}]}), 0.0).unwrap();
+        let f = a.flows(&json!({})).unwrap();
+        let ids: Vec<&str> = f["screens"].as_array().unwrap().iter().map(|s| s["id"].as_str().unwrap()).collect();
+        assert_eq!(ids, ["s1", "s2", "title", "bar"]);
+        assert!(f["problems"].as_array().unwrap().len() == 1 && f["problems"][0].as_str().unwrap().starts_with("title "), "{}", f["problems"]);
+    }
+
+    #[test]
+    fn screens_nobody_linked_are_one_problem() {
+        let lone = |n: usize| (0..n).map(|i| json!({"type": "frame", "id": format!("l{i}"), "name": format!("Lone {i}"), "y": 500 * (i + 1), "width": 400, "height": 300})).collect::<Vec<_>>();
+        let problems = |more: Vec<Value>| beside_a_flow(json!(more)).flows(&json!({})).unwrap()["problems"].as_array().unwrap().clone();
+        assert_eq!(problems(lone(3)).len(), 3);
+        let mut more = lone(4);
+        more.push(json!({"type": "frame", "id": "half", "name": "Half", "y": 5000, "width": 400, "height": 300, "interactions": [{"target": "s1"}]}));
+        let p = problems(more);
+        assert_eq!(p.len(), 2, "a screen that leads somewhere is still named on its own: {p:?}");
+        assert!(p[0].as_str().unwrap().starts_with("half "));
+        assert!(p[1].as_str().unwrap().starts_with("4 screens") && p[1].as_str().unwrap().contains("l3 (\"Lone 3\")"));
+    }
+
+    #[test]
+    fn an_answer_too_long_to_read_comes_as_its_summary() {
+        let mut a = shop();
+        let long = "x".repeat(FULL_LIMIT);
+        a.run_tool("update_nodes", &json!({"updates": [{"id": "done", "properties": {"context": long}}]}), 0.0).unwrap();
+        let f = a.flows(&json!({})).unwrap();
+        assert_eq!(f["detail"], "summary");
+        assert!(f["note"].as_str().unwrap().contains("`flow`"), "{}", f["note"]);
+        assert_eq!(f["problems"].as_array().unwrap().len(), 1, "problems are never left out");
+        assert!(a.flows(&json!({"ids": ["cart"]})).unwrap().get("detail").is_none(), "the rest still reads in full");
+        assert_eq!(a.flows(&json!({"detail": "full"})).unwrap()["screens"][1]["context"].as_str().unwrap().len(), FULL_LIMIT);
     }
 
     #[test]

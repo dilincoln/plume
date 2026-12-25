@@ -99,8 +99,12 @@ pub fn definitions() -> Vec<(&'static str, &'static str, Value)> {
         ),
         (
             "get_flows",
-            "Read how the prototype behaves, not how it looks: every screen with what each trigger on it does (`layer` is the id of the layer that carries it, a path id inside an instance; `trigger` click, hover, key or delay; `action` navigate, overlay, close, back, show, hide, toggle or url; `target` and `target_name`; transition; and the `note` with conditions and data the canvas can't act out), which screens lead to it (`reached_from`), the named flows with the screens each one reaches in order, and `problems`: links to layers that are gone and screens nothing leads to. Read it before building the product from the prototype (it is the routing, the dialogs and the states), and after wiring a prototype to check nothing is left out. Interactions are written with insert_nodes / update_nodes as a layer's `interactions` (see read_guide).",
-            json!({"type": "object", "properties": {}}),
+            "Read how the prototype behaves, not how it looks: every screen with what each trigger on it does (`layer` is the id of the layer that carries it, a path id inside an instance; `trigger` click, hover, key or delay; `action` navigate, overlay, close, back, show, hide, toggle or url; `target` and `target_name`; transition; and the `note` with conditions and data the canvas can't act out), which screens lead to it (`reached_from`), the named flows with the ids of the screens each one reaches in order, and `problems`: links to layers that are gone and screens nothing leads to. Components, the boards that hold them and frames under 120 px on a side that do nothing (titles, bars) aren't screens, unless a link opens them or a flow starts there. What an instance does just as its component does is written once: the screen lists it in `uses` (`layer` is the instance, `component` a key of `components`), and a layer or shown/hidden target `q` there is `<instance>/q` on the screen (just `q` where `layer` is the component itself). Read part of a big prototype with `flow` or `ids`; without `detail`, an answer too long for one read comes as its summary, with a `note` saying so. Read it before building the product from the prototype (it is the routing, the dialogs and the states), and after wiring a prototype to check nothing is left out. Interactions are written with insert_nodes / update_nodes as a layer's `interactions` (see read_guide).",
+            json!({"type": "object", "properties": {
+                "flow": {"type": "string", "description": "Only the screens this flow reaches: its name (any case) or the id of the screen it starts on."},
+                "ids": {"type": "array", "items": {"type": "string"}, "description": "Only these screens. Not together with `flow`."},
+                "detail": {"type": "string", "enum": ["full", "summary"], "description": "full: triggers, notes and context, at any length; summary: each screen's name, how many interactions it has and the screens it leads to. Leave out to get full when it fits in one read."}
+            }}),
         ),
         (
             "find_fonts",
@@ -157,7 +161,7 @@ pub fn definitions() -> Vec<(&'static str, &'static str, Value)> {
         ),
         (
             "view_nodes",
-            "See nodes the way the person sees them. format png or jpeg returns a picture of them as drawn on the canvas (an image you can look at, longest side at most 1568 px); svg returns them as SVG markup; html returns a standalone HTML + CSS page; tailwind returns the same page styled with Tailwind classes. In svg and html, nodes with `context` notes carry them as `data-context` attributes, and in html and tailwind nodes with interactions carry those as JSON in `data-interactions`. In html and tailwind, colours, fonts and numbers bound to design variables are written as CSS custom properties: a `:root` block declares the variables used (a name's dots become dashes, `--color.ok` -> `--color-ok`; numbers in px where the property is a length, plain for opacity and line height), each themed value gets a `[data-<axis>=\"<value>\"]` block, and the styles use `var(--name)`; `variables: \"values\"` writes the plain values instead. Each instance's element carries `data-component` (its component's name) and `data-component-id`. Icons are inline SVG paths by default; `icons: \"reference\"` writes `<i data-icon-name=... data-icon-set=...>` with the icon's size and colour, for an icon library on the page. Without ids: the whole canvas. Ids may be path ids into instances. Use it to check what you made actually looks right, or to get code or a vector for an integration. Pictures are taken from the open canvas, so they work for the design in the tab on screen; svg and html always work.",
+            "See nodes the way the person sees them. format png or jpeg returns a picture of them as drawn on the canvas (an image you can look at, longest side at most 1568 px), without the other screens around them; nodes far apart come as a picture each (up to 8, then one overview); svg returns them as SVG markup; html returns a standalone HTML + CSS page; tailwind returns the same page styled with Tailwind classes. In svg and html, nodes with `context` notes carry them as `data-context` attributes, and in html and tailwind nodes with interactions carry those as JSON in `data-interactions`. In html and tailwind, colours, fonts and numbers bound to design variables are written as CSS custom properties: a `:root` block declares the variables used (a name's dots become dashes, `--color.ok` -> `--color-ok`; numbers in px where the property is a length, plain for opacity and line height), each themed value gets a `[data-<axis>=\"<value>\"]` block, and the styles use `var(--name)`; `variables: \"values\"` writes the plain values instead. Each instance's element carries `data-component` (its component's name) and `data-component-id`. Icons are inline SVG paths by default; `icons: \"reference\"` writes `<i data-icon-name=... data-icon-set=...>` with the icon's size and colour, for an icon library on the page. Without ids: the whole canvas. Ids may be path ids into instances. Use it to check what you made actually looks right, or to get code or a vector for an integration. Pictures are taken from the open canvas, so they work for the design in the tab on screen; svg and html always work.",
             json!({"type": "object", "properties": {
                 "ids": {"type": "array", "items": {"type": "string"}, "description": "Nodes to show (any kind: frames, text, shapes...). Leave out for the whole canvas."},
                 "format": {"type": "string", "enum": ["png", "jpeg", "svg", "html", "tailwind"], "description": "png (default), jpeg, svg, html (HTML + CSS) or tailwind (HTML + Tailwind classes)."},
@@ -1153,7 +1157,7 @@ impl App {
                 Ok(json!({"library": fam, "matches": all.len(), "icons": names,
                     "note": "Use {\"type\": \"icon\", \"icon\": <name>, \"library\": <family>, \"width\": 24, \"height\": 24, \"fill\": <colour>}. The glyph is centred in the box at the size of its shorter side."}))
             }
-            "get_flows" => Ok(self.flows()),
+            "get_flows" => self.flows(input),
             "get_variables" => {
                 let bc = crate::model::BuildCtx::new(&self.doc);
                 let resolved: Map<String, Value> = self.doc.variables().map(|m| m.keys().map(|k| (k.clone(), bc.resolve(&json!(format!("${k}")), &self.theme_sel))).collect()).unwrap_or_default();
@@ -1472,9 +1476,12 @@ pub fn content_blocks(v: &Value) -> Option<&Vec<Value>> {
     v.get("__content").and_then(|c| c.as_array())
 }
 
-/// Encode a picture for view_nodes, scaled so its longest side is at most 1568 px (what vision
-/// models read without shrinking it again).
-pub fn picture_answer(img: &eframe::egui::ColorImage, jpeg: bool, caption: &str) -> Result<Value, String> {
+/// The longest side of a picture for an agent, in px: what vision models read without shrinking
+/// it again.
+pub const PICTURE_MAX: u32 = 1568;
+
+/// Encode a picture for view_nodes, scaled down to `PICTURE_MAX`, with its caption.
+pub fn picture_blocks(img: &eframe::egui::ColorImage, jpeg: bool, caption: &str) -> Result<Vec<Value>, String> {
     use base64::Engine;
     let [w, h] = img.size;
     let mut buf = Vec::with_capacity(w * h * 4);
@@ -1482,9 +1489,8 @@ pub fn picture_answer(img: &eframe::egui::ColorImage, jpeg: bool, caption: &str)
         buf.extend_from_slice(&p.to_srgba_unmultiplied());
     }
     let mut rgba = image::RgbaImage::from_raw(w as u32, h as u32, buf).ok_or("the picture came out empty")?;
-    const MAX: u32 = 1568;
-    if rgba.width().max(rgba.height()) > MAX {
-        let k = MAX as f32 / rgba.width().max(rgba.height()) as f32;
+    if rgba.width().max(rgba.height()) > PICTURE_MAX {
+        let k = PICTURE_MAX as f32 / rgba.width().max(rgba.height()) as f32;
         let (nw, nh) = (((rgba.width() as f32 * k).round() as u32).max(1), ((rgba.height() as f32 * k).round() as u32).max(1));
         rgba = image::imageops::resize(&rgba, nw, nh, image::imageops::FilterType::Triangle);
     }
@@ -1498,10 +1504,10 @@ pub fn picture_answer(img: &eframe::egui::ColorImage, jpeg: bool, caption: &str)
         "image/png"
     };
     let data = base64::engine::general_purpose::STANDARD.encode(bytes.into_inner());
-    Ok(json!({"__content": [
-        {"type": "image", "data": data, "mimeType": mime},
-        {"type": "text", "text": format!("{caption} ({fw}x{fh} px {})", if jpeg { "JPEG" } else { "PNG" })}
-    ]}))
+    Ok(vec![
+        json!({"type": "image", "data": data, "mimeType": mime}),
+        json!({"type": "text", "text": format!("{caption} ({fw}x{fh} px {})", if jpeg { "JPEG" } else { "PNG" })}),
+    ])
 }
 
 #[cfg(test)]
@@ -1537,16 +1543,15 @@ mod view_tests {
     fn big_pictures_are_scaled_to_1568_and_sent_as_image_blocks() {
         use base64::Engine;
         let img = eframe::egui::ColorImage::new([3000, 1000], vec![eframe::egui::Color32::RED; 3000 * 1000]);
-        let v = picture_answer(&img, false, "Test").unwrap();
-        let blocks = content_blocks(&v).unwrap();
+        let blocks = picture_blocks(&img, false, "Test").unwrap();
         assert_eq!(blocks[0]["type"], "image");
         assert_eq!(blocks[0]["mimeType"], "image/png");
         let bytes = base64::engine::general_purpose::STANDARD.decode(blocks[0]["data"].as_str().unwrap()).unwrap();
         let png = image::load_from_memory(&bytes).unwrap();
         assert_eq!((png.width(), png.height()), (1568, 523));
         assert!(blocks[1]["text"].as_str().unwrap().contains("1568x523"));
-        let j = picture_answer(&img, true, "Test").unwrap();
-        assert_eq!(content_blocks(&j).unwrap()[0]["mimeType"], "image/jpeg");
+        let j = picture_blocks(&img, true, "Test").unwrap();
+        assert_eq!(j[0]["mimeType"], "image/jpeg");
     }
 }
 
@@ -1836,6 +1841,35 @@ mod structure_tests_2 {
 
     fn flat(s: &str) -> String {
         s.lines().map(str::trim_start).collect::<Vec<_>>().join("\n")
+    }
+
+    /// A layer set to the default theme keeps it on a page that shows another one: the default
+    /// values need a block of their own, since `:root` loses to what the body passes down.
+    #[test]
+    fn a_layer_in_the_default_theme_keeps_it_on_a_page_in_another() {
+        let doc = json!({
+            "version": "2.14",
+            "themes": {"Mode": ["Light", "Dark"]},
+            "variables": {
+                "--bg": {"type": "color", "value": [{"value": "#FFFFFF"}, {"value": "#111111", "theme": {"Mode": "Dark"}}]},
+                "--ink": {"type": "color", "value": [{"value": "#222222", "theme": {"Mode": "Light"}}, {"value": "#EEEEEE", "theme": {"Mode": "Dark"}}]},
+                "--accent": {"type": "color", "value": "#4F6BFF"}
+            },
+            "children": [{"type": "frame", "id": "home", "theme": {"Mode": "Light"}, "width": 100, "height": 100, "fill": "$--bg", "children": [
+                {"type": "rectangle", "id": "a", "width": 10, "height": 10, "fill": "$--ink"},
+                {"type": "rectangle", "id": "b", "width": 10, "height": 10, "fill": "$--accent"}
+            ]}]
+        });
+        let mut a = App::for_test(Document::from_str(&doc.to_string()).unwrap());
+        a.theme_sel.insert("Mode".into(), "Dark".into());
+        a.touch();
+        for format in ["html", "tailwind"] {
+            let page = a.run_tool("view_nodes", &json!({"ids": ["home"], "format": format}), 0.0).unwrap();
+            let page = flat(page.as_str().unwrap());
+            assert!(page.contains("<body data-mode=\"Dark\"") && page.contains(" data-mode=\"Light\">"), "{page}");
+            assert!(page.contains("[data-mode=\"Light\"] {\n--bg: #FFFFFF;\n--ink: #222222;\n}"), "{page}");
+            assert!(page.contains("[data-mode=\"Dark\"] {\n--bg: #111111;\n--ink: #EEEEEE;\n}"), "{page}");
+        }
     }
 
     // ---- 1: number variables in code export ----

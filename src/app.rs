@@ -184,8 +184,8 @@ pub struct PendingShot {
     pub clip: Option<Arc<Mutex<Option<egui::ColorImage>>>>,
     /// What to photograph (canvas units); the selection when None.
     pub target: Option<Rect>,
-    /// An agent's view_nodes call waiting for this picture (its answer and whether JPEG).
-    pub reply: Option<ViewJob>,
+    /// An agent's view_nodes call waiting for this picture.
+    pub reply: Option<AgentShot>,
     /// Output pixels per canvas unit (0 = as drawn on the canvas).
     pub scale: f32,
 }
@@ -199,6 +199,31 @@ pub struct ViewJob {
     pub route: u64,
     pub reply: std::sync::mpsc::Sender<Result<serde_json::Value, String>>,
 }
+
+/// One picture of an agent's view_nodes answer.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Picture {
+    /// The nodes asked for that it shows (empty for the whole canvas).
+    pub ids: Vec<String>,
+    /// The top-level layers drawn in it: the ones these nodes are in, and none of their
+    /// neighbours on the canvas. Everything when empty.
+    pub roots: Vec<String>,
+    pub rect: Rect,
+    /// The nodes are too far apart, and too many, for pictures of their own.
+    pub overview: bool,
+}
+
+/// A view_nodes call being photographed: the picture being taken, the ones after it, and the
+/// answer so far.
+pub struct AgentShot {
+    pub job: ViewJob,
+    pub picture: Picture,
+    pub rest: std::collections::VecDeque<Picture>,
+    pub blocks: Vec<serde_json::Value>,
+}
+
+/// The most pictures one view_nodes answer holds.
+const MAX_PICTURES: usize = 8;
 
 /// How long the view takes to fly to a layer picked in the chat.
 pub const CAM_FLY_SECS: f64 = 0.45;
@@ -1237,20 +1262,27 @@ impl App {
                 n.visible = false;
                 n.clone()
             });
+            let on_top = top.is_some();
             // The text being typed into is drawn by its editor on top; drawing the layer's own
             // words too would leave deleted letters showing until the edit is committed.
             let edit_path = self.editing_text.as_ref().and_then(|(id, _, _)| self.index.get(id)).cloned();
             let hidden_words = edit_path.as_ref().and_then(|p| node_at_mut(&mut tree, p)).and_then(|n| n.text.as_mut()).map(|t| std::mem::take(&mut t.content));
-            render::paint_nodes(&mut rc, &tree, 1.0);
+            // An agent's picture shows the layers it asked for without their neighbours.
+            let roots = self.pending_shot.as_ref().and_then(|p| p.reply.as_ref()).map(|r| r.picture.roots.as_slice()).unwrap_or_default();
+            let shown = |n: &RNode| roots.is_empty() || roots.contains(&n.path_id);
+            let top = top.filter(|_| top_path.as_ref().and_then(|p| tree.get(*p.first()?)).is_some_and(shown));
+            for n in tree.iter().filter(|n| shown(n)) {
+                render::paint_nodes(&mut rc, std::slice::from_ref(n), 1.0);
+            }
             if let (Some(words), Some(t)) = (hidden_words, edit_path.as_ref().and_then(|p| node_at_mut(&mut tree, p)).and_then(|n| n.text.as_mut())) {
                 t.content = words;
             }
             if let Some(mut n) = top {
                 n.visible = true;
                 render::paint_nodes(&mut rc, std::slice::from_ref(&n), 1.0);
-                if let Some(t) = top_path.as_ref().and_then(|p| node_at_mut(&mut tree, p)) {
-                    t.visible = true;
-                }
+            }
+            if let (true, Some(t)) = (on_top, top_path.as_ref().and_then(|p| node_at_mut(&mut tree, p))) {
+                t.visible = true;
             }
             self.tree = tree;
         }
@@ -3004,6 +3036,61 @@ impl App {
         self.screenshot_tick(&ctx);
     }
 
+    /// The pictures that show `ids` (the whole canvas when empty). Nodes of one top-level layer
+    /// stay together. Layers close enough to be read in one picture share it; the others get
+    /// their own, as one picture of far-apart screens would be mostly the space between them.
+    pub fn pictures(&self, ids: &[String]) -> Vec<Picture> {
+        let sized = |r: &Rect| r.is_finite() && r.width() > 0.0 && r.height() > 0.0;
+        if ids.is_empty() {
+            let r = self.tree.iter().filter(|n| n.visible).filter_map(|n| self.world_bounds(n.doc_id.as_deref()?)).fold(Rect::NOTHING, |r, b| r.union(b));
+            return if sized(&r) { vec![Picture { ids: vec![], roots: vec![], rect: r, overview: false }] } else { vec![] };
+        }
+        let mut layers: Vec<Picture> = vec![];
+        for id in ids {
+            let Some(rect) = self.world_bounds(id).filter(sized) else { continue };
+            // A path id's first part is the instance it goes into.
+            let top = self.index.get(id.split('/').next().unwrap_or(id)).and_then(|p| self.tree.get(*p.first()?));
+            let Some(root) = top.map(|n| n.path_id.clone()) else { continue };
+            match layers.iter_mut().find(|l| l.roots[0] == root) {
+                Some(l) => {
+                    l.ids.push(id.clone());
+                    l.rect = l.rect.union(rect);
+                }
+                None => layers.push(Picture { ids: vec![id.clone()], roots: vec![root], rect, overview: false }),
+            }
+        }
+        // Each picture with the area its layers cover.
+        let mut out: Vec<(Picture, f32)> = vec![];
+        for l in layers {
+            let area = l.rect.area();
+            let near = out.iter_mut().find(|(p, covered)| {
+                let all = p.rect.union(l.rect);
+                all.size().max_elem() <= crate::tools::PICTURE_MAX as f32 && *covered + area >= all.area() * 0.5
+            });
+            match near {
+                Some((p, covered)) => {
+                    p.rect = p.rect.union(l.rect);
+                    p.ids.extend(l.ids);
+                    p.roots.extend(l.roots);
+                    *covered += area;
+                }
+                None => out.push((l, area)),
+            }
+        }
+        let mut out: Vec<Picture> = out.into_iter().map(|(p, _)| p).collect();
+        if out.len() > MAX_PICTURES {
+            let mut all = out.remove(0);
+            for p in out.drain(..) {
+                all.rect = all.rect.union(p.rect);
+                all.ids.extend(p.ids);
+                all.roots.extend(p.roots);
+            }
+            all.overview = true;
+            out.push(all);
+        }
+        out
+    }
+
     /// Start the next view_nodes picture when no other picture is being taken.
     fn start_view_job(&mut self, ctx: &egui::Context) {
         while self.pending_shot.is_none() {
@@ -3012,19 +3099,13 @@ impl App {
                 let _ = job.reply.send(Err("the person switched to another tab before the picture was taken; ask again, or use svg or html".into()));
                 continue;
             }
-            let ids: Vec<String> = if job.ids.is_empty() { self.tree.iter().filter(|n| n.visible).filter_map(|n| n.doc_id.clone()).collect() } else { job.ids.clone() };
-            let mut r = Rect::NOTHING;
-            for id in &ids {
-                if let Some(b) = self.world_bounds(id) {
-                    r = r.union(b);
-                }
-            }
-            if !(r.is_finite() && r.width() > 0.0 && r.height() > 0.0) {
+            let mut rest: std::collections::VecDeque<Picture> = self.pictures(&job.ids).into();
+            let Some(picture) = rest.pop_front() else {
                 let _ = job.reply.send(Err("those nodes have no size on the canvas (hidden or empty)".into()));
                 continue;
-            }
+            };
             let clip = Arc::new(Mutex::new(None));
-            self.pending_shot = Some(PendingShot { path: PathBuf::new(), kind: if job.jpeg { ExportKind::Jpeg } else { ExportKind::Png }, stage: 0, saved_cam: (self.offset, self.zoom), clip: Some(clip), target: Some(r), reply: Some(job), scale: 0.0 });
+            self.pending_shot = Some(PendingShot { path: PathBuf::new(), kind: if job.jpeg { ExportKind::Jpeg } else { ExportKind::Png }, stage: 0, saved_cam: (self.offset, self.zoom), clip: Some(clip), target: Some(picture.rect), reply: Some(AgentShot { job, picture, rest, blocks: vec![] }), scale: 0.0 });
             ctx.request_repaint();
         }
     }
@@ -3080,7 +3161,7 @@ impl App {
             2 => {
                 let Some(b) = target.or_else(|| self.selection_bounds()) else {
                     if let Some(job) = self.pending_shot.take().and_then(|p| p.reply) {
-                        let _ = job.reply.send(Err("nothing to photograph".into()));
+                        let _ = job.job.reply.send(Err("nothing to photograph".into()));
                     }
                     return;
                 };
@@ -3106,26 +3187,49 @@ impl App {
             _ => {
                 let done = self.shot_done.lock().unwrap().take();
                 if let Some(res) = done {
-                    let (o, z) = saved_cam;
-                    self.offset = o;
-                    self.zoom = z;
-                    let job = self.pending_shot.take().and_then(|p| p.reply);
-                    self.hide_overlays = false;
-                    if let Some(job) = job {
+                    if let Some(shot) = self.pending_shot.as_mut().and_then(|p| p.reply.as_mut()) {
                         // An agent's picture goes back to it, not to the clipboard.
-                        let img = clip.and_then(|slot| slot.lock().unwrap().take());
-                        let answer = match (res, img) {
-                            (Ok(()), Some(img)) => {
-                                let what = if job.ids.is_empty() { "The whole canvas".to_string() } else { format!("Nodes {}", job.ids.join(", ")) };
-                                crate::tools::picture_answer(&img, job.jpeg, &format!("{what}, as drawn on the canvas at {:.0}% zoom", self.shot_zoom * 100.0))
-                            }
+                        let img = clip.as_ref().and_then(|slot| slot.lock().unwrap().take());
+                        let p = &shot.picture;
+                        let what = if p.ids.is_empty() { "The whole canvas".to_string() } else { format!("Nodes {}", p.ids.join(", ")) };
+                        let hint = if p.overview { "; they are far apart, so this is an overview: ask for a few at a time to see them larger" } else { "" };
+                        let caption = format!("{what}, as drawn on the canvas at {:.0}% zoom{hint}", self.shot_zoom * 100.0);
+                        let taken = match (res, img) {
+                            (Ok(()), Some(img)) => crate::tools::picture_blocks(&img, shot.job.jpeg, &caption),
                             (Err(e), _) => Err(e),
                             (Ok(()), None) => Err("the picture came out empty".into()),
                         };
-                        let _ = job.reply.send(answer);
+                        let answer = match taken {
+                            Ok(blocks) => {
+                                shot.blocks.extend(blocks);
+                                match shot.rest.pop_front() {
+                                    Some(_) if shot.job.route != self.ai.route => Err("the person switched to another tab before every picture was taken; ask again, or use svg or html".into()),
+                                    Some(next) => {
+                                        // The camera goes on to the next one, and back after the last.
+                                        shot.picture = next.clone();
+                                        if let Some(ps) = self.pending_shot.as_mut() {
+                                            ps.target = Some(next.rect);
+                                            ps.stage = 0;
+                                        }
+                                        ctx.request_repaint();
+                                        return;
+                                    }
+                                    None => Ok(serde_json::json!({"__content": std::mem::take(&mut shot.blocks)})),
+                                }
+                            }
+                            Err(e) => Err(e),
+                        };
+                        (self.offset, self.zoom) = saved_cam;
+                        self.hide_overlays = false;
+                        if let Some(shot) = self.pending_shot.take().and_then(|p| p.reply) {
+                            let _ = shot.job.reply.send(answer);
+                        }
                         ctx.request_repaint();
                         return;
                     }
+                    (self.offset, self.zoom) = saved_cam;
+                    self.pending_shot = None;
+                    self.hide_overlays = false;
                     match (res, clip) {
                         (Ok(()), Some(slot)) => {
                             if let Some(img) = slot.lock().unwrap().take() {
@@ -3152,18 +3256,28 @@ impl App {
         }
         // Test hook: PLUME_SHOT_VIEW=<file> asks for a view_nodes picture of the first top-level
         // frame, as an agent would, and writes what the agent would get (decoded) to <file>.
+        // PLUME_SHOT_VIEW_IDS=<id>,<id> asks for those nodes; pictures after the first go to
+        // <file>.2, <file>.3...
         if let (Some(out), 30) = (std::env::var_os("PLUME_SHOT_VIEW"), self.frame_count) {
             let (tx, rx) = std::sync::mpsc::channel();
-            let ids: Vec<String> = self.doc.children().first().map(|n| vec![crate::doc::node_id(n).to_string()]).unwrap_or_default();
+            let ids: Vec<String> = match std::env::var("PLUME_SHOT_VIEW_IDS") {
+                Ok(v) => v.split(',').map(|i| i.trim().to_string()).collect(),
+                Err(_) => self.doc.children().first().map(|n| vec![crate::doc::node_id(n).to_string()]).unwrap_or_default(),
+            };
             self.view_queue.push_back(ViewJob { ids, jpeg: false, route: self.ai.route, reply: tx });
             std::thread::spawn(move || {
                 use base64::Engine;
                 let text = match rx.recv_timeout(std::time::Duration::from_secs(20)) {
                     Ok(Ok(v)) => {
                         let blocks = crate::tools::content_blocks(&v).cloned().unwrap_or_default();
-                        let data = blocks.iter().find_map(|b| b.get("data").and_then(|d| d.as_str()).map(String::from)).unwrap_or_default();
-                        let _ = std::fs::write(&out, base64::engine::general_purpose::STANDARD.decode(data).unwrap_or_default());
-                        blocks.iter().find_map(|b| b.get("text").and_then(|d| d.as_str()).map(String::from)).unwrap_or_default()
+                        for (i, data) in blocks.iter().filter_map(|b| b.get("data")?.as_str()).enumerate() {
+                            let mut file = out.clone();
+                            if i > 0 {
+                                file.push(format!(".{}", i + 1));
+                            }
+                            let _ = std::fs::write(&file, base64::engine::general_purpose::STANDARD.decode(data).unwrap_or_default());
+                        }
+                        blocks.iter().filter_map(|b| b.get("text")?.as_str()).collect::<Vec<_>>().join("\nPLUME_SHOT_VIEW: ")
                     }
                     Ok(Err(e)) => format!("error: {e}"),
                     Err(_) => "error: no answer".into(),
@@ -3529,6 +3643,65 @@ mod canvas_frame_tests {
         let raw = egui::RawInput { time: Some(t), events, screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1440.0, 900.0))), ..Default::default() };
         let mut frame = eframe::Frame::_new_kittest();
         ctx.run_ui(raw, |ui| eframe::App::ui(app, ui, &mut frame)).textures_delta.clear();
+    }
+
+    /// Three phone screens in a row (the middle one red), and one far below.
+    const PHONES: &str = r##"{"version": "2.22", "children": [
+      {"type": "frame", "id": "p1", "x": 0, "y": 0, "width": 400, "height": 900, "fill": "#00FF00", "layout": "none", "children": [
+        {"type": "rectangle", "id": "k1", "x": 0, "y": 0, "width": 20, "height": 20, "fill": "#0000FF"},
+        {"type": "rectangle", "id": "k2", "x": 300, "y": 850, "width": 20, "height": 20, "fill": "#0000FF"}]},
+      {"type": "frame", "id": "p2", "x": 500, "y": 0, "width": 400, "height": 900, "fill": "#FF0000"},
+      {"type": "frame", "id": "p3", "x": 1000, "y": 0, "width": 400, "height": 900, "fill": "#00FF00"},
+      {"type": "frame", "id": "p4", "x": 0, "y": 5000, "width": 400, "height": 900, "fill": "#00FF00"}
+    ]}"##;
+
+    #[test]
+    fn far_apart_layers_get_pictures_of_their_own() {
+        let app = App::for_test(Document::from_str(PHONES).unwrap());
+        let shots = |ids: &[&str]| app.pictures(&ids.iter().map(|i| i.to_string()).collect::<Vec<_>>()).into_iter().map(|p| p.ids.join("+")).collect::<Vec<_>>();
+        assert_eq!(shots(&["p1", "p2"]), ["p1+p2"], "side by side they read well together");
+        assert_eq!(shots(&["p1", "p4", "p2"]), ["p1+p2", "p4"]);
+        assert_eq!(shots(&["k1", "k2"]), ["k1+k2"], "layers of one screen stay together, however far apart");
+        let whole = app.pictures(&[]);
+        assert!(whole.len() == 1 && whole[0].roots.is_empty() && whole[0].rect.height() == 5900.0, "{whole:?}");
+        let many: Vec<serde_json::Value> = (0..9).map(|i| serde_json::json!({"type": "frame", "id": format!("f{i}"), "x": 0, "y": i * 3000, "width": 400, "height": 900})).collect();
+        let app = App::for_test(Document::from_str(&serde_json::json!({"version": "2.22", "children": many}).to_string()).unwrap());
+        let ids: Vec<String> = (0..9).map(|i| format!("f{i}")).collect();
+        assert_eq!(app.pictures(&ids[..8]).len(), 8);
+        let all = app.pictures(&ids);
+        assert!(all.len() == 1 && all[0].overview && all[0].roots.len() == 9);
+    }
+
+    #[test]
+    fn an_agents_picture_leaves_the_neighbours_out() {
+        let mut app = App::for_test(Document::from_str(PHONES).unwrap());
+        let ctx = app.egui_ctx.clone().unwrap();
+        // Whether the red screen and a green one are drawn in the next frame.
+        let drawn = |app: &mut App, t: f64| {
+            let raw = egui::RawInput { time: Some(t), screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1440.0, 900.0))), ..Default::default() };
+            let mut frame = eframe::Frame::_new_kittest();
+            let mut out = ctx.run_ui(raw, |ui| eframe::App::ui(app, ui, &mut frame));
+            out.textures_delta.clear();
+            let text = format!("{:?}", out.shapes);
+            let has = |c: Color32| text.contains(&format!("{c:?}"));
+            (has(Color32::from_rgb(255, 0, 0)), has(Color32::from_rgb(0, 255, 0)))
+        };
+        for i in 0..5 {
+            drawn(&mut app, 1.0 + i as f64 * 0.016);
+        }
+        app.zoom_to_fit();
+        assert_eq!(drawn(&mut app, 1.1), (true, true), "all on the canvas to begin with");
+        let (tx, _rx) = std::sync::mpsc::channel();
+        app.view_queue.push_back(ViewJob { ids: vec!["p1".into(), "p3".into()], jpeg: false, route: app.ai.route, reply: tx });
+        for i in 0..4 {
+            drawn(&mut app, 1.2 + i as f64 * 0.016);
+        }
+        let shot = app.pending_shot.as_ref().expect("the picture is being taken");
+        assert_eq!((shot.stage, shot.reply.as_ref().unwrap().rest.len()), (3, 0));
+        assert_eq!(drawn(&mut app, 1.3), (false, true), "the red screen between them isn't in the picture");
+        app.pending_shot = None;
+        drawn(&mut app, 1.4);
+        assert_eq!(drawn(&mut app, 1.5), (true, true), "and is back after it");
     }
 
     #[test]

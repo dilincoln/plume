@@ -178,6 +178,13 @@ fn var_block(opts: &CodeOpts, used: &[(String, Unit)]) -> String {
                 let plain = entries.iter().find(|e| e.get("theme").and_then(|t| t.as_object()).is_none_or(|t| t.is_empty())).and_then(|e| e.get("value")).cloned();
                 let plain = plain.unwrap_or_else(|| crate::model::pick_theme_value(entries, &sheet.defaults));
                 root.push(format!("  {prop}: {};", var_css_value(ty, &plain, unit)));
+                if let Some(sel) = default_theme_selector(entries, &sheet.defaults) {
+                    let line = format!("  {prop}: {};", var_css_value(ty, &plain, unit));
+                    match themed.iter_mut().find(|(s, _)| *s == sel) {
+                        Some((_, lines)) => lines.push(line),
+                        None => themed.push((sel, vec![line])),
+                    }
+                }
                 for e in entries {
                     let Some(t) = e.get("theme").and_then(|t| t.as_object()).filter(|t| !t.is_empty()) else { continue };
                     let sel: String = t.iter().map(|(k, v)| format!("[{}=\"{}\"]", data_attr(k), esc(v.as_str().unwrap_or("")))).collect();
@@ -197,6 +204,19 @@ fn var_block(opts: &CodeOpts, used: &[(String, Unit)]) -> String {
         let _ = write!(out, "\n{sel} {{\n{}\n}}\n", lines.join("\n"));
     }
     out
+}
+
+/// The selector of the default theme for a variable whose values vary along one axis, unless an
+/// entry already names that theme. `:root` alone doesn't do: a layer set to the default theme
+/// inside a page (or layer) set to another would inherit the other's values. A variable that
+/// varies along several axes has none, as one axis's default would undo the others' choice.
+fn default_theme_selector(entries: &[serde_json::Value], defaults: &std::collections::HashMap<String, String>) -> Option<String> {
+    let themes: Vec<_> = entries.iter().filter_map(|e| e.get("theme")?.as_object()).filter(|t| !t.is_empty()).collect();
+    let axis = themes.first()?.keys().next()?;
+    let default = defaults.get(axis)?;
+    let one_axis = themes.iter().all(|t| t.len() == 1 && t.contains_key(axis));
+    let named = themes.iter().any(|t| t.get(axis).and_then(|v| v.as_str()) == Some(default));
+    (one_axis && !named).then(|| format!("[{}=\"{}\"]", data_attr(axis), esc(default)))
 }
 
 /// The body's `data-<axis>` attributes for the theme shown, where it isn't the default.
