@@ -59,6 +59,7 @@ https://github.com/user-attachments/assets/1cfd0aab-9a09-4aa3-9803-004017edc24c
 - [Prototyping with AI](#prototyping-with-ai)
 - [Handing the prototype to your coding agent](#handing-the-prototype-to-your-coding-agent)
 - [Working on the canvas by hand](#working-on-the-canvas-by-hand)
+- [Playing the prototype](#playing-the-prototype)
 - [Reaching Plume from a browser](#reaching-plume-from-a-browser)
 - [The document format](#the-document-format)
 - [How the code is organised](#how-the-code-is-organised)
@@ -90,6 +91,10 @@ everything the words left out. A Plume document gives it values.
 - **Every layer can carry context.** A note that is not drawn, for what the
   picture alone cannot say: where the data comes from, what a button does, which
   states exist.
+- **Behaviour is data too.** A layer says what a click, a hover, a key or a delay
+  does: which screen it opens, which dialog comes up, what shows or hides. Press
+  Play to walk through it; your coding agent reads the same thing as a map of
+  screens and links.
 
 <p align="center">
   <img src="docs/media/plume-variables.webp" width="820" alt="The Variables panel: one row per variable and one column per theme value" />
@@ -309,6 +314,7 @@ spacing, and follow the context note on each layer.
 | `get_app_state`, `read_guide` | The open document and selection; Plume's guide to the format and to designing in it |
 | `get_nodes`, `find_nodes`, `view_nodes` | Exact structure with computed boxes, search by name or type, and a picture (or SVG / HTML) of any layers |
 | `insert_nodes`, `update_nodes`, `copy_nodes`, `move_node`, `delete_nodes` | Editing |
+| `get_flows` | How the prototype behaves: each screen, what every trigger on it does, where it leads, the notes on each link, and links or screens that lead nowhere |
 | `get_variables`, `set_variables` | Design variables and themes |
 | `find_fonts`, `find_icons`, `find_empty_space`, `select_nodes` | Exact font and icon names, free room on the canvas, the selection |
 | `save_document` | Save (leave it out with `--disable_save_tool`) |
@@ -359,6 +365,36 @@ nothing is selected. The same choices are in the right-click menu.
 <p align="center">
   <img src="docs/media/plume-canvas-dark.webp" width="820" alt="A card selected on the canvas, with its context note, alignment, position and flex layout in the sidebar" />
 </p>
+
+## Playing the prototype
+
+**Play** (`F5` or `Ctrl` `Enter`) runs the prototype from the selected screen, or
+from where its flow starts. Playing never changes the document, and a screen an
+agent is still working on updates while you play it.
+
+To make a layer do something, select it, press **+** under **Interactions** in
+the sidebar and click the screen it opens. Each interaction has:
+
+| | Choices |
+|---|---|
+| When | Click, hover, a key, or a delay after the layer comes on screen |
+| What | Go to a screen, go back, open or close an overlay (a dialog, a sheet, a drawer), show or hide a layer, open a link |
+| How | Instant, dissolve, or a slide in any direction, and how long it takes |
+| Note | What Play can't act out, for whoever builds it: "only when the card is valid" |
+
+The arrows on the canvas show where links lead (View › Show prototype links).
+Tick "A flow starts here" on a screen to name the flow and give it a play mark.
+Interactions in a component work in each of its instances, on that instance's
+own layers, and screens that are duplicated together link to each other.
+
+Without any interactions Play is a slide show: `→` and `←` go through the
+top-level frames in reading order. `Backspace` goes back, `R` starts again, `Z`
+switches between fitted and actual size, `F` fills the screen and `Esc` stops. A
+click on nothing lights up what can be clicked.
+
+Agents wire what they draw, so "a three-step checkout with a confirm dialog" is
+ready to play. The interactions run in Plume only: the HTML export is still
+static markup, and `view_nodes` gives them to agents as `data-interactions`.
 
 ## Reaching Plume from a browser
 
@@ -420,6 +456,7 @@ browser.
 |---|---|
 | Document and rendering | `doc.rs` (the JSON document), `model.rs` (typed render tree: variables resolved, instances expanded), `layout.rs` (flex layout), `render.rs` (painting), `geom.rs` |
 | Editor | `app.rs` (state, canvas, frame loop), `actions.rs`, `shortcuts.rs`, `snap.rs`, `panels.rs`, `sidebar.rs`, `varpanel.rs`, `tabs.rs`, `files.rs`, `theme.rs` |
+| Prototype | `flow.rs` (interactions, their checks, the map of flows), `play.rs` (Play), `links.rs` (the arrows on the canvas and picking a target), `sidebar/interactions.rs` |
 | Fonts and icons | `fonts.rs`, `fontui.rs`, `icons.rs` |
 | Export | `export.rs` (HTML with CSS or Tailwind, SVG) |
 | AI | `ai.rs` (providers and agents), `claude_models.rs` (which Claude models the picker offers), `chat.rs`, `prompt_ui.rs`, `tools.rs` (the tool set shared by chat and MCP), `inspect.rs`, `guide.rs`, `skills.rs`, `agentfx.rs` (what agents do, shown on the canvas) |

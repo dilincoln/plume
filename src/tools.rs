@@ -7,7 +7,7 @@ use crate::app::App;
 use crate::doc;
 use eframe::egui::{pos2, Rect};
 use serde_json::{json, Map, Value};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 /// Prefix of the placeholder url an image fill carries while its picture is being generated.
 pub const PENDING_PREFIX: &str = "plume:pending-image-";
@@ -26,12 +26,12 @@ pub fn definitions() -> Vec<(&'static str, &'static str, Value)> {
         ),
         (
             "get_app_state",
-            "Get the state of the Plume editor: the open document, the current selection, every top-level node in a compact form (`id`, `name`, `type`, `reusable` when it is a component, `bounds` with its position and size on the canvas, and its `context` notes), how many design variables there are and their names (read them with get_variables; `welcome_sample` lists the ones that belong to Plume's welcome sample and are not the person's palette), the themes, the visible part of the canvas, and whether image generation is set up. Call this first.",
+            "Get the state of the Plume editor: the open document, the current selection, every top-level node in a compact form (`id`, `name`, `type`, `reusable` when it is a component, `bounds` with its position and size on the canvas, and its `context` notes), how many design variables there are and their names (read them with get_variables; `welcome_sample` lists the ones that belong to Plume's welcome sample and are not the person's palette), the themes, how many interactions the prototype has and its flows (read them with get_flows), the visible part of the canvas, and whether image generation is set up. Call this first.",
             json!({"type": "object", "properties": {}}),
         ),
         (
             "get_nodes",
-            "Read nodes as JSON, exactly as the document stores them, plus computed facts: `bounds` (the box the layout gives the node, in its parent's space like its `x`/`y`; on the canvas at top level) on the node and on every node returned inside it, `world_bounds` (its box on the canvas) on a nested node you asked for, `clipped` (\"partial\" or \"full\") when a clipping ancestor (`clip: true`) hides part or all of a node, and `parent_id`. A layer that isn't drawn has no box and no `clipped`: a turned-off one is marked `enabled: false`, and the layers inside it `hidden_by` (the id of the turned-off ancestor). The document's own `layout` property (\"vertical\", \"horizontal\", \"none\") is never replaced. Without ids, returns the top-level nodes. Children deeper than `depth` are summarised as a count plus `child_outline` (each child's id, type, name, context and bounds), so you can read further where it matters. An instance (`type: \"ref\"`) shows only its overrides unless `resolve_instances` is true: then it is expanded into its component's real contents with its overrides applied, recursively, keeping `ref` (and the component's type as `component_type`); the layers inside get path ids such as `inst/layer` or `inst/inner/layer`, which update_nodes, view_nodes, select_nodes and find_nodes accept. A path id can also be read directly. `format: \"outline\"` returns a compact text map instead of JSON, one line per node indented two spaces a level: `<id> <type> \"<name>\" [layout] [ref:<component>] x,y wxh [w:<mode>] [h:<mode>] [clip] [enabled:false] [hidden_by:<id>] [clipped:<kind>] [\"<text, first 60 characters>\"]`, with `(+N children)` where `depth` stops. The mode says how a side is sized: `fixed` (`width`/`height` a number), `fill` (`fill_container`), `hug` (`fit_content`) or `text` (grown by the text, from `textGrowth`); it is left out when it is the type's default (`hug` for frames and groups, `text` for text, `fixed` for everything else). `clip` means the node has `clip: true`; it follows `depth`, `resolve_instances` and the same rules.",
+            "Read nodes as JSON, exactly as the document stores them, plus computed facts: `bounds` (the box the layout gives the node, in its parent's space like its `x`/`y`; on the canvas at top level) on the node and on every node returned inside it, `world_bounds` (its box on the canvas) on a nested node you asked for, `clipped` (\"partial\" or \"full\") when a clipping ancestor (`clip: true`) hides part or all of a node, and `parent_id`. A layer that isn't drawn has no box and no `clipped`: a turned-off one is marked `enabled: false`, and the layers inside it `hidden_by` (the id of the turned-off ancestor). The document's own `layout` property (\"vertical\", \"horizontal\", \"none\") is never replaced. Without ids, returns the top-level nodes. Children deeper than `depth` are summarised as a count plus `child_outline` (each child's id, type, name, context and bounds), so you can read further where it matters. An instance (`type: \"ref\"`) shows only its overrides unless `resolve_instances` is true: then it is expanded into its component's real contents with its overrides applied, recursively, keeping `ref` (and the component's type as `component_type`); the layers inside get path ids such as `inst/layer` or `inst/inner/layer`, which update_nodes, view_nodes, select_nodes and find_nodes accept. A path id can also be read directly. `format: \"outline\"` returns a compact text map instead of JSON, one line per node indented two spaces a level: `<id> <type> \"<name>\" [layout] [ref:<component>] x,y wxh [w:<mode>] [h:<mode>] [clip] [enabled:false] [hidden_by:<id>] [clipped:<kind>] [\"<text, first 60 characters>\"] [<trigger>:<action>><target>]`, with `(+N children)` where `depth` stops. The mode says how a side is sized: `fixed` (`width`/`height` a number), `fill` (`fill_container`), `hug` (`fit_content`) or `text` (grown by the text, from `textGrowth`); it is left out when it is the type's default (`hug` for frames and groups, `text` for text, `fixed` for everything else). `clip` means the node has `clip: true`; it follows `depth`, `resolve_instances` and the same rules.",
             json!({"type": "object", "properties": {
                 "ids": {"type": "array", "items": {"type": "string"}, "description": "Node ids (or path ids into instances) to read; leave out for the top level."},
                 "depth": {"type": "integer", "description": "How many levels of children to include (default 3)."},
@@ -98,6 +98,11 @@ pub fn definitions() -> Vec<(&'static str, &'static str, Value)> {
             json!({"type": "object", "properties": {}}),
         ),
         (
+            "get_flows",
+            "Read how the prototype behaves, not how it looks: every screen with what each trigger on it does (`layer` is the id of the layer that carries it, a path id inside an instance; `trigger` click, hover, key or delay; `action` navigate, overlay, close, back, show, hide, toggle or url; `target` and `target_name`; transition; and the `note` with conditions and data the canvas can't act out), which screens lead to it (`reached_from`), the named flows with the screens each one reaches in order, and `problems`: links to layers that are gone and screens nothing leads to. Read it before building the product from the prototype (it is the routing, the dialogs and the states), and after wiring a prototype to check nothing is left out. Interactions are written with insert_nodes / update_nodes as a layer's `interactions` (see read_guide).",
+            json!({"type": "object", "properties": {}}),
+        ),
+        (
             "find_fonts",
             "Search the fonts a text layer can use in `fontFamily`: every Google Fonts family (downloaded automatically the first time it's used), the fonts installed on this computer, and the document's own fonts (imported files). Gives each family's exact name, where it comes from, its category and the weights (and italics) it has. Use the exact name; a family found nowhere is drawn with a plain fallback.",
             json!({"type": "object", "properties": {
@@ -152,7 +157,7 @@ pub fn definitions() -> Vec<(&'static str, &'static str, Value)> {
         ),
         (
             "view_nodes",
-            "See nodes the way the person sees them. format png or jpeg returns a picture of them as drawn on the canvas (an image you can look at, longest side at most 1568 px); svg returns them as SVG markup; html returns a standalone HTML + CSS page; tailwind returns the same page styled with Tailwind classes. In svg and html, nodes with `context` notes carry them as `data-context` attributes. In html and tailwind, colours, fonts and numbers bound to design variables are written as CSS custom properties: a `:root` block declares the variables used (a name's dots become dashes, `--color.ok` -> `--color-ok`; numbers in px where the property is a length, plain for opacity and line height), each themed value gets a `[data-<axis>=\"<value>\"]` block, and the styles use `var(--name)`; `variables: \"values\"` writes the plain values instead. Each instance's element carries `data-component` (its component's name) and `data-component-id`. Icons are inline SVG paths by default; `icons: \"reference\"` writes `<i data-icon-name=... data-icon-set=...>` with the icon's size and colour, for an icon library on the page. Without ids: the whole canvas. Ids may be path ids into instances. Use it to check what you made actually looks right, or to get code or a vector for an integration. Pictures are taken from the open canvas, so they work for the design in the tab on screen; svg and html always work.",
+            "See nodes the way the person sees them. format png or jpeg returns a picture of them as drawn on the canvas (an image you can look at, longest side at most 1568 px); svg returns them as SVG markup; html returns a standalone HTML + CSS page; tailwind returns the same page styled with Tailwind classes. In svg and html, nodes with `context` notes carry them as `data-context` attributes, and in html and tailwind nodes with interactions carry those as JSON in `data-interactions`. In html and tailwind, colours, fonts and numbers bound to design variables are written as CSS custom properties: a `:root` block declares the variables used (a name's dots become dashes, `--color.ok` -> `--color-ok`; numbers in px where the property is a length, plain for opacity and line height), each themed value gets a `[data-<axis>=\"<value>\"]` block, and the styles use `var(--name)`; `variables: \"values\"` writes the plain values instead. Each instance's element carries `data-component` (its component's name) and `data-component-id`. Icons are inline SVG paths by default; `icons: \"reference\"` writes `<i data-icon-name=... data-icon-set=...>` with the icon's size and colour, for an icon library on the page. Without ids: the whole canvas. Ids may be path ids into instances. Use it to check what you made actually looks right, or to get code or a vector for an integration. Pictures are taken from the open canvas, so they work for the design in the tab on screen; svg and html always work.",
             json!({"type": "object", "properties": {
                 "ids": {"type": "array", "items": {"type": "string"}, "description": "Nodes to show (any kind: frames, text, shapes...). Leave out for the whole canvas."},
                 "format": {"type": "string", "enum": ["png", "jpeg", "svg", "html", "tailwind"], "description": "png (default), jpeg, svg, html (HTML + CSS) or tailwind (HTML + Tailwind classes)."},
@@ -247,6 +252,7 @@ pub fn annotations(name: &str) -> (&'static str, bool, bool, bool, bool) {
         "find_nodes" => ("Find Plume layers by name or type", true, false, true, false),
         "find_empty_space" => ("Find empty canvas space", true, false, true, false),
         "get_variables" => ("Read Plume variables", true, false, true, false),
+        "get_flows" => ("Read the prototype's screens and flows", true, false, true, false),
         "find_fonts" => ("Find fonts for Plume text", true, false, true, false),
         "find_icons" => ("Find icons for Plume icon layers", true, false, true, false),
         "set_variables" => ("Set Plume variables", false, true, true, false),
@@ -371,6 +377,7 @@ pub fn describe(name: &str, input: &Value) -> String {
         "move_node" => "Moved a layer".into(),
         "find_empty_space" => "Found space on the canvas".into(),
         "get_variables" => "Read the variables".into(),
+        "get_flows" => "Read the prototype's flows".into(),
         "find_fonts" => match input.get("query").and_then(|q| q.as_str()).filter(|q| !q.trim().is_empty()) {
             Some(q) => format!("Looked for fonts like \"{q}\""),
             None => "Looked through the fonts".into(),
@@ -419,11 +426,12 @@ fn num(v: &Value) -> Option<f32> {
 }
 
 /// Give every node in `v` an id that isn't in `taken` (keeping ids that are free), recursively.
-fn fresh_ids(v: &mut Value, taken: &mut HashSet<String>) {
+/// `renamed` collects the ids that had to change, so links to those nodes can follow.
+fn fresh_ids(v: &mut Value, taken: &mut HashSet<String>, renamed: &mut HashMap<String, String>) {
     if let Value::Object(o) = v {
-        let id = o.get("id").and_then(|i| i.as_str()).map(String::from);
-        let id = match id {
-            Some(i) if !i.is_empty() && !taken.contains(&i) => i,
+        let asked = o.get("id").and_then(|i| i.as_str()).filter(|i| !i.is_empty()).map(String::from);
+        let id = match &asked {
+            Some(i) if !taken.contains(i) => i.clone(),
             _ => loop {
                 let n = doc::new_id();
                 if !taken.contains(&n) {
@@ -431,6 +439,9 @@ fn fresh_ids(v: &mut Value, taken: &mut HashSet<String>) {
                 }
             },
         };
+        if let Some(old) = asked.filter(|old| *old != id) {
+            renamed.insert(old, id.clone());
+        }
         taken.insert(id.clone());
         o.insert("id".into(), json!(id));
         if !o.contains_key("type") {
@@ -438,7 +449,7 @@ fn fresh_ids(v: &mut Value, taken: &mut HashSet<String>) {
         }
         if let Some(Value::Array(ch)) = o.get_mut("children") {
             for c in ch {
-                fresh_ids(c, taken);
+                fresh_ids(c, taken, renamed);
             }
         }
     }
@@ -495,6 +506,9 @@ pub(crate) fn truncate_depth(v: &Value, depth: usize) -> Value {
                         let mut row = json!({"id": doc::node_id(c), "type": doc::node_type(c), "name": doc::display_name(c)});
                         if let Some(t) = c.get("context").and_then(|t| t.as_str()).filter(|t| !t.trim().is_empty()) {
                             row["context"] = json!(t);
+                        }
+                        if let Some(i) = c.get("interactions") {
+                            row["interactions"] = i.clone();
                         }
                         row
                     })
@@ -610,13 +624,16 @@ impl App {
     /// as they are written (and rewrites them as more arrives), an `update_nodes` applies each
     /// update once it is complete. The real call later replaces the preview.
     pub fn refresh_live(&mut self, now: f64) {
+        // Every refresh lays the whole document out (about 14 µs a layer): a big one is refreshed
+        // less often, so most of the time stays with the person's own panning and editing.
+        let every = (self.index.len() as f64 * 40e-6).clamp(0.08, 0.5);
         for i in 0..self.ai.live.len() {
             if self.ai.live[i].taken || !self.ai.live[i].dirty {
                 continue;
             }
-            if now - self.ai.live[i].last < 0.08 {
+            if now - self.ai.live[i].last < every {
                 if let Some(c) = &self.egui_ctx {
-                    c.request_repaint_after(std::time::Duration::from_millis(80));
+                    c.request_repaint_after(std::time::Duration::from_secs_f64(every));
                 }
                 continue;
             }
@@ -649,6 +666,14 @@ impl App {
     }
 
     fn remove_nodes(&mut self, ids: &[String]) {
+        if !ids.is_empty() {
+            self.take_out(ids);
+            self.laid_out();
+        }
+    }
+
+    /// `remove_nodes` without laying the document out again.
+    fn take_out(&mut self, ids: &[String]) {
         if ids.is_empty() {
             return;
         }
@@ -659,13 +684,16 @@ impl App {
         }
         self.selection.retain(|s| !ids.contains(s));
         self.touch();
-        self.laid_out();
     }
 
+    /// Runs many times a second while an agent writes, and a layout covers the whole document, so
+    /// it is laid out only to find a new node's place; the frame that draws the preview does the rest.
     fn preview_insert(&mut self, l: &mut ai::LiveTool, v: &Value) {
         let old = std::mem::take(&mut l.inserted);
-        self.remove_nodes(&old);
-        let nodes: Vec<Value> = v.get("nodes").and_then(|n| n.as_array()).map(|a| a.iter().filter_map(drawable).collect()).unwrap_or_default();
+        self.take_out(&old);
+        // Each with its index in the call, which is what `places` goes by.
+        let nodes: Vec<(usize, Value)> =
+            v.get("nodes").and_then(|n| n.as_array()).map(|a| a.iter().enumerate().filter_map(|(k, n)| Some((k, drawable(n)?))).collect()).unwrap_or_default();
         if nodes.is_empty() {
             return;
         }
@@ -679,18 +707,18 @@ impl App {
         };
         let mut taken: HashSet<String> = self.doc.all_ids().into_iter().collect();
         let mut index = v.get("index").and_then(|i| i.as_u64()).map(|i| i as usize).unwrap_or(usize::MAX).min(self.doc.list_len(&ppath));
-        for (k, mut n) in nodes.into_iter().enumerate() {
-            fresh_ids(&mut n, &mut taken);
+        for (k, mut n) in nodes {
+            // (A preview's links aren't followed: the real call replaces it.)
+            fresh_ids(&mut n, &mut taken, &mut HashMap::new());
             if parent.is_none() {
                 if let Value::Object(o) = &mut n {
                     if !o.contains_key("x") || !o.contains_key("y") {
-                        if l.places.len() <= k {
+                        let (x, y) = *l.places.entry(k).or_insert_with(|| {
                             let w = o.get("width").and_then(num).unwrap_or(400.0);
                             let h = o.get("height").and_then(num).unwrap_or(400.0);
-                            let at = self.find_empty_space(w, h, 80.0);
-                            l.places.push(at);
-                        }
-                        let (x, y) = l.places[k];
+                            self.laid_out();
+                            self.find_empty_space(w, h, 80.0)
+                        });
                         o.insert("x".into(), json!(x));
                         o.insert("y".into(), json!(y));
                     }
@@ -700,7 +728,6 @@ impl App {
             self.doc.insert(&ppath, index, n);
             index += 1;
             self.touch();
-            self.laid_out();
         }
         if let Some(p) = &parent {
             self.expanded.insert(p.clone());
@@ -737,8 +764,8 @@ impl App {
         let top = input.get("parent_id").and_then(|p| p.as_str()).filter(|s| !s.is_empty() && *s != "document").is_none();
         if call.name == "insert_nodes" && top {
             if let Some(nodes) = input.get_mut("nodes").and_then(|n| n.as_array_mut()) {
-                for (n, (x, y)) in nodes.iter_mut().zip(places) {
-                    if let Some(o) = n.as_object_mut() {
+                for (k, n) in nodes.iter_mut().enumerate() {
+                    if let (Some(o), Some((x, y))) = (n.as_object_mut(), places.get(&k)) {
                         if !o.contains_key("x") || !o.contains_key("y") {
                             o.insert("x".into(), json!(x));
                             o.insert("y".into(), json!(y));
@@ -851,10 +878,10 @@ impl App {
                 let suffix = args.get("name_suffix").and_then(|v| v.as_str()).unwrap_or("").to_string();
                 self.checkpoint("ai", now);
                 let mut made = Vec::new();
-                for id in ids {
+                let mut copies = ids.iter().map(|id| self.doc.node_by_id(id).cloned().ok_or_else(|| format!("no node with id {id}"))).collect::<Result<Vec<Value>, String>>()?;
+                doc::reassign_ids(&mut copies);
+                for (id, mut copy) in ids.into_iter().zip(copies) {
                     let path = self.doc.find_path(&id).ok_or_else(|| format!("no node with id {id}"))?;
-                    let mut copy = self.doc.node(&path).cloned().ok_or("could not read the node")?;
-                    doc::reassign_ids(&mut copy);
                     if !suffix.is_empty() {
                         let name = self.doc.node(&path).map(doc::display_name).unwrap_or_default();
                         copy["name"] = json!(format!("{name}{suffix}"));
@@ -938,7 +965,7 @@ impl App {
                 self.find_nodes(q, kind, within, inst, limit)
             }
             "insert_nodes" => {
-                let nodes = args.get("nodes").and_then(|v| v.as_array()).cloned().ok_or("`nodes` must be a list of node objects")?;
+                let mut nodes = args.get("nodes").and_then(|v| v.as_array()).cloned().ok_or("`nodes` must be a list of node objects")?;
                 if nodes.is_empty() {
                     return Err("`nodes` is empty".into());
                 }
@@ -958,11 +985,13 @@ impl App {
                 let mut taken: HashSet<String> = self.doc.all_ids().into_iter().collect();
                 let mut index = args.get("index").and_then(|i| i.as_u64()).map(|i| i as usize).unwrap_or(usize::MAX).min(self.doc.list_len(&ppath));
                 let mut ids = Vec::new();
+                if nodes.iter().any(|n| !n.is_object()) {
+                    return Err("every entry of `nodes` must be an object".into());
+                }
+                let mut renamed = HashMap::new();
+                nodes.iter_mut().for_each(|n| fresh_ids(n, &mut taken, &mut renamed));
+                nodes.iter_mut().for_each(|n| crate::flow::retarget(n, &renamed));
                 for mut n in nodes {
-                    if !n.is_object() {
-                        return Err("every entry of `nodes` must be an object".into());
-                    }
-                    fresh_ids(&mut n, &mut taken);
                     if parent.is_none() {
                         if let Value::Object(o) = &mut n {
                             if !o.contains_key("x") || !o.contains_key("y") {
@@ -987,11 +1016,7 @@ impl App {
                 self.selection = ids.clone();
                 let layouts: Vec<Value> = ids.iter().map(|i| self.id_with_bounds(i)).collect();
                 let warnings: Vec<String> = ids.iter().filter_map(|i| self.doc.node_by_id(i)).flat_map(|n| crate::vars::reference_warnings(&self.doc, n)).collect();
-                if warnings.is_empty() {
-                    Ok(json!({"inserted": layouts}))
-                } else {
-                    Ok(json!({"inserted": layouts, "variable_warnings": warnings}))
-                }
+                Ok(self.with_warnings(json!({"inserted": layouts}), &ids, warnings))
             }
             "update_nodes" => {
                 let updates = args.get("updates").and_then(|v| v.as_array()).cloned().ok_or("`updates` must be a list")?;
@@ -1032,9 +1057,9 @@ impl App {
                             }
                             if k == "children" {
                                 if let Value::Array(ch) = &mut v {
-                                    for c in ch.iter_mut() {
-                                        fresh_ids(c, &mut taken);
-                                    }
+                                    let mut renamed = HashMap::new();
+                                    ch.iter_mut().for_each(|c| fresh_ids(c, &mut taken, &mut renamed));
+                                    ch.iter_mut().for_each(|c| crate::flow::retarget(c, &renamed));
                                 }
                             }
                             o.insert(k, v);
@@ -1048,11 +1073,7 @@ impl App {
                     return Err(errors.join("; "));
                 }
                 let warnings: Vec<String> = done.iter().filter_map(|i| self.doc.node_by_id(i)).flat_map(|n| crate::vars::reference_warnings(&self.doc, n)).collect();
-                if warnings.is_empty() {
-                    Ok(json!({"updated": layouts, "errors": errors}))
-                } else {
-                    Ok(json!({"updated": layouts, "errors": errors, "variable_warnings": warnings}))
-                }
+                Ok(self.with_warnings(json!({"updated": layouts, "errors": errors}), &done, warnings))
             }
             "delete_nodes" => {
                 let ids: Vec<String> = args.get("ids").and_then(|v| v.as_array()).map(|a| a.iter().filter_map(|s| s.as_str().map(String::from)).collect()).unwrap_or_default();
@@ -1132,6 +1153,7 @@ impl App {
                 Ok(json!({"library": fam, "matches": all.len(), "icons": names,
                     "note": "Use {\"type\": \"icon\", \"icon\": <name>, \"library\": <family>, \"width\": 24, \"height\": 24, \"fill\": <colour>}. The glyph is centred in the box at the size of its shorter side."}))
             }
+            "get_flows" => Ok(self.flows()),
             "get_variables" => {
                 let bc = crate::model::BuildCtx::new(&self.doc);
                 let resolved: Map<String, Value> = self.doc.variables().map(|m| m.keys().map(|k| (k.clone(), bc.resolve(&json!(format!("${k}")), &self.theme_sel))).collect()).unwrap_or_default();
@@ -1243,6 +1265,18 @@ impl App {
         }
     }
 
+    /// An editing tool's answer with what is wrong in the nodes it wrote, when anything is.
+    fn with_warnings(&self, mut answer: Value, ids: &[String], variables: Vec<String>) -> Value {
+        if !variables.is_empty() {
+            answer["variable_warnings"] = json!(variables);
+        }
+        let links: Vec<String> = ids.iter().filter_map(|i| self.doc.node_by_id(i)).flat_map(|n| crate::flow::warnings(&self.doc, n)).collect();
+        if !links.is_empty() {
+            answer["interaction_warnings"] = json!(links);
+        }
+        answer
+    }
+
     pub fn app_state(&self) -> Value {
         let selection: Vec<Value> = self
             .selection
@@ -1271,6 +1305,9 @@ impl App {
                 v["bounds"] = self.bounds_entry(id).remove("bounds").unwrap_or(Value::Null);
                 if let Some(c) = n.get("context").and_then(|c| c.as_str()).filter(|c| !c.trim().is_empty()) {
                     v["context"] = json!(c);
+                }
+                if let Some(f) = crate::flow::flow_name(n) {
+                    v["flow"] = json!(f);
                 }
                 v
             })
@@ -1301,6 +1338,7 @@ impl App {
             "top_level": top,
             "variables": variables,
             "themes": themes,
+            "prototype": self.flows_summary(),
             "visible_canvas": view,
             "image_generation": match (self.ai.settings.placeholders_only, self.ai.settings.image_not_ready()) {
                 (true, _) => "off: the person chose placeholders only (leave tagged placeholders such as <background_image>)".to_string(),
@@ -2296,5 +2334,141 @@ mod stroke_export_tests {
         assert!(!key.contains("shrink-0"), "{key}");
         // A text states its line height, so Tailwind's preflight (line-height 1.5) can't grow it.
         assert!(key.contains("text-[13px]/[normal]"), "{key}");
+    }
+}
+
+#[cfg(test)]
+mod prototype_tool_tests {
+    use super::*;
+    use crate::doc::Document;
+
+    fn shop() -> App {
+        App::for_test(Document::from_str(crate::flow::tests::SHOP).unwrap())
+    }
+
+    #[test]
+    fn an_agent_wires_two_screens_in_one_call_and_hears_about_a_broken_link() {
+        let mut a = App::for_test(Document::empty());
+        let r = a
+            .run_tool(
+                "insert_nodes",
+                &json!({"nodes": [
+                    {"type": "frame", "id": "one", "width": 100, "height": 100, "flow": "Start", "interactions": [{"target": "two"}]},
+                    {"type": "frame", "id": "two", "width": 100, "height": 100, "interactions": [{"target": "three"}]}
+                ]}),
+                0.0,
+            )
+            .unwrap();
+        let w = r["interaction_warnings"].as_array().unwrap();
+        assert!(w.len() == 1 && w[0].as_str().unwrap().contains("three"), "{w:?}");
+        let r = a.run_tool("update_nodes", &json!({"updates": [{"id": "two", "properties": {"interactions": [{"action": "back"}]}}]}), 0.0).unwrap();
+        assert!(r.get("interaction_warnings").is_none());
+        let f = a.run_tool("get_flows", &json!({}), 0.0).unwrap();
+        assert_eq!((f["problems"].as_array().unwrap().len(), f["flows"][0]["screens"].as_array().unwrap().len()), (0, 2));
+    }
+
+    #[test]
+    fn nodes_renamed_on_the_way_in_keep_their_links() {
+        let mut a = shop();
+        // Both ids are taken, so both nodes get new ones.
+        let r = a.run_tool("insert_nodes", &json!({"nodes": [{"type": "frame", "id": "cart", "interactions": [{"target": "done"}]}, {"type": "frame", "id": "done"}]}), 0.0).unwrap();
+        let id = |k: usize| r["inserted"][k]["id"].as_str().unwrap().to_string();
+        assert_eq!(a.doc.node_by_id(&id(0)).unwrap()["interactions"][0]["target"], json!(id(1)));
+    }
+
+    #[test]
+    fn copies_made_together_link_to_each_other() {
+        let mut a = shop();
+        let r = a.run_tool("copy_nodes", &json!({"ids": ["cart", "done"]}), 0.0).unwrap();
+        let id = |k: usize| r["copies"][k]["id"].as_str().unwrap().to_string();
+        assert_eq!(a.doc.node_by_id(&id(0)).unwrap()["children"][0]["interactions"][0]["target"], json!(id(1)));
+    }
+
+    #[test]
+    fn behaviour_shows_in_the_state_the_outline_and_the_code() {
+        let mut a = shop();
+        let st = a.app_state();
+        assert_eq!(st["prototype"]["flows"], json!([{"name": "Checkout", "starts_on": "cart"}]));
+        assert_eq!(st["prototype"]["interactions"], json!(6), "the component's own and its instance's both count");
+        let o = a.run_tool("get_nodes", &json!({"ids": ["cart"], "format": "outline"}), 0.0).unwrap();
+        assert!(o.as_str().unwrap().contains("click:navigate>done"), "{o}");
+        let html = a.run_tool("view_nodes", &json!({"ids": ["cart"], "format": "html"}), 0.0).unwrap();
+        assert!(html.as_str().unwrap().contains("data-interactions=\"[{&quot;"), "{html}");
+        assert!(!crate::files::export_html(&a, true, crate::export::Flavor::Css).contains("data-interactions"), "the editor's own export stays plain");
+    }
+}
+
+#[cfg(test)]
+mod live_preview_tests {
+    use super::*;
+    use crate::doc::Document;
+
+    /// What has arrived of an `insert_nodes` call, drawn as the frame loop does.
+    fn stream(a: &mut App, json: &str, now: f64) {
+        if a.ai.live.is_empty() {
+            a.ai.live.push(ai::LiveTool { id: "t".into(), name: "insert_nodes".into(), ..Default::default() });
+        }
+        let l = &mut a.ai.live[0];
+        l.json = json.into();
+        l.dirty = true;
+        a.refresh_live(now);
+    }
+
+    fn call(input: &str) -> ai::ToolCall {
+        let (reply, _) = std::sync::mpsc::channel();
+        ai::ToolCall { name: "insert_nodes".into(), input: serde_json::from_str(input).unwrap(), reply, agent: None, preview: Some("t".into()), route: None }
+    }
+
+    #[test]
+    fn screens_with_and_without_a_place_stream_in_together() {
+        let mut a = App::for_test(Document::empty());
+        // The first one says where it goes, the others leave it to Plume (this once ended the app).
+        let input = r#"{"nodes": [{"type": "frame", "name": "a", "x": 0, "y": 900, "width": 100, "height": 100},
+            {"type": "frame", "name": "b", "width": 100, "height": 100}, {"type": "frame", "name": "c", "width": 100, "height": 100}]}"#;
+        stream(&mut a, input, 1.0);
+        let at = |a: &App, name: &str| {
+            let n = a.doc.children().iter().find(|n| n["name"] == name).unwrap();
+            (n["x"].as_f64().unwrap(), n["y"].as_f64().unwrap())
+        };
+        let (b, c) = (at(&a, "b"), at(&a, "c"));
+        assert_eq!(at(&a, "a"), (0.0, 900.0));
+        assert_ne!(b, c);
+        // The real call puts each one where its preview was.
+        let real = a.finish_live(&call(input));
+        assert!(a.doc.children().is_empty());
+        let place = |k: usize| (real["nodes"][k]["x"].as_f64().unwrap(), real["nodes"][k]["y"].as_f64().unwrap());
+        assert_eq!((place(0), place(1), place(2)), ((0.0, 900.0), b, c));
+    }
+
+    #[test]
+    fn a_screen_that_arrives_whole_between_two_looks_is_no_trouble() {
+        let mut a = App::for_test(Document::empty());
+        let node = |x: i32| format!(r#"{{"type": "frame", "x": {x}, "y": 0, "width": 100, "height": 100}}"#);
+        // The first is seen before its place arrives, the second only whole, the third again before.
+        stream(&mut a, r#"{"nodes": [{"type": "frame""#, 1.0);
+        stream(&mut a, &format!(r#"{{"nodes": [{}, {}, {{"type": "frame""#, node(0), node(200)), 2.0);
+        assert_eq!(a.doc.children().len(), 3);
+        stream(&mut a, &format!(r#"{{"nodes": [{}, {}, {}]}}"#, node(0), node(200), node(400)), 3.0);
+        assert_eq!(a.doc.children().iter().map(|n| n["x"].as_f64().unwrap()).collect::<Vec<_>>(), [0.0, 200.0, 400.0]);
+    }
+
+    /// `PLUME_BENCH_FILE=x.plm cargo test --release streaming_into_a_big_file -- --ignored --nocapture`
+    #[test]
+    #[ignore]
+    fn streaming_into_a_big_file() {
+        let Ok(path) = std::env::var("PLUME_BENCH_FILE") else { return };
+        let mut a = App::for_test(Document::from_str(&std::fs::read_to_string(path).unwrap()).unwrap());
+        let one = r#"{"type": "frame", "width": 390, "height": 800, "children": [{"type": "text", "content": "Hi"}]}"#;
+        let input = format!("{{\"nodes\": [{}]}}", vec![one; 7].join(","));
+        for k in 0..5 {
+            let t = std::time::Instant::now();
+            stream(&mut a, &input, 1.0 + k as f64);
+            a.laid_out(); // (what the frame does next)
+            println!("refresh {k}: {:?}", t.elapsed());
+        }
+        let t = std::time::Instant::now();
+        a.touch();
+        a.laid_out();
+        println!("one layout: {:?}", t.elapsed());
     }
 }

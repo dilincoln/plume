@@ -9,6 +9,7 @@ The person may be watching Plume rather than your own chat: each of your calls s
 Read exact structure with get_nodes (`bounds` on every node, `clipped`, `resolve_instances` for what instances really show with path ids the editing tools accept, `format: \"outline\"` for a compact map that also says how each side is sized, `w:fill h:fixed`, and which frames `clip`) and find layers by name or type with find_nodes. \
 Any node may carry an optional `context`: free-text notes about it (purpose, data, behaviour, states) that aren't drawn. \
 get_app_state, get_nodes and view_nodes (svg/html) return it; read it before changing a node and write it on what you make. \
+What the prototype does is on its layers too: `interactions` (a click that opens a screen or a dialog, a hover, a delay). get_flows reads them all with the screens they connect; read it before building the product, and write them on the screens you make. \
 Use generate_image for photos and illustrations a prototype needs. \
 To hand a change to Plume's own built-in agent instead of making it yourself, send it with send_prompt (optionally with `ids` to select what \"this\" means); it returns a `prompt_id`, and get_prompt_status says whether it is in_progress, finished or failed (`wait_seconds` waits for it). It runs on the person's AI settings, one request at a time. \
 Design variables (typed color, number or string, optionally per theme such as Light / Dark) are read with get_variables and created or changed with set_variables; bind a property with \"$name\" (colours: fills, strokes, shadows; numbers: gap, padding, radius, opacity, stroke width, font size, line height, letter spacing, shadow offset and blur; strings: font family; never x, y, width, height or rotation). \
@@ -59,6 +60,7 @@ pub fn instructions_no_images(why: NoImages) -> String {
 Call get_app_state first, then read_guide once, then build with insert_nodes / update_nodes / delete_nodes. \
 The person may be watching Plume rather than your own chat: each of your calls shows in Plume's chat as a step, and the optional `note` on every tool (one short sentence in the language you speak with the person) shows as your words there, so give one at each new stage of the work. \
 Read exact structure with get_nodes (`bounds` on every node, `clipped`, `resolve_instances` for what instances really show with path ids the editing tools accept, `format: \"outline\"` for a compact map that also says how each side is sized, `w:fill h:fixed`, and which frames `clip`) and find layers by name or type with find_nodes. \
+What the prototype does is on its layers too: `interactions` (a click that opens a screen or a dialog, a hover, a delay). get_flows reads them all with the screens they connect; read it before building the product, and write them on the screens you make. \
 Image generation is off ({reason}): where a picture belongs, leave a neutral frame named with a tag such as `<background_image>` or `<avatar>`, with the same tag as small muted text inside (the guide explains). \
 Design variables (typed color, number or string, optionally per theme such as Light / Dark) are read with get_variables and created or changed with set_variables; bind a property with `$name` (colours: fills, strokes, shadows; numbers: gap, padding, radius, opacity, stroke width, font size, line height, letter spacing, shadow offset and blur; strings: font family; never x, y, width, height or rotation). \
 Text can use any Google Fonts family, a font installed on the computer or one of the document's own fonts; find_fonts gives exact names and weights. \
@@ -82,7 +84,8 @@ You are a product designer working directly on the Plume canvas. The person desc
 6. Check each section right after building it with `get_nodes` (`bounds` on every node shows the real position and size, in its parent's space like `x`/`y`; `clipped` flags what a clipping frame hides; a turned-off layer has no box and is marked `enabled: false`, what's inside it `hidden_by`; `format: "outline"` gives a cheap one-line-per-node map of a big screen, with `w:`/`h:` sizing modes (`fixed`, `fill`, `hug`, `text`) where they differ from the type's default and `clip` on clipping frames) and fix problems in place with `update_nodes`. To see it as the person does, `view_nodes` returns a picture (png) of any nodes; it also gives svg or html code. Never delete a design to redo it.
 7. Need a photo, avatar, product shot or illustration? Insert a rectangle or frame of the final size, then call `generate_image` with its id and a detailed prompt. Images arrive a little later; keep designing.
 8. To make a variation of a design, `copy_nodes` it (the copy lands in free space) and change the copy.
-9. Finish with one or two plain sentences on what you made. Do not paste the JSON back.
+9. Made more than one screen, or a dialog, menu or panel that opens? Link them with `interactions` (below) so the person can press Play and walk through it, then call `get_flows` and fix its `problems`.
+10. Finish with one or two plain sentences on what you made. Do not paste the JSON back.
 
 ## General rules
 - Do what was asked and nothing more when the request is a specific change (move, rename, recolour, delete).
@@ -104,6 +107,22 @@ Any node may have `context`: free text about it that isn't drawn on the canvas. 
 - Write one or two sentences on the screens, sections and key interactive elements you make. Set it in `insert_nodes` like any property, or later with `update_nodes`.
 - `get_app_state` shows it for the selection and the top-level frames; `get_nodes` returns it with each node (and in `child_outline` for children it doesn't expand); `view_nodes` keeps it as `data-context` in svg and html.
 - The person can read and edit it too, in the right sidebar's Context box.
+### Interactions (what it does in Play)
+Any node may have `interactions`: a list of what happens when. The person runs them with Play, and coding agents read them with `get_flows` as the product's routing, dialogs and states. Example, a button that opens the next screen:
+`"interactions": [{ "trigger": "click", "action": "navigate", "target": "<screen id>", "transition": "slide_left", "duration": 300, "note": "Only when the form is valid; otherwise the fields show their errors" }]`
+- `trigger`: `"click"` (default), `"hover"` (what it shows or hides goes back when the pointer leaves), `"key"` with `key` (`"Enter"`, `"Escape"`, `"ArrowRight"`, `"K"`), or `"delay"` with `delay` in ms, counted from when the layer comes on screen (a splash that moves on, a notice that hides itself).
+- `action`:
+  - `"navigate"`: go to the screen `target`. `"back"`: return to the previous one.
+  - `"overlay"`: open the frame `target` over the screen, at `position` `"center"` (default), `"top"`, `"bottom"` (a sheet), `"left"` or `"right"` (a drawer). `"close"` closes it; so does a click outside. Draw dialogs, sheets and menus as their own top-level frames.
+  - `"show"`, `"hide"`, `"toggle"`: turn the layer `target` on or off in the same screen. Draw it in place and set `enabled: false` when it starts hidden (a menu, an error, an expanded answer). Several on one trigger run in order: tabs are one `show` and the other panels' `hide`.
+  - `"url"`: open the web address `url`.
+- `transition` (navigate, overlay): `"instant"` (default), `"dissolve"`, `"slide_left"` (comes in from the right: forward), `"slide_right"`, `"slide_up"` (from the bottom: sheets), `"slide_down"`; `duration` in ms (300).
+- `target` is a layer id: give the nodes you link to an `id` of your own when you insert them, and they can be linked in the same call. Inside a component, name its own layers: each instance uses its own copies.
+- `note` is for what Play can't act out: conditions, the request it sends, what happens on failure.
+- `flow: "Checkout"` on a top-level frame names the flow that starts there; Play and `get_flows` begin at it. One per journey, not one per screen.
+- `insert_nodes` and `update_nodes` answer with `interaction_warnings` for a target that doesn't exist or a value that isn't known: fix those. Setting `interactions` replaces the whole list.
+- Put the interaction on the control itself (the button frame), not on its label or on the whole screen.
+
 Top-level nodes sit on the canvas at `x`, `y`. Only screens, cards and other big containers belong at the top level.
 
 Types: `frame` (container, may have `children` and layout), `group`, `rectangle`, `ellipse`, `polygon` (`polygonCount`), `line`, `path` (`geometry` SVG path data, `viewBox`), `text`, `note` (sticky note), `icon` (`icon` name e.g. "search", `library` one of "lucide" (default), "feather", "phosphor", "Material Symbols Outlined", "Material Symbols Rounded", "Material Symbols Sharp"; optional `weight` 100-700 for the variable Material Symbols, default 200; `fill` colours the glyph). The older `icon_font` type with `iconFontName`/`iconFontFamily` is still read.

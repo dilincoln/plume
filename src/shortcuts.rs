@@ -64,6 +64,9 @@ pub fn handle(app: &mut App, ctx: &egui::Context) {
                         app.cycle_tab(ctx, if key == Key::Tab { !m.shift } else { key == Key::PageDown });
                         continue;
                     }
+                    if key == Key::F5 || (cmd && key == Key::Enter && !typing) {
+                        return app.start_play(ctx);
+                    }
                     if cmd && !m.shift && key == Key::W {
                         app.close_tab(ctx, app.active_tab());
                         continue;
@@ -128,7 +131,9 @@ pub fn handle(app: &mut App, ctx: &egui::Context) {
                         }
                     }
                     Key::Escape => {
-                        if app.tool == Tool::Pen && !app.pen_points.is_empty() {
+                        if app.link_pick.take().is_some() {
+                            // Only the pick ends; the layer stays selected.
+                        } else if app.tool == Tool::Pen && !app.pen_points.is_empty() {
                             app.finish_pen(false, now);
                         } else if app.tool != Tool::Move {
                             app.tool = Tool::Move;
@@ -215,6 +220,11 @@ pub const SHORTCUTS: &[(&str, &str, &str)] = &[
     ("View", "Pixel grid", "Ctrl '"),
     ("View", "Hide or show the interface", "Ctrl \\"),
     ("View", "Keyboard shortcuts", "Shift ?"),
+    ("Play", "Play from the selected screen", "F5 or Ctrl Enter"),
+    ("Play", "Next / previous screen", "→ / ←"),
+    ("Play", "Go back / start again", "Backspace / R"),
+    ("Play", "Fit or actual size / full screen", "Z / F"),
+    ("Play", "Stop playing", "Esc"),
     ("File", "New / Open", "Ctrl N / Ctrl O"),
     ("File", "Save / Save as", "Ctrl S / Ctrl Shift S"),
 ];

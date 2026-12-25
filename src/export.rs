@@ -882,6 +882,11 @@ fn html_node(n: &RNode, parent: Option<&RNode>, at: Option<eframe::egui::Vec2>, 
 
     // The node's context notes travel with the code, for whoever (or whatever) builds it.
     let mut ctx_attr = n.context.as_ref().map(|c| format!(" data-context=\"{}\"", esc(c))).unwrap_or_default();
+    if !n.interactions.is_empty() && CODE.with(|c| c.borrow().0.components) {
+        // What it does, for the agent building it; the editor's own exports stay plain markup.
+        let list: Vec<_> = n.interactions.iter().map(crate::flow::describe).collect();
+        let _ = write!(ctx_attr, " data-interactions=\"{}\"", esc(&serde_json::Value::Array(list).to_string()));
+    }
     if n.is_instance && CODE.with(|c| c.borrow().0.components) {
         // Which component an instance shows, so code generators can map it to their own.
         if let Some(name) = &n.component_name {

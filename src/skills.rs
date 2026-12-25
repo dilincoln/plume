@@ -130,6 +130,7 @@ You are designing working product UI, not marketing.
 
 ## Context notes
 - Use the optional `context` on screens, tables, forms and key controls for what the picture can't show: where the data comes from, what each action does, and the empty, loading and error states.
+- Actions that open something carry it in `interactions` (navigation, dialogs and drawers as an `overlay`, menus and tabs with `show` / `hide`), so Play shows it and `get_flows` lists it.
 "##;
 
 const MOBILE: &str = r##"# Phone app screens
@@ -146,6 +147,7 @@ const MOBILE: &str = r##"# Phone app screens
 
 ## Context notes
 - Use the optional `context` on each screen and its main controls for navigation and behaviour: what the tab bar items open, what a tap or swipe does, and which screen comes next.
+- What a tap opens goes in `interactions` (tab bar items, list rows, the main button, sheets as an `overlay` at `position: "bottom"` with `slide_up`), so Play walks through the app. Context keeps the rest: data, rules, gestures Play doesn't have.
 "##;
 
 const TABLES: &str = r##"# Tables and data screens
@@ -177,6 +179,7 @@ const SLIDES: &str = r##"# Slides
 
 ## Context notes
 - Use the optional `context` on each slide frame as its speaker notes: the point it makes and the source of its numbers.
+- Play already steps through top-level frames with the arrow keys, in reading order: place the slides in a row, and no interactions are needed.
 "##;
 
 const COMPONENTS: &str = r##"# Components and variables

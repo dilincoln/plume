@@ -1,5 +1,5 @@
 //! The properties sidebar: the selected layers' sections, in this order: Header, Component,
-//! Context, Alignment, Position, Layout, Appearance, Fill, Stroke, Typography, Note, Effects,
+//! Context, Interactions, Alignment, Position, Layout, Appearance, Fill, Stroke, Typography, Note, Effects,
 //! Theme, Code, Export.
 //!
 //! Look: each section is `pt-2 pb-2 (15px with content) pl-4 pr-3.5` under a
@@ -17,6 +17,9 @@ use crate::varpanel::{balloon, Pick};
 use eframe::egui::{self, pos2, vec2, Align, Align2, Color32, FontId, Layout, Margin, Rect, RichText, Sense, Shape, Stroke, StrokeKind, UiBuilder};
 use serde_json::{json, Value};
 use std::ops::RangeInclusive;
+
+mod interactions;
+pub use interactions::interactions_of;
 
 pub(crate) const ROW: f32 = 24.0;
 pub(crate) const TXT: f32 = 11.0;
@@ -1320,6 +1323,11 @@ fn selection_props(app: &mut App, ui: &mut egui::Ui, now: f64) {
         }
         ui.data_mut(|d| d.insert_temp(open_id, open));
         sec_close(s, ui);
+    }
+
+    // ---------------------------------------------------------- interactions
+    if n_sel == 1 {
+        interactions::section(app, ui, &first, &mut sets, &mut key_hint);
     }
 
     // ---------------------------------------------------------- alignment

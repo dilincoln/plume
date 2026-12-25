@@ -279,16 +279,25 @@ impl Document {
     }
 }
 
-/// Give a subtree fresh ids (used by duplicate and paste).
-pub fn reassign_ids(v: &mut Value) {
-    if let Some(obj) = v.as_object_mut() {
-        obj.insert("id".into(), json!(new_id()));
-        if let Some(Value::Array(c)) = obj.get_mut("children") {
-            for ch in c {
-                reassign_ids(ch);
+/// Give copied nodes and everything inside them fresh ids (used by duplicate and paste). Nodes
+/// copied together go in one call, so interactions between them link the copies to each other.
+pub fn reassign_ids(nodes: &mut [Value]) {
+    fn walk(v: &mut Value, ids: &mut HashMap<String, String>) {
+        if let Some(obj) = v.as_object_mut() {
+            let new = new_id();
+            if let Some(Value::String(old)) = obj.insert("id".into(), json!(new)) {
+                ids.insert(old, new);
+            }
+            if let Some(Value::Array(c)) = obj.get_mut("children") {
+                for ch in c {
+                    walk(ch, ids);
+                }
             }
         }
     }
+    let mut ids = HashMap::new();
+    nodes.iter_mut().for_each(|n| walk(n, &mut ids));
+    nodes.iter_mut().for_each(|n| crate::flow::retarget(n, &ids));
 }
 
 /// A short random id: five letters and digits.

@@ -669,8 +669,10 @@ pub struct LiveTool {
     pub taken: bool,
     /// Top-level preview nodes now in the document.
     pub inserted: Vec<String>,
-    /// Where each top-level preview node was placed, kept for the real insert.
-    pub places: Vec<(f32, f32)>,
+    /// Where top-level preview nodes that came without a place were put, by their index in the
+    /// call's `nodes`, kept for the real insert. Not every node has one: some say where they go,
+    /// and one that arrives whole between two refreshes is never seen without its place.
+    pub places: HashMap<usize, (f32, f32)>,
     /// Updates already applied while streaming.
     pub applied: usize,
     pub last: f64,

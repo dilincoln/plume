@@ -102,6 +102,7 @@ fn draft_file(dir: &std::path::Path, id: u64) -> PathBuf {
 
 /// Where tab `id`'s draft is read from: `draft_file`, or the `.pen` one a version of Plume from
 /// before it had its own extension left there.
+#[cfg(not(target_arch = "wasm32"))]
 fn draft_to_read(dir: &std::path::Path, id: u64) -> PathBuf {
     let own = draft_file(dir, id);
     let old = dir.join(format!("draft-{id}.pen"));

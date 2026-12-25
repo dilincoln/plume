@@ -319,6 +319,14 @@ pub struct App {
     /// Where each top-level frame's title was drawn last frame (screen rect, frame id), so a
     /// click on a title selects (and drags) its frame.
     title_rects: std::cell::RefCell<Vec<(Rect, String)>>,
+    /// Where each flow's mark was drawn last frame, by the frame it starts on.
+    pub(crate) flow_marks: std::cell::RefCell<Vec<(Rect, String)>>,
+    /// The prototype running (see `play`): it takes the whole window while it does.
+    pub play: Option<crate::play::Player>,
+    /// The interaction whose target the next click picks (see `links`).
+    pub link_pick: Option<crate::links::LinkPick>,
+    /// The canvas shows where the prototype's links lead.
+    pub show_links: bool,
     /// The zoom the last picture was taken at (for view_nodes' caption).
     shot_zoom: f32,
     /// The web mirror (Settings › Web), when it is on.
@@ -398,6 +406,10 @@ impl App {
         view_queue: Default::default(),
         in_background: false,
         title_rects: Default::default(),
+        flow_marks: Default::default(),
+        play: None,
+        link_pick: None,
+        show_links: true,
         shot_zoom: 1.0,
         #[cfg(not(target_arch = "wasm32"))]
         mirror: Default::default(),
@@ -696,15 +708,7 @@ impl App {
         if self.built.as_ref() == Some(&key) {
             return;
         }
-        let mut bc = BuildCtx::new(&self.doc);
-        let theme = self.theme_sel.clone();
-        let mut tree = bc.build_list(self.doc.children(), &theme, None, 0);
-        {
-            let ctx2 = ctx.clone();
-            let mut measure = move |t: &model::TextSpec, wrap: Option<f32>| render::measure_text(&ctx2, t, wrap);
-            let mut lay = Layouter::new(&mut measure);
-            lay.layout_roots(&mut tree);
-        }
+        let tree = self.lay_out(ctx, |_| {});
         let mut index = HashMap::new();
         fn idx(nodes: &[RNode], path: &mut Vec<usize>, out: &mut HashMap<String, Vec<usize>>) {
             for (i, n) in nodes.iter().enumerate() {
@@ -725,6 +729,16 @@ impl App {
         // Drop selected ids that no longer exist.
         let index = &self.index;
         self.selection.retain(|id| index.contains_key(id));
+    }
+
+    /// The document as a laid-out tree; `adjust` changes the nodes before they get their places.
+    pub fn lay_out(&self, ctx: &egui::Context, adjust: impl FnOnce(&mut Vec<RNode>)) -> Vec<RNode> {
+        let mut tree = BuildCtx::new(&self.doc).build_list(self.doc.children(), &self.theme_sel, None, 0);
+        adjust(&mut tree);
+        let ctx = ctx.clone();
+        let mut measure = move |t: &model::TextSpec, wrap: Option<f32>| render::measure_text(&ctx, t, wrap);
+        Layouter::new(&mut measure).layout_roots(&mut tree);
+        tree
     }
 
     pub fn rnode(&self, id: &str) -> Option<&RNode> {
@@ -935,53 +949,10 @@ impl App {
 
     /// The chain of render nodes under a world point, outermost first.
     fn hit_chain(&self, p: Pos2) -> Vec<&RNode> {
-        fn hits_box(n: &RNode, p: Pos2, tol: f32) -> bool {
-            let l = n.xf.inverse().apply(p);
-            let s = n.xf.scale_factor().max(1e-6);
-            let t = tol / s;
-            l.x >= -t && l.y >= -t && l.x <= n.size.x + t && l.y <= n.size.y + t
-        }
-        fn rec<'a>(n: &'a RNode, p: Pos2, tol: f32, out: &mut Vec<&'a RNode>) -> bool {
-            if !n.visible {
-                return false;
-            }
-            let inside = hits_box(n, p, tol);
-            if n.clip && !inside {
-                return false;
-            }
-            for c in n.children.iter().rev() {
-                let mut sub = Vec::new();
-                if rec(c, p, tol, &mut sub) {
-                    out.push(n);
-                    out.extend(sub);
-                    return true;
-                }
-            }
-            if n.kind == Kind::Group {
-                return false;
-            }
-            if inside {
-                out.push(n);
-                return true;
-            }
-            false
-        }
-        let tol = 3.0 / self.zoom;
-        for n in self.tree.iter().rev() {
-            let mut out = Vec::new();
-            if rec(n, p, tol, &mut out) {
-                // Collapse instance contents into the instance itself.
-                let mut chain: Vec<&RNode> = Vec::new();
-                for x in out {
-                    if chain.last().map(|l| l.select_id == x.select_id).unwrap_or(false) {
-                        continue;
-                    }
-                    chain.push(x);
-                }
-                return chain;
-            }
-        }
-        vec![]
+        let mut chain = hit_layers(&self.tree, p, 3.0 / self.zoom);
+        // Collapse instance contents into the instance itself.
+        chain.dedup_by(|b, a| a.select_id == b.select_id);
+        chain
     }
 
     /// Which node a click at `p` selects. `deep` (Ctrl) picks the innermost one.
@@ -1535,6 +1506,23 @@ impl App {
                 self.drag = Drag::None;
             }
             return;
+        }
+
+        // Picking what an interaction opens or changes: the next click is the answer.
+        if let Some(pick) = self.link_pick.clone() {
+            self.hover = inside.then(|| self.link_end_at(&pick, wp)).flatten();
+            if primary_pressed && inside {
+                match self.hover.take() {
+                    Some(id) => self.finish_link(&id, now),
+                    None => self.link_pick = None,
+                }
+            }
+            return;
+        }
+        if primary_pressed && inside {
+            if let Some(id) = self.flow_mark_at(sp) {
+                return self.play_screen(&ctx, id);
+            }
         }
 
         if resp.double_clicked() && matches!(self.tool, Tool::Move | Tool::Scale) {
@@ -2807,6 +2795,7 @@ impl App {
         // Root frame titles (remembered for clicks: see `title_at`).
         let mut rects = self.title_rects.borrow_mut();
         rects.clear();
+        self.flow_marks.borrow_mut().clear();
         for n in &self.tree {
             if n.kind != Kind::Frame || !n.visible {
                 continue;
@@ -2818,7 +2807,8 @@ impl App {
             if width < 24.0 {
                 continue;
             }
-            let galley = painter.layout(n.name.clone(), egui::FontId::proportional(11.5), color, width.max(10.0));
+            let mark = self.paint_flow_mark(painter, n, p, width);
+            let galley = painter.layout(n.name.clone(), egui::FontId::proportional(11.5), color, (width - mark).max(10.0));
             let at = p + vec2(0.0, -galley.size().y - 4.0);
             rects.push((Rect::from_min_size(at, galley.size()), n.select_id.clone()));
             // The title being renamed shows as its field instead (see `title_editor`).
@@ -2828,6 +2818,7 @@ impl App {
             painter.galley(at, galley, color);
         }
         drop(rects);
+        self.paint_links(painter);
         // Hover outline.
         if let Some(h) = &self.hover {
             if !self.selection.contains(h) {
@@ -2924,12 +2915,16 @@ impl App {
             self.pump_ai(&ctx);
             self.ensure_tree(&ctx);
         }
-        crate::shortcuts::handle(self, &ctx);
+        if self.play.is_none() {
+            crate::shortcuts::handle(self, &ctx);
+        }
         self.ensure_tree(&ctx);
         self.update_pending_shot(&ctx);
 
         let pal = self.palette();
-        let chrome = self.show_ui && !self.hide_overlays;
+        // An agent's picture is taken of the canvas, which comes back for it in the middle of Play.
+        let playing = self.play.is_some() && self.pending_shot.is_none();
+        let chrome = self.show_ui && !self.hide_overlays && !playing;
         if chrome {
             egui::Panel::top("top-bar")
                 .frame(egui::Frame::new().fill(pal.panel).inner_margin(egui::Margin::symmetric(8, 4)).stroke(Stroke::new(1.0, pal.border)))
@@ -2960,6 +2955,9 @@ impl App {
             }
         }
         egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| {
+            if playing {
+                return self.play_view(ui);
+            }
             self.canvas(ui);
             if !self.hide_overlays {
                 crate::panels::tool_island(self, ui);
@@ -3224,6 +3222,11 @@ impl App {
                 }
             }
         }
+        // Test hooks: PLUME_SHOT_PLAY=1 plays the prototype (from what --select picked), and
+        // PLUME_SHOT_CLICK=x,y clicks there at frame 60 (see `raw_input_hook`).
+        if self.frame_count == 40 && std::env::var_os("PLUME_SHOT_PLAY").is_some() {
+            self.start_play(ctx);
+        }
         // Test hook: PLUME_SHOT_ZOOMSEL=1 zooms the picture onto what --select picked.
         if self.frame_count == 25 && std::env::var_os("PLUME_SHOT_ZOOMSEL").is_some() {
             self.zoom_to_selection();
@@ -3337,6 +3340,49 @@ pub fn fmt_num(v: f32) -> String {
     }
 }
 
+/// The layers under a world point, outermost first, with `tol` world units of slack around each.
+/// Instances are entered: their own layers are listed too.
+pub fn hit_layers(list: &[RNode], p: Pos2, tol: f32) -> Vec<&RNode> {
+    fn hits_box(n: &RNode, p: Pos2, tol: f32) -> bool {
+        let l = n.xf.inverse().apply(p);
+        let s = n.xf.scale_factor().max(1e-6);
+        let t = tol / s;
+        l.x >= -t && l.y >= -t && l.x <= n.size.x + t && l.y <= n.size.y + t
+    }
+    fn rec<'a>(n: &'a RNode, p: Pos2, tol: f32, out: &mut Vec<&'a RNode>) -> bool {
+        if !n.visible {
+            return false;
+        }
+        let inside = hits_box(n, p, tol);
+        if n.clip && !inside {
+            return false;
+        }
+        for c in n.children.iter().rev() {
+            let mut sub = Vec::new();
+            if rec(c, p, tol, &mut sub) {
+                out.push(n);
+                out.extend(sub);
+                return true;
+            }
+        }
+        if n.kind == Kind::Group {
+            return false;
+        }
+        if inside {
+            out.push(n);
+            return true;
+        }
+        false
+    }
+    for n in list.iter().rev() {
+        let mut out = Vec::new();
+        if rec(n, p, tol, &mut out) {
+            return out;
+        }
+    }
+    vec![]
+}
+
 /// Handle positions around a screen quad: (hx, hy) in 0..=2 with their points.
 /// The colour a layer's outlines and labels use: instances
 /// purple, components magenta, everything else blue.
@@ -3399,6 +3445,16 @@ impl eframe::App for App {
         if self.frame_count == 20 {
             if let Some((x, y)) = std::env::var("PLUME_SHOT_HOVER").ok().and_then(|v| v.split_once(',').and_then(|(x, y)| Some((x.trim().parse::<f32>().ok()?, y.trim().parse::<f32>().ok()?)))) {
                 raw.events.push(egui::Event::PointerMoved(egui::pos2(x, y)));
+            }
+        }
+        if let Some((x, y)) = std::env::var("PLUME_SHOT_CLICK").ok().and_then(|v| v.split_once(',').and_then(|(x, y)| Some((x.trim().parse::<f32>().ok()?, y.trim().parse::<f32>().ok()?)))) {
+            let pos = egui::pos2(x, y);
+            let button = |pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+            match self.frame_count {
+                58 => raw.events.push(egui::Event::PointerMoved(pos)),
+                60 => raw.events.push(button(true)),
+                61 => raw.events.push(button(false)),
+                _ => {}
             }
         }
         // PLUME_SHOT_DRAG=x1,y1,x2,y2 (world coordinates): press at the first point from frame 60,

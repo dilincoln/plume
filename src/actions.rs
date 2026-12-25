@@ -31,10 +31,10 @@ pub fn delete(app: &mut App, now: f64) {
 pub fn duplicate_in_place(app: &mut App) -> Vec<String> {
     let ids = ordered_selection(app);
     let mut new_ids = Vec::new();
-    for id in ids.iter().rev() {
+    let mut copies: Vec<Value> = ids.iter().filter_map(|id| app.doc.node_by_id(id).cloned()).collect();
+    reassign_ids(&mut copies);
+    for (id, copy) in ids.iter().zip(copies).rev() {
         let Some(path) = app.doc.find_path(id) else { continue };
-        let Some(mut copy) = app.doc.node(&path).cloned() else { continue };
-        reassign_ids(&mut copy);
         new_ids.push(doc::node_id(&copy).to_string());
         let (last, parent) = path.split_last().unwrap();
         app.doc.insert(parent, last + 1, copy);
@@ -502,9 +502,9 @@ pub fn detach_instance(app: &mut App, id: &str) {
             c.insert(k.clone(), v.clone());
         }
     }
-    reassign_ids(&mut copy);
-    if let Some(c) = copy.as_object_mut() {
-        c.insert("id".into(), json!(id));
+    reassign_ids(std::slice::from_mut(&mut copy));
+    if let Some(Value::String(new)) = copy.as_object_mut().and_then(|c| c.insert("id".into(), json!(id))) {
+        crate::flow::retarget(&mut copy, &std::collections::HashMap::from([(new, id.to_string())]));
     }
     if let Some(n) = app.doc.node_mut(&path) {
         *n = copy;
@@ -592,8 +592,9 @@ pub fn paste_text(app: &mut App, text: &str, now: f64) -> bool {
         None => (vec![], app.doc.children().len()),
     };
     let mut ids = Vec::new();
-    for (i, mut n) in nodes.into_iter().enumerate() {
-        reassign_ids(&mut n);
+    let mut nodes = nodes;
+    reassign_ids(&mut nodes);
+    for (i, n) in nodes.into_iter().enumerate() {
         ids.push(doc::node_id(&n).to_string());
         app.doc.insert(&parent_path, index + i, n);
     }

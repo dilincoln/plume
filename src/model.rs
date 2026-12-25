@@ -217,6 +217,8 @@ pub struct RNode {
     pub name: String,
     /// The node's `context` notes (not drawn; carried into HTML and SVG exports).
     pub context: Option<String>,
+    /// What it does when the prototype plays (its `interactions`, see `flow`).
+    pub interactions: Vec<crate::flow::Interaction>,
     pub x: f32,
     pub y: f32,
     pub w: Dim,
@@ -856,6 +858,7 @@ impl BuildCtx<'_> {
             kind,
             name: crate::doc::display_name(v),
             context: obj.get("context").and_then(|c| c.as_str()).map(|c| c.trim().to_string()).filter(|c| !c.is_empty()),
+            interactions: crate::flow::of(obj),
             x: self.num_of(obj, "x", &theme).unwrap_or(0.0),
             y: self.num_of(obj, "y", &theme).unwrap_or(0.0),
             w,

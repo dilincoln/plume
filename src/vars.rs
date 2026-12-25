@@ -254,7 +254,7 @@ pub fn reference_warnings(doc: &Document, node: &Value) -> Vec<String> {
             Value::Object(o) if key == "children" => {
                 let id = o.get("id").and_then(|i| i.as_str()).unwrap_or("?");
                 for (k, x) in o {
-                    if k != "context" && k != "content" && k != "name" && k != "id" {
+                    if k != "context" && k != "content" && k != "name" && k != "id" && k != "interactions" {
                         walk(doc, id, k, x, out);
                     }
                 }

@@ -280,6 +280,11 @@ pub fn top_bar(app: &mut App, ui: &mut egui::Ui) {
                 }
                 ui.checkbox(&mut app.show_pixel_grid, "Show pixel grid");
                 ui.checkbox(&mut app.snap_to_objects, "Snap to objects");
+                ui.checkbox(&mut app.show_links, "Show prototype links");
+                ui.separator();
+                if ui.add(egui::Button::new("Play").shortcut_text("F5")).clicked() {
+                    app.start_play(&ctx);
+                }
                 ui.separator();
                 if ui.button("Zoom in").clicked() {
                     app.zoom_in();
@@ -311,11 +316,30 @@ pub fn top_bar(app: &mut App, ui: &mut egui::Ui) {
             // bar holds the rest of the row.
             let center = ctx.content_rect().center().x;
             let left = ui.cursor().left() + 12.0;
-            let right = ctx.content_rect().right() - 12.0;
+            let play = Rect::from_min_max(pos2(ctx.content_rect().right() - 12.0 - PLAY_W, ui.max_rect().center().y - 13.0), pos2(ctx.content_rect().right() - 12.0, ui.max_rect().center().y + 13.0));
+            let right = play.left() - 12.0;
             let half = (center - left).min(right - center).max(80.0);
             tab_strip(app, ui, &ctx, center, half * 2.0);
+            play_button(app, ui, play);
         });
     });
+}
+
+const PLAY_W: f32 = 66.0;
+
+/// Play, at the right end of the top bar.
+fn play_button(app: &mut App, ui: &mut egui::Ui, rect: Rect) {
+    let t = crate::prompt_ui::tone(&app.palette());
+    let r = ui.interact(rect, egui::Id::unique("play-button"), Sense::click());
+    let p = ui.painter();
+    p.rect_filled(rect, 7.0, if r.hovered() { t.primary.gamma_multiply(0.88) } else { t.primary });
+    let c = pos2(rect.min.x + 16.0, rect.center().y);
+    p.add(egui::Shape::convex_polygon(vec![c + vec2(-3.5, -5.0), c + vec2(5.0, 0.0), c + vec2(-3.5, 5.0)], t.primary_fg, Stroke::NONE));
+    p.text(pos2(rect.min.x + 27.0, rect.center().y), Align2::LEFT_CENTER, "Play", egui::FontId::new(12.5, egui::FontFamily::Name("w500".into())), t.primary_fg);
+    if r.on_hover_text("Play the prototype from the selected screen (F5)").clicked() {
+        let ctx = ui.ctx().clone();
+        app.start_play(&ctx);
+    }
 }
 
 /// The tabs in the top bar (shadcn-like: the open tab raised on the panel, the rest muted),
@@ -802,6 +826,8 @@ pub fn layers_panel(app: &mut App, ui: &mut egui::Ui) {
     });
     for a in acts {
         match a {
+            // Picking an interaction's target: a hidden layer can only be clicked here.
+            Act::Select(id, _) if app.link_pick.is_some() => app.finish_link(&id, now),
             Act::Select(id, shift) => {
                 if shift {
                     if let Some(i) = app.selection.iter().position(|s| *s == id) {

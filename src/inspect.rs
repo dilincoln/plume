@@ -368,7 +368,7 @@ fn attach(v: &mut Value, n: &RNode, parent: Option<&RNode>, clip: Option<Rect>, 
 
 /// get_nodes' outline: one line per node, indented two spaces a level:
 /// `<id> <type> "<name>" [layout] [ref:<component>] x,y wxh [enabled:false] [hidden_by:<id>]
-/// [clipped:<kind>] ["<text, first 60 characters>"]`, and `(+N children)` where `depth` stops.
+/// [clipped:<kind>] ["<text, first 60 characters>"] [<trigger>:<action>><target>]`, and `(+N children)` where `depth` stops.
 /// After the size come how each side is sized (`w:<mode> h:<mode>`, a side left out when it is
 /// its type's default) and `clip` for a frame that clips its children, read from the render node
 /// `n` (matched to the JSON by path id) so they say what the layout really did.
@@ -417,6 +417,9 @@ pub fn outline(v: &Value, n: Option<&RNode>, level: usize, out: &mut String) {
             let more = if c.chars().count() > 60 { "…" } else { "" };
             let _ = write!(out, " \"{}{more}\"", short.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n"));
         }
+    }
+    for i in v.get("interactions").and_then(|i| i.as_array()).into_iter().flatten().filter_map(crate::flow::outline) {
+        let _ = write!(out, " {i}");
     }
     match (v.get("children"), v.get("child_outline").and_then(|c| c.as_array())) {
         (_, Some(rows)) => {
