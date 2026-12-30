@@ -101,6 +101,14 @@ fn main() -> eframe::Result<()> {
     }
     #[allow(unused_mut)]
     let mut options = eframe::NativeOptions { viewport, ..Default::default() };
+    #[cfg(target_os = "windows")]
+    if let eframe::egui_wgpu::WgpuSetup::CreateNew(setup) = &mut options.wgpu_options.wgpu_setup {
+        // wgpu would pick Vulkan first, and some Intel drivers (igvk64.dll) crash the whole process
+        // when it does. Direct3D 12 is part of Windows; OpenGL is the fallback. Leaving Vulkan out
+        // keeps its driver from being loaded at all. WGPU_BACKEND still overrides this.
+        use eframe::wgpu::Backends;
+        setup.instance_descriptor.backends = Backends::from_env().unwrap_or(Backends::DX12 | Backends::GL);
+    }
     #[cfg(target_os = "macos")]
     if screenshot.is_some() {
         use winit::platform::macos::EventLoopBuilderExtMacOS;
